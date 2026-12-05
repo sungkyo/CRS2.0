@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="urn:oecd:ties:fatca:v2" 
+xmlns:iso="urn:oecd:ties:isofatcatypes:v1" 
+xmlns:ftc="urn:oecd:ties:fatca:v2" 
+xmlns:stf="urn:oecd:ties:stf:v4" 
+xmlns:sfa="urn:oecd:ties:stffatcatypes:v2" 
+version="2.0"> 
+	<AccountReportIndividual>
+			<ftc:AccountReport>
+				<ftc:DocSpec>
+					<ftc:DocTypeIndic>FATCA1</ftc:DocTypeIndic>
+					<ftc:DocRefId></ftc:DocRefId><!-- Unique 문서 ID / ex 01PBK4.99999.SL.410_0001_FIDoc001_일련번호 -->
+					<ftc:CorrMessageRefId></ftc:CorrMessageRefId>
+					<ftc:CorrDocRefId></ftc:CorrDocRefId>
+				</ftc:DocSpec>
+				<ftc:AccountNumber AcctNumberType="OECD604"></ftc:AccountNumber>
+				<ftc:AccountClosed></ftc:AccountClosed>
+				<ftc:AccountHolder>
+					<ftc:Individual>
+						<ResCountryCode></ResCountryCode>
+						<TIN issuedBy="US"></TIN>
+						<Name>
+							<FirstName></FirstName>
+							<LastName></LastName>
+						</Name>
+						<Address>
+							<CountryCode></CountryCode>
+							<AddressFree></AddressFree>
+						</Address>
+						<BirthInfo>
+							<BirthDate></BirthDate>
+						</BirthInfo>
+					</ftc:Individual>
+				</ftc:AccountHolder>
+				<ftc:AccountBalance currCode="USD"></ftc:AccountBalance>
+				<ftc:Payment>
+					<ftc:Type></ftc:Type><!-- FATCA501~504 -->
+					<ftc:PaymentAmnt currCode="USD"></ftc:PaymentAmnt>
+				</ftc:Payment>
+			</ftc:AccountReport>
+	</AccountReportIndividual>
+	<AccountReportOrganisation>
+			<ftc:AccountReport>
+				<ftc:DocSpec>
+					<ftc:DocTypeIndic>FATCA1</ftc:DocTypeIndic>
+					<ftc:DocRefId></ftc:DocRefId><!-- Unique 문서 ID / ex 01PBK4.99999.SL.410_0001_FIDoc001_일련번호 -->
+					<ftc:CorrMessageRefId></ftc:CorrMessageRefId>
+					<ftc:CorrDocRefId></ftc:CorrDocRefId>
+				</ftc:DocSpec>
+				<ftc:AccountNumber AcctNumberType="OECD604"></ftc:AccountNumber>
+				<ftc:AccountClosed></ftc:AccountClosed>
+				<ftc:AccountHolder>
+					<ftc:Organisation>
+						<ResCountryCode></ResCountryCode>
+						<TIN issuedBy=""></TIN>
+						<Name></Name>
+						<Address>
+							<CountryCode></CountryCode>
+							<AddressFree></AddressFree>
+						</Address>
+					</ftc:Organisation>
+					<ftc:AcctHolderType></ftc:AcctHolderType><!-- FATCA101~104 -->
+				</ftc:AccountHolder>
+				<!-- 실질적 지배자 시작-->
+				<ftc:SubstantialOwner>
+					<!-- 개인 시작-->
+					<ftc:Individual>
+						<ResCountryCode></ResCountryCode>
+						<TIN issuedBy=""></TIN>
+						<Name>
+							<FirstName></FirstName>
+							<LastName></LastName>
+						</Name>
+						<Address>
+							<CountryCode></CountryCode>
+							<AddressFree></AddressFree>
+						</Address>
+						<BirthInfo>
+							<BirthDate></BirthDate>
+						</BirthInfo>
+					</ftc:Individual>
+					<!-- 개인 끝-->
+					<!-- 법인 시작-->
+					<ftc:Organisation>
+						<ResCountryCode></ResCountryCode>
+						<TIN issuedBy=""></TIN>
+						<Name></Name>
+						<Address>
+							<CountryCode></CountryCode>
+							<AddressFree></AddressFree>
+						</Address>							
+					</ftc:Organisation>
+					<!-- 법인 끝-->						
+				</ftc:SubstantialOwner>
+				<!-- 실질적 지배자 끝-->
+				<ftc:AccountBalance currCode="USD"></ftc:AccountBalance>
+				<ftc:Payment>
+					<ftc:Type></ftc:Type><!-- FATCA501~504 -->
+					<ftc:PaymentAmnt currCode="USD"></ftc:PaymentAmnt>
+				</ftc:Payment>
+			</ftc:AccountReport>
+	</AccountReportOrganisation>
+	<!-- <AccountReportOrganisationOwner><![CDATA[
+				<ftc:SubstantialOwner>
+					<ResCountryCode></ResCountryCode>
+					<TIN issuedBy="US"></TIN>
+					<Name>
+						<FirstName></FirstName>
+						<LastName></LastName>
+					</Name>
+					<Address>
+						<CountryCode></CountryCode>
+						<AddressFree></AddressFree>
+					</Address>
+					<BirthInfo>
+						<BirthDate></BirthDate>
+					</BirthInfo>
+				</ftc:SubstantialOwner>
+	]]></AccountReportOrganisationOwner> -->
+	
+</root>

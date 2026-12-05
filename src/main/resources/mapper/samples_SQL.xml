@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="samples">
+
+	<select id="selectList" parameterType="map" resultType="map">
+		<include refid="base.pagingHeader" />
+		/**samples.selectList*/
+		SELECT A.ID,
+		       A.NAME,
+		       A.AGE,
+		       A.REG_ID,
+		       A.REG_DT
+		FROM   TB_SAMPLES A
+		WHERE 1=1
+		<if test="searchtext != null and searchtext != ''">
+		AND NAME = #{searchtext}
+		</if>
+		<include refid="base.pagingFooter" />
+	</select>
+	
+	<select id="selectData" parameterType="map" resultType="map">
+		/**samples.selectData*/
+		SELECT A.ID,
+		       A.NAME,
+		       A.AGE,
+		       A.REG_ID,
+		       A.REG_DT
+		FROM   TB_SAMPLES A
+		WHERE A.ID = #{id}
+	</select>
+	
+	
+	<insert id="insertData" parameterType="map">
+		/**samples.insertData*/
+		INSERT
+		INTO   TB_SAMPLES
+		       (
+		              ID,
+		              NAME,
+		              AGE,
+		              REG_ID,
+		              REG_DT
+		       )
+		       VALUES
+		       (
+		              #{id},
+		              #{name},
+		              #{age},
+		              #{in_all_empno},
+		              DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+		       )
+	
+	</insert>
+	
+	
+	<update id="updateData" parameterType="map">
+		/**samples.updateData*/
+		UPDATE TB_SAMPLES
+		SET    
+		       NAME   = #{name},
+		       AGE    = #{age}
+		WHERE  ID     = #{id}
+	</update>
+	
+	
+	<delete id="deleteData" parameterType="map">
+		/**samples.deleteData*/
+		DELETE FROM TB_SAMPLES
+		WHERE  ID     = #{id}
+	</delete>
+	
+</mapper>

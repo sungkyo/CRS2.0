@@ -1,0 +1,32 @@
+server:
+  port: 8082
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:.env.local[.properties]
+  application:
+    name: CRS2.0
+  datasource:
+    url: ${DB_URL:jdbc:mariadb://localhost:3306/crs}
+    username: ${DB_USERNAME:crs_user}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.mariadb.jdbc.Driver
+  mvc:
+    view:
+      prefix: /WEB-INF/jsp/
+      suffix: .jsp
+
+eGovframework:
+  project:
+    name: CRS2.0
+    version: 4.3.0
+
+gemini:
+  api-key: ${GEMINI_API_KEY:}

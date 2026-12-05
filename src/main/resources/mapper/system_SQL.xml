@@ -1,0 +1,1000 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="system">
+	<select id="selectUser" parameterType="egovframework.ionsoft.co.kr.system.service.UserVO" resultType="egovframework.ionsoft.co.kr.system.service.UserVO"><![CDATA[
+		/** system.selectUser */
+		SELECT
+		CU.EMP_NO, CU.EMP_NM, CU.LOGIN_PWD, CU.DEPT_CD, CU.BRCH_CD
+		, CU.EMP_STAT, CU.HDP_NO, CU.EMAIL, CU.LOGIN_CNT, CU.FAIL_CNT
+		, CU.LOGIN_DT, CU.PWD_DT, CU.FST_ID, CU.LT_ID, CU.FST_DT
+		, CU.LT_DT
+		, CUA.AUTHR_CD
+		, MB.BRCH_NM
+		, CU.TEL_NO
+		FROM TB_COAM_USER CU
+		LEFT OUTER JOIN TB_COAM_USERAUTHR CUA ON CUA.EMP_NO = CU.EMP_NO
+		LEFT OUTER JOIN (
+			SELECT  
+		        A.DPT_CD AS BRCH_CD 
+		       ,A.DPT_NM AS BRCH_NM	      
+		    FROM  
+		      CZ035C00 A	
+		) MB ON MB.BRCH_CD = CU.BRCH_CD
+		WHERE CU.EMP_NO = #{empNo} AND CU.LOGIN_PWD = #{loginPwd}
+	]]></select>
+	
+	<select id="selectUsrAuthList" resultType="egovframework.ionsoft.co.kr.system.service.UserVO"><![CDATA[
+		/** system.selectUsrAuthList */
+		SELECT
+		EMP_NO, EMP_NM, LOGIN_PWD, DEPT_CD, BRCH_CD, EMP_STAT, HDP_NO, EMAIL, LOGIN_CNT, FAIL_CNT, LOGIN_DT, PWD_DT, FST_ID, LT_ID, FST_DT, LT_DT
+		FROM TB_COAM_USER CU
+		WHERE EMP_NO NOT IN (
+		SELECT EMP_NO FROM TB_COAM_USERAUTHR
+	]]></select>
+	
+	<select id="selectNoAuthEmpList" resultType="egovframework.ionsoft.co.kr.system.service.UserVO"><![CDATA[
+		/** system.selectNoAuthEmpList */
+		SELECT
+		CU.EMP_NO, EMP_NM, LOGIN_PWD, DEPT_CD, BRCH_CD
+		, EMP_STAT, HDP_NO, EMAIL, LOGIN_CNT, FAIL_CNT
+		, LOGIN_DT, PWD_DT, CU.FST_ID, CU.LT_ID, CU.FST_DT
+		, CU.LT_DT
+		FROM TB_COAM_USER CU
+		INNER JOIN TB_COAM_USERAUTHR CUA ON CU.EMP_NO = CUA.EMP_NO
+	]]></select>
+	
+	<select id="selectCodeList" parameterType="egovframework.ionsoft.co.kr.system.service.CodeVO" resultType="egovframework.ionsoft.co.kr.system.service.CodeVO">
+		SELECT (COUNT(CODE) OVER() - (ROW_NUMBER() OVER (ORDER BY CODE )) + 1) AS NUM, 
+			   CODE,	/*코드*/
+			   UPPER_CD,	/*상위코드*/
+		       CD_NAME,	/*코드명*/
+		       CD_LVL,	/*코드레벨*/
+		       ISUSE,	/*사용구분*/
+		       FST_ID,
+		       LT_ID,
+		       FST_DT,
+		       LT_DT
+		FROM TB_COAC_CODE		
+		WHERE 1=1
+		<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(upperCd)">
+		AND (UPPER_CD = #{upperCd} OR (UPPER_CD = 'ROOT' AND #{upperCd} = '000000'))
+		</if>
+		<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(cdLvl)">
+		AND (CD_LVL = #{cdLvl} OR (CD_LVL = '1' AND (#{cdLvl} = '0' OR #{cdLvl} = '1')))
+		</if>
+		<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(cdName)">
+		AND CD_NAME LIKE CONCAT('%', #{cdName}, '%')
+		</if>
+		ORDER BY UPPER_CD ASC, CODE ASC
+	</select>
+	
+	<insert id="insertCode" parameterType="egovframework.ionsoft.co.kr.system.service.CodeVO">
+	
+		INSERT INTO TB_COAC_CODE(
+		  		 CODE,	
+				 UPPER_CD,
+			     CD_NAME,
+			     CD_LVL,
+			     ISUSE,	
+			     ETC1,
+			     ETC2,
+			     ETC3,
+			     ETC4,
+			     ETC5,
+			     FST_ID,
+			     LT_ID,
+			     FST_DT,
+			     LT_DT
+		)VALUES(
+				 #{code},
+		         #{upperCd},
+		         #{cdName},
+		         #{cdLvl},
+		         #{isuse},
+		         #{etc1},
+		         #{etc2},
+		         #{etc3},
+		         #{etc4},
+		         #{etc5},
+		         #{fstId},
+		         #{ltId},
+		         DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'),
+		         DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')		         
+		)		
+
+	</insert>
+	
+	<select id="selectCodeData"  parameterType="egovframework.ionsoft.co.kr.system.service.CodeVO" resultType="egovframework.ionsoft.co.kr.system.service.CodeVO">
+	<![CDATA[	
+		 SELECT A.CODE,	/*코드*/
+			    A.UPPER_CD,	/*상위코드*/
+			    (SELECT CD_NAME FROM TB_COAC_CODE WHERE CODE = A.UPPER_CD AND UPPER_CD = '000000') AS UPPER_NM,
+		        A.CD_NAME,	/*코드명*/
+		        A.CD_LVL,	/*코드레벨*/
+		        A.ISUSE,	/*사용구분*/
+		        A.ETC1,	/*기타1*/
+		        A.ETC2,	/*기타2*/
+		        A.ETC3,	/*기타3*/
+		        A.ETC4,	/*기타4*/
+		        A.ETC5,	/*기타5*/
+		        A.FST_ID,
+		        A.LT_ID,
+		        A.FST_DT,
+		        A.LT_DT
+		FROM TB_COAC_CODE A		
+		]]>		
+		WHERE A.CODE = #{code}	
+		AND   A.UPPER_CD = #{upperCd}
+		AND   A.CD_LVL = #{cdLvl}
+	</select>
+	
+	<update id="updateCode" parameterType="egovframework.ionsoft.co.kr.system.service.CodeVO">
+	<![CDATA[
+		UPDATE TB_COAC_CODE SET
+	  		 CD_NAME = #{cdName},		         
+	         ISUSE = #{isuse},
+	         ETC1 = #{etc1},
+	         ETC2 = #{etc2},
+	         ETC3 = #{etc3},
+	         ETC4 = #{etc4},
+	         ETC5 = #{etc5},
+         	 LT_ID = #{ltId},	
+         	 LT_DT = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+		WHERE
+			CODE = #{code} AND UPPER_CD = #{upperCd}  AND CD_LVL = #{cdLvl}  
+	]]>	
+	</update>
+	
+	<delete id="deleteCode" parameterType="egovframework.ionsoft.co.kr.system.service.CodeVO">
+	<![CDATA[
+		DELETE FROM TB_COAC_CODE
+		WHERE
+			CODE = #{code} AND UPPER_CD = #{upperCd}  AND CD_LVL = #{cdLvl}			
+	]]>	
+	</delete>
+	
+	<select id="selectSubCodeList"  parameterType="egovframework.ionsoft.co.kr.system.service.CodeVO" resultType="egovframework.ionsoft.co.kr.system.service.CodeVO">
+	<![CDATA[			
+	    SELECT (COUNT(CODE) OVER() - (ROW_NUMBER() OVER (ORDER BY CODE )) + 1) AS NUM,
+			   A.CODE,	/*코드*/
+			   UPPER_CD,	/*상위코드*/
+			   (SELECT CD_NAME FROM TB_COAC_CODE WHERE CODE = A.UPPER_CD AND UPPER_CD = '000000') AS UPPER_NM, 
+		       A.CD_NAME,	/*코드명*/
+		       A.CD_LVL,	/*코드레벨*/
+		       A.ISUSE,	/*사용구분*/
+		       A.FST_ID,
+		       A.LT_ID,
+		       A.FST_DT,
+		       A.LT_DT
+		FROM TB_COAC_CODE A		
+		]]>		
+		WHERE A.UPPER_CD = #{upperCd}
+		AND   A.CD_LVL = #{cdLvl}		
+		<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(cdName)">
+			AND A.CD_NAME LIKE  CONCAT('%', #{cdName}, '%')
+		</if>		
+		ORDER BY A.CODE DESC
+                
+	</select>
+	
+	<select id="selectUpper_cdInfo"  parameterType="egovframework.ionsoft.co.kr.system.service.CodeVO" resultType="egovframework.ionsoft.co.kr.system.service.CodeVO">
+	<![CDATA[	
+		 SELECT CODE,	/*코드*/
+			   UPPER_CD,	/*상위코드*/
+		       CD_NAME,	/*코드명*/
+		       CD_LVL,	/*코드레벨*/
+		       ISUSE,	/*사용구분*/
+		       FST_ID,
+		       LT_ID,
+		       FST_DT,
+		       LT_DT
+		FROM TB_COAC_CODE		
+		]]>		
+		WHERE CODE = #{upperCd}	
+		AND   UPPER_CD = '000000'
+	</select>
+	
+	<insert id="insertSubCode" parameterType="egovframework.ionsoft.co.kr.system.service.CodeVO">
+	
+		INSERT INTO TB_COAC_CODE(
+		  		 CODE,	
+				 UPPER_CD,
+			     CD_NAME,
+			     CD_LVL,
+			     ISUSE,	
+			     ETC1,
+			     ETC2,
+			     ETC3,
+			     ETC4,
+			     ETC5,
+			     FST_ID,
+			     LT_ID,
+			     FST_DT,
+			     LT_DT
+		)VALUES(
+				 #{code},
+		         #{upperCd},
+		         #{cdName},
+		         #{cdLvl},
+		         #{isuse},
+		         #{etc1},
+		         #{etc2},
+		         #{etc3},
+		         #{etc4},
+		         #{etc5},
+		         #{fstId},
+		         #{ltId},
+		         DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'),
+		         DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')		         
+		)		
+
+	</insert>
+	
+	<select id="selectMenuList" resultType="egovframework.ionsoft.co.kr.system.service.MenuVO">
+	<![CDATA[
+		SELECT
+				A.MENU_CD 
+		    	, CASE  WHEN  (A.MENU_LVL = 1)  THEN  A.MENU_NM  ELSE  '' END AS MENU_NM 
+				, CASE  WHEN  (A.MENU_LVL = 2)  THEN  A.MENU_NM  ELSE  '' END AS MENU_NM2
+				, CASE  WHEN  (A.MENU_LVL = 3)  THEN  A.MENU_NM  ELSE  '' END AS MENU_NM3
+				, A.MENU_URL, A.ISUSE
+		FROM
+		    TB_COAC_MENU_NEW A
+		WHERE 1=1
+		
+		ORDER BY A.MENU_NO, A.MENU_CD
+		]]>
+	</select>
+	
+	<update id="updateMenu" parameterType="egovframework.ionsoft.co.kr.system.service.MenuVO">
+	<![CDATA[
+		UPDATE TB_COAC_MENU_NEW SET	  		 		        
+	         ISUSE = #{isuse},
+         	 LT_ID = #{ltId},	
+         	 LT_DT = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+		WHERE
+			MENU_CD = #{menuCd}  
+	]]>	
+	</update>
+	
+	<select id="selectMenuAuthList" resultType="egovframework.ionsoft.co.kr.system.service.MenuAuthVO">
+	<![CDATA[
+		SELECT
+				A.MENU_CD 
+		    	, CASE  WHEN  (A.MENU_LVL = 1)  THEN  A.MENU_NM  ELSE  '' END AS MENU_NM 
+				, CASE  WHEN  (A.MENU_LVL = 2)  THEN  A.MENU_NM  ELSE  '' END AS MENU_NM2
+				, CASE  WHEN  (A.MENU_LVL = 3)  THEN  A.MENU_NM  ELSE  '' END AS MENU_NM3
+				, A.MENU_URL, #{authrCd} AS AUTHR_CD
+				, B.ISUSE, B.WR_YN, B.DL_YN, B.DW_YN
+		FROM
+		    TB_COAC_MENU_NEW A
+		LEFT OUTER JOIN TB_COAC_MENUAUTR_NEW B
+		ON A.MENU_CD = B.MENU_CD
+		AND B.AUTHR_CD = #{authrCd}
+		WHERE 1 = 1
+		  AND A.ISUSE = 'Y'
+		
+		ORDER BY A.MENU_NO, A.MENU_CD
+		]]>
+	</select>
+	
+	<update id="updateMenuAuth" parameterType="egovframework.ionsoft.co.kr.system.service.MenuAuthVO">
+		MERGE INTO TB_COAC_MENUAUTR_NEW T				
+        USING ( 
+	        SELECT 		 	   
+		 	   #{menuCd} AS MENU_CD,
+		 	   #{authrCd} AS AUTHR_CD		 	   
+			 FROM DUAL
+        ) B
+        ON ( T.MENU_CD = B.MENU_CD AND T.AUTHR_CD = B.AUTHR_CD )
+        
+        WHEN MATCHED THEN
+        UPDATE SET 		  		 	
+		         ISUSE = #{isuse},
+		         WR_YN = #{wrYn},
+		         DL_YN = #{dlYn},
+		         DW_YN = #{dwYn},
+           		 LT_ID = #{ltId},	
+           		 LT_DT = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')	
+           		 
+        WHEN NOT MATCHED THEN
+        
+		INSERT (
+				 MENU_CD,
+				 AUTHR_CD,
+				 ISUSE,
+				 WR_YN,
+				 DL_YN,
+				 DW_YN,
+				 FST_ID,
+				 LT_ID,
+				 FST_DT,				 
+			     LT_DT
+		)VALUES(
+				 #{menuCd},
+		         #{authrCd},
+		         #{isuse},
+		         #{wrYn},
+		         #{dlYn},
+		         #{dwYn},		         
+		         #{fstId},
+		         #{ltId},
+		         DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'),
+		         DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')		         
+		)			
+	</update>
+	
+	<select id="selectUsrAuthListAll" resultType="egovframework.ionsoft.co.kr.system.service.MenuAutrVO"><![CDATA[
+		/** system.selectUsrAuthListAll */
+		SELECT
+		  CM1.AUTHR_CD, CM1.ISUSE, CM1.WR_YN, CM1.DL_YN, CM1.DW_YN
+		  , CM0.MENU_CD, CM0.UPPER_CD, CM0.MENU_NM, CM0.MENU_LVL, CM0.MENU_URL
+		  , CM0.MENU_PREFIX, CM0.MENU_NO
+		FROM TB_COAC_MENUAUTR_NEW CM1
+		INNER JOIN TB_COAC_MENU_NEW CM0 ON CM0.MENU_CD = CM1.MENU_CD
+		WHERE CM0.ISUSE = 'Y'
+		ORDER BY CM1.AUTHR_CD, CM0.MENU_LVL, CM0.MENU_NO, CM0.MENU_CD
+	]]></select>
+	
+	<insert id="insertCustLog" parameterType="egovframework.ionsoft.co.kr.system.service.CustLogVO">
+	  <selectKey resultType="long" keyProperty="logSeq" order="BEFORE">
+	    SELECT IFNULL(MAX(LOG_SEQ), 0) + 1 FROM TB_FTCL_CUSTLOG
+	  </selectKey>
+	  
+	  <![CDATA[
+	  /** system.insertCustLog */
+	  INSERT INTO TB_FTCL_CUSTLOG
+	  (LOG_SEQ, CUST_DTL_DTTI, EMP_NO, MENU_CD, QUERY_PARAM, RECORD_CNT, FST_ID, FST_DT, QUERY_TXT)
+	  VALUES (
+	    IFNULL(${logSeq}, 0) + 1, NOW(), #{empNo}, #{menuCd}, #{queryParam}, #{recordCnt}, #{fstId}, DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'), #{queryTxt:CLOB}
+	  )
+	]]></insert>
+	
+	<select id="selectCustLogMax" resultType="long"><![CDATA[
+	  /** system.selectCustLogMax */
+	  SELECT
+	  LOG_SEQ
+	  FROM TB_FTCL_CUSTLOG
+	  LIMIT 1
+	  FOR UPDATE
+	]]></select>
+
+	
+	<select id="selectCustLogForUpdate" parameterType="egovframework.ionsoft.co.kr.system.service.CustLogVO" resultType="egovframework.ionsoft.co.kr.system.service.CustLogVO"><![CDATA[
+		/** system.selectCustLogForUpdate */
+		SELECT
+		QUERY_TXT
+		FROM TB_FTCL_CUSTLOG
+		WHERE LOG_SEQ = #{logSeq}
+		FOR UPDATE
+	]]></select>
+
+	<select id="selectLoginLogList" parameterType="egovframework.ionsoft.co.kr.system.service.LoginLogVO" resultType="egovframework.ionsoft.co.kr.system.service.LoginLogVO">
+		SELECT
+		  (COUNT(TCU.EMP_NM) OVER() - (ROW_NUMBER() OVER (ORDER BY TCU.EMP_NM ASC)) + 1) AS DISPNUM,
+		  TCU.EMP_NO, 
+		  TCU.EMP_NM,
+		  TCU.BRCH_CD,
+		  (SELECT MB.DPT_NM AS BRCH_NM FROM CZ035C00 MB WHERE MB.DPT_CD = TCU.BRCH_CD LIMIT 1) AS BRCH_NM,
+		  TCU.HDP_NO,
+		  TCU.EMAIL,			       
+		  DATE_FORMAT(STR_TO_DATE(TCU.FST_DT, '%Y%m%d%H%i%s'), '%Y-%m-%d') AS FST_DT, 
+		  (SELECT COUNT(*) FROM TB_FTCL_CNNTLOG WHERE EMP_NO = TCU.EMP_NO) AS LOGCNT
+		FROM TB_COAM_USER TCU
+		WHERE 1=1
+		<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(empNm)">			
+		AND TCU.EMP_NM LIKE CONCAT('%', #{empNm}, '%')
+		</if>	
+		ORDER BY TCU.EMP_NM ASC
+	</select>	 
+	
+	<select id="selectLoginLogDetailList" parameterType="egovframework.ionsoft.co.kr.system.service.LoginLogVO" resultType="egovframework.ionsoft.co.kr.system.service.LoginLogVO">
+		SELECT
+		  (COUNT(TBC.FST_DT) OVER() - (ROW_NUMBER() OVER (ORDER BY TBC.FST_DT DESC)) + 1) AS DISPNUM,
+		  TBC.EMP_NO, TCU.EMP_NM,
+		  TBC.LOGIN_IP_ADDR, DATE_FORMAT(STR_TO_DATE(TBC.FST_DT, '%Y%m%d%H%i%s'), '%Y-%m-%d %H:%i:%s') AS FST_DT 
+		FROM TB_FTCL_CNNTLOG TBC
+		LEFT OUTER JOIN TB_COAM_USER TCU ON TBC.EMP_NO = TCU.EMP_NO
+		WHERE TBC.EMP_NO = #{empNo}
+		ORDER BY TBC.FST_DT DESC
+	</select>	 
+
+	
+	<select id="selectPerDataLogList" parameterType="egovframework.ionsoft.co.kr.system.service.PerDataLogVO" resultType="egovframework.ionsoft.co.kr.system.service.PerDataLogVO">
+		SELECT
+		  (COUNT(TFC.FST_DT) OVER() - (ROW_NUMBER() OVER (ORDER BY TFC.FST_DT DESC)) + 1) AS DISPNUM,	   
+		  TFC.EMP_NO, 
+		  TCU.EMP_NM, 
+		  TCM.MENU_URL, 
+		  TCM.MENU_NM,
+		  TFC.QUERY_PARAM, 
+		  TFC.RECORD_CNT,
+		  DATE_FORMAT(TFC.CUST_DTL_DTTI, '%Y-%m-%d %H:%i:%s') AS CUST_DT
+		FROM TB_FTCL_CUSTLOG TFC
+		LEFT OUTER JOIN TB_COAM_USER TCU ON TFC.EMP_NO = TCU.EMP_NO
+		LEFT OUTER JOIN TB_COAC_MENU_NEW TCM ON TCM.MENU_CD = TFC.MENU_CD
+		WHERE 1=1
+		<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(fromDt)">
+		AND TFC.FST_DT &gt;= CONCAT(#{fromDt}, '000000')
+		</if>
+		<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(toDt)">
+		AND TFC.FST_DT &lt;= CONCAT(#{toDt}, '235959')
+		</if>
+		<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(empNm)">
+		AND TCU.EMP_NM LIKE CONCAT('%', #{empNm}, '%')
+		</if>	
+		ORDER BY TFC.FST_DT DESC
+	</select>
+
+	<insert id="insertConnectionLog" parameterType="egovframework.ionsoft.co.kr.system.service.ConnectionLogVO">
+		/** system.insertConnectionLog */
+		INSERT INTO TB_FTCL_CNNTLOG
+		(LOGIN_SEQ, LOGIN_DTL_DTTI, EMP_NO, USER_NM, LOGIN_IP_ADDR, LOGIN_LOGOUT_DVCD, FST_ID, FST_DT)
+		VALUES
+		((SELECT IFNULL(MAX(LOGIN_SEQ),0)+1 FROM TB_FTCL_CNNTLOG S), NOW(), #{empNo}, #{userNm}, #{loginIpAddr}, #{loginLogoutDvcd}, #{fstId}, DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'))
+	</insert>
+
+	<select id="selectUserAuthList" parameterType="egovframework.ionsoft.co.kr.system.service.UserAuthVO" resultType="egovframework.ionsoft.co.kr.system.service.UserAuthVO">
+		SELECT
+		  TCU.AUTHR_CD, TCU.EMP_NO, TC.EMP_NM, TC.BRCH_CD, TCA.AUTHR_NM,
+		  (SELECT MB.DPT_NM AS BRCH_NM FROM CZ035C00 MB WHERE MB.DPT_CD = TC.BRCH_CD LIMIT 1) AS BRCH_NM,
+		  DATE_FORMAT(STR_TO_DATE(TCU.FST_DT, '%Y%m%d%H%i%s'), '%Y-%m-%d %H:%i:%s') AS FST_DT,
+		  (SELECT EMP_NM FROM TB_COAM_USER WHERE EMP_NO = TCU.FST_ID LIMIT 1) AS FST_NM
+		FROM TB_COAM_USERAUTHR TCU
+		INNER JOIN TB_COAM_USER TC ON TCU.EMP_NO = TC.EMP_NO
+		LEFT OUTER JOIN TB_COAC_AUTHR TCA ON TCU.AUTHR_CD = TCA.AUTHR_CD
+		WHERE 1=1
+		<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(empNm)">
+		AND TC.EMP_NM LIKE CONCAT('%', #{empNm}, '%')
+		</if>
+		<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(authrCd)">
+		AND TCU.AUTHR_CD = #{authrCd}
+		</if>
+		<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(brchCd)">
+		AND TC.BRCH_CD = #{brchCd}
+		</if>
+		ORDER BY TC.BRCH_CD, TCU.AUTHR_CD, TCU.EMP_NO
+	</select>
+	
+	<select id="insertUserAuthList" parameterType="egovframework.ionsoft.co.kr.system.service.UserAuthVO" resultType="egovframework.ionsoft.co.kr.system.service.UserAuthVO"><![CDATA[
+		SELECT TCU.EMP_NO, TCU.EMP_NM, TCU.BRCH_CD,
+			   (SELECT MB.DPT_NM AS BRCH_NM FROM CZ035C00 MB WHERE MB.DPT_CD = TCU.BRCH_CD) AS BRCH_NM
+		FROM TB_COAM_USER TCU
+		WHERE 1 = 1		
+		]]>		
+		<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(empNo)">
+			AND TCU.EMP_NO LIKE  CONCAT('%', #{empNo}, '%')
+		</if>
+		<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(empNm)">		
+			AND TCU.EMP_NM LIKE  CONCAT('%', #{empNm}, '%')
+		</if>
+		ORDER BY TCU.EMP_NM
+	</select>
+	
+	<insert id="insertUserAuth" parameterType="egovframework.ionsoft.co.kr.system.service.UserAuthVO"><![CDATA[
+		INSERT INTO TB_COAM_USERAUTHR (EMP_NO,AUTHR_CD,FST_ID,FST_DT,LT_ID,LT_DT)
+		VALUES ( #{empNo}, #{authrCd}, #{fstId}, DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'), #{ltId}, DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'))		
+	]]>
+	</insert>
+	
+	<delete id="deleteUserAuth" parameterType="egovframework.ionsoft.co.kr.system.service.UserAuthVO">
+	<![CDATA[
+		DELETE FROM TB_COAM_USERAUTHR
+		WHERE
+			EMP_NO = #{empNo}			
+	]]>	
+	</delete>
+	
+	
+	
+	
+	<select id="selectUserListData" parameterType="egovframework.ionsoft.co.kr.system.service.UserVO" resultType="egovframework.ionsoft.co.kr.system.service.UserVO"><![CDATA[
+		/** system.selectUserListData */
+		SELECT EMP_NO, EMP_NM, BRCH_CD, EMP_STAT, HDP_NO, EMAIL
+			 , (SELECT MB.DPT_NM AS BRCH_NM FROM CZ035C00 MB WHERE MB.DPT_CD = TCU.BRCH_CD) AS BRCH_NM
+			 , FN_FC_CODE('747', TCU.EMP_STAT) AS EMP_STAT_NM
+		FROM TB_COAM_USER TCU
+		WHERE 1 = 1 ]]>
+		<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(brchCd)">
+			AND TCU.BRCH_CD = #{brchCd}
+		</if>
+		<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(empNo)">
+			AND TCU.EMP_NO LIKE CONCAT('%', #{empNo}, '%')
+		</if>
+		<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(empNm)">
+			AND TCU.EMP_NM LIKE CONCAT('%', #{empNm}, '%')
+		</if>
+		<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(empStat)">
+			AND TCU.EMP_STAT = #{empStat}
+		</if>
+		ORDER BY TCU.EMP_NM ASC
+	</select>
+	
+	<select id="selectEmpData" parameterType="egovframework.ionsoft.co.kr.system.service.UserVO" resultType="egovframework.ionsoft.co.kr.system.service.UserVO"><![CDATA[
+		/** system.selectEmpData */		
+		SELECT  A.EMP_NO   
+		       ,A.KR_NM AS EMP_NM    
+		       ,A.BEL_BR   
+		       ,A.EMP_STAT 
+		       ,A.HP AS HDP_NO 
+		       ,(SELECT MB.DPT_NM AS BRCH_NM FROM CZ035C00 MB WHERE MB.DPT_CD = A.BEL_BR) AS BRCH_NM
+		       ,FN_FC_CODE('747', A.EMP_STAT) AS EMP_STAT_NM   
+	     FROM  EA001M00 A
+		WHERE 1 = 1 ]]>	
+		<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(empNo)">
+			AND A.EMP_NO LIKE CONCAT('%', #{empNo}, '%')
+		</if>
+		<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(empNm)">
+			AND A.KR_NM LIKE CONCAT('%', #{empNm}, '%')
+		</if>		
+		ORDER BY A.KR_NM ASC
+	</select>
+	
+	<select id="selectEmpnoCnt" parameterType="egovframework.ionsoft.co.kr.system.service.UserVO" resultType="java.lang.Integer">
+		/** target.selectEmpnoCnt */
+		SELECT
+		COUNT(EMP_NO) AS CNT
+		FROM TB_COAM_USER
+		WHERE EMP_NO = #{empNo}
+	</select>
+	
+	<insert id="insertUser" parameterType="egovframework.ionsoft.co.kr.system.service.UserVO"><![CDATA[
+		INSERT INTO TB_COAM_USER (EMP_NO, EMP_NM, LOGIN_PWD, BRCH_CD, EMP_STAT, HDP_NO, EMAIL, LOGIN_CNT, FAIL_CNT, PWD_DT, FST_ID,LT_ID, FST_DT, LT_DT)
+		VALUES ( #{empNo}, #{empNm}, #{loginPwd}, #{brchCd}, #{empStat}, #{hdpNo}, #{email}, 0, 0, DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'), #{fstId}, #{ltId}, DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'), DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'))		
+	]]>
+	</insert>
+	
+	<delete id="deleteUser" parameterType="egovframework.ionsoft.co.kr.system.service.UserVO">
+	<![CDATA[
+		DELETE FROM TB_COAM_USER
+		WHERE
+			EMP_NO = #{empNo}			
+	]]>	
+	</delete>
+	
+	<delete id="deleteUserAuthAll" parameterType="egovframework.ionsoft.co.kr.system.service.UserVO">
+	<![CDATA[
+		DELETE FROM TB_COAM_USERAUTHR
+		WHERE
+			EMP_NO = #{empNo}			
+	]]>	
+	</delete>
+	
+	<select id="selectUserData" parameterType="egovframework.ionsoft.co.kr.system.service.UserVO" resultType="egovframework.ionsoft.co.kr.system.service.UserVO"><![CDATA[
+		/** system.selectUserListData */
+		SELECT TCU.EMP_NO, EMP_NM, LOGIN_PWD, BRCH_CD, EMP_STAT, HDP_NO, EMAIL
+			 , (SELECT MB.DPT_NM AS BRCH_NM FROM CZ035C00 MB WHERE MB.DPT_CD = TCU.BRCH_CD) AS BRCH_NM
+			 , FN_FC_CODE('747', TCU.EMP_STAT) AS EMP_STAT_NM
+			 , TCUA.AUTHR_CD
+		FROM TB_COAM_USER TCU
+		LEFT OUTER JOIN TB_COAM_USERAUTHR TCUA
+          ON TCUA.EMP_NO = TCU.EMP_NO
+		WHERE TCU.EMP_NO = #{empNo}
+		  LIMIT 1
+		]]>
+	</select>
+	
+	<insert id="updateUser" parameterType="egovframework.ionsoft.co.kr.system.service.UserVO"><![CDATA[
+		UPDATE TB_COAM_USER
+		   SET LOGIN_PWD = #{loginPwd}
+		     , BRCH_CD = #{brchCd}
+		     , EMP_STAT = #{empStat}
+		     , HDP_NO = #{hdpNo}
+		     , EMAIL = #{email}
+		     , LT_ID = #{ltId}
+		     , LT_DT = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+		 WHERE EMP_NO = #{empNo}			
+	]]>
+	</insert>
+	
+	<select id="selectUserById" parameterType="egovframework.ionsoft.co.kr.system.service.UserVO" resultType="egovframework.ionsoft.co.kr.system.service.UserVO"><![CDATA[
+		/** system.selectUser */
+		SELECT
+		CU.EMP_NO, CU.EMP_NM, CU.LOGIN_PWD, CU.DEPT_CD, CU.BRCH_CD
+		, CU.EMP_STAT, CU.HDP_NO, CU.EMAIL, CU.LOGIN_CNT, CU.FAIL_CNT
+		, CU.LOGIN_DT, CU.PWD_DT, CU.FST_ID, CU.LT_ID, CU.FST_DT
+		, CU.LT_DT
+		, CUA.AUTHR_CD
+		, MB.BRCH_NM
+		, CU.TEL_NO
+		FROM TB_COAM_USER CU
+		LEFT OUTER JOIN TB_COAM_USERAUTHR CUA ON CUA.EMP_NO = CU.EMP_NO
+		LEFT OUTER JOIN (
+			SELECT  
+		        A.DPT_CD AS BRCH_CD 
+		       ,A.DPT_NM AS BRCH_NM	      
+		    FROM  
+		      CZ035C00 A
+		) MB ON MB.BRCH_CD = CU.BRCH_CD
+		WHERE CU.EMP_NO = #{empNo}
+	]]></select>
+	
+	<select id="selectHeaderQuery" parameterType="java.util.HashMap" resultType="java.util.HashMap"><![CDATA[
+		SELECT COLUMN_NAME
+  	      FROM COLS
+ 		 WHERE TABLE_NAME = #{tableName}
+	]]></select>
+	
+	<select id="selectQuery" parameterType="java.util.HashMap" resultType="java.util.HashMap"><![CDATA[
+		${queryselect}
+	]]></select>
+	
+	<update id="updateQuery" parameterType="java.util.HashMap">
+	<![CDATA[
+		${commitquery}
+	]]>	
+	</update>
+	
+	<select id="callQuery" statementType="CALLABLE" parameterType="java.util.HashMap">
+	<![CDATA[
+		{${queryCall}}		
+	]]>
+	</select>
+	
+	<select id="selectMenuCheck" parameterType="egovframework.ionsoft.co.kr.system.service.MenuAutrVO" resultType="String"><![CDATA[
+		/** system.selectMenuCheck */		
+		SELECT IF(COUNT(MENU_CD) = 0, 'N', 'Y') FROM TB_COAC_MENU_NEW
+		WHERE MENU_URL=#{menuUrl}  
+		]]>
+	</select>
+	
+	<select id="selectMenuAuthCheck" parameterType="egovframework.ionsoft.co.kr.system.service.MenuAutrVO" resultType="String"><![CDATA[
+		/** system.selectMenuAuthCheck */		
+		SELECT IF(COUNT(TCM.MENU_CD) = 0, 'N', 'Y') 
+		FROM TB_COAC_MENU_NEW TCM
+		INNER JOIN TB_COAC_MENUAUTR_NEW TCA
+		ON TCM.MENU_CD = TCA.MENU_CD
+		WHERE TCA.ISUSE = 'Y'
+		AND TCM.MENU_URL=#{menuUrl}
+		AND TCA.AUTHR_CD = #{authrCd}
+		]]>
+	</select>
+    
+	<select id="creatReadyBathCall" statementType="CALLABLE" parameterType="map" resultType="map">
+		{CALL NEW_FATCA_CRS_BATCH.${batch_name}(
+													#{s_rpt_ym, mode=IN ,jdbcType=VARCHAR, javaType=string}, 
+													#{s_rpt_trty_dscd, mode=IN, jdbcType=VARCHAR, javaType=string},
+													#{s_input_dscd, mode=IN, jdbcType=VARCHAR, javaType=string},
+													#{out_msg_cd, mode=OUT, jdbcType=VARCHAR, javaType=string }, 
+													#{out_msg, mode=OUT, jdbcType=VARCHAR, javaType=string }
+												 )
+		}
+	</select>
+	
+	<select id="selectMainData" parameterType="map" resultType="map">
+		/** system.selectMainData */	 
+		SELECT IFNULL(SUM(CASE WHEN STR_CUST_CD IN ('01') AND CNTRY_CD IN ('US') THEN 1 END),0) CNT1    /*외국인계좌,개인,FATCA*/
+             , IFNULL(SUM(CASE WHEN STR_CUST_CD IN ('01') AND CNTRY_CD NOT IN ('US') THEN 1 END),0) CNT2    /*외국인계좌,개인,CRS*/
+             , IFNULL(SUM(CASE WHEN STR_CUST_CD IN ('02') AND CNTRY_CD IN ('US') THEN 1 END),0) CNT3    /*외국인계좌,법인,FATCA*/
+             , IFNULL(SUM(CASE WHEN STR_CUST_CD IN ('02') AND CNTRY_CD NOT IN ('US') THEN 1 END),0) CNT4    /*외국인계좌,법인,CRS*/
+             , IFNULL(SUM(CASE WHEN STR_CUST_CD IN ('11') AND CNTRY_CD IN ('US') THEN 1 END),0) CNT5    /*외국인의심계좌,개인,FATCA*/
+             , IFNULL(SUM(CASE WHEN STR_CUST_CD IN ('11') AND CNTRY_CD NOT IN ('US') THEN 1 END),0) CNT6    /*외국인의심계좌,개인,CRS*/
+             , IFNULL(SUM(CASE WHEN STR_CUST_CD IN ('12') AND CNTRY_CD IN ('US') THEN 1 END),0) CNT7    /*외국인의심계좌,법인,FATCA*/
+             , IFNULL(SUM(CASE WHEN STR_CUST_CD IN ('12') AND CNTRY_CD NOT IN ('US') THEN 1 END),0) CNT8    /*외국인의심계좌,법인,CRS*/
+             , IFNULL(SUM(CASE WHEN DDLG_YN IN ('Y') AND STR_CUST_CD IN ('01','11') AND CNTRY_CD IN ('US') THEN 1 END),0) CNT9    /*실사완료계좌,개인,FATCA*/
+             , IFNULL(SUM(CASE WHEN DDLG_YN IN ('Y') AND STR_CUST_CD IN ('01','11') AND CNTRY_CD NOT IN ('US') THEN 1 END),0) CNT10  /*실사완료계좌,개인,CRS*/
+             , IFNULL(SUM(CASE WHEN DDLG_YN IN ('Y') AND STR_CUST_CD IN ('02','12') AND CNTRY_CD IN ('US') THEN 1 END),0) CNT11  /*실사완료계좌,법인,FATCA*/
+             , IFNULL(SUM(CASE WHEN DDLG_YN IN ('Y') AND STR_CUST_CD IN ('02','12') AND CNTRY_CD NOT IN ('US') THEN 1 END),0) CNT12  /*실사완료계좌,법인,CRS*/
+             , IFNULL(SUM(CASE WHEN DDLG_YN IN ('N') AND STR_CUST_CD IN ('01','11') AND CNTRY_CD IN ('US') THEN 1 END),0) CNT13  /*실사미완계좌,개인,FATCA*/
+             , IFNULL(SUM(CASE WHEN DDLG_YN IN ('N') AND STR_CUST_CD IN ('01','11') AND CNTRY_CD NOT IN ('US') THEN 1 END),0) CNT14  /*실사미완계좌,개인,CRS*/
+             , IFNULL(SUM(CASE WHEN DDLG_YN IN ('N') AND STR_CUST_CD IN ('02','12') AND CNTRY_CD IN ('US') THEN 1 END),0) CNT15  /*실사미완계좌,법인,FATCA*/
+             , IFNULL(SUM(CASE WHEN DDLG_YN IN ('N') AND STR_CUST_CD IN ('02','12') AND CNTRY_CD NOT IN ('US') THEN 1 END),0) CNT16  /*실사미완계좌,법인,CRS*/
+             , IFNULL(SUM(CASE WHEN STR_CUST_CD IN ('01') THEN 1 END),0) CNT17  /*외국인계좌,개인,해당지점*/
+             , IFNULL(SUM(CASE WHEN STR_CUST_CD IN ('02') THEN 1 END),0) CNT18  /*외국인계좌,법인,해당지점*/
+             , IFNULL(SUM(CASE WHEN STR_CUST_CD IN ('11') THEN 1 END),0) CNT19  /*외국인의심계좌,개인,해당지점*/
+             , IFNULL(SUM(CASE WHEN STR_CUST_CD IN ('12') THEN 1 END),0) CNT20  /*외국인의심계좌,법인,해당지점*/
+             , IFNULL(SUM(CASE WHEN DDLG_YN IN ('Y') 
+                            AND STR_CUST_CD IN ('01','11')
+                            THEN 1 END),0) CNT21  /*실사완료계좌,개인,해당지점*/
+             , IFNULL(SUM(CASE WHEN DDLG_YN IN ('Y') 
+                            AND STR_CUST_CD IN ('02','12')
+                            THEN 1 END),0) CNT22  /*실사완료계좌,법인,해당지점*/
+             , IFNULL(SUM(CASE WHEN DDLG_YN IN ('N') 
+                            AND STR_CUST_CD IN ('01','11')
+                            THEN 1 END),0) CNT23  /*실사미완계좌,개인,해당지점*/
+             , IFNULL(SUM(CASE WHEN DDLG_YN IN ('N') 
+                            AND STR_CUST_CD IN ('02','12')
+                            THEN 1 END),0) CNT24  /*실사미완계좌,법인,해당지점*/
+	        FROM TB_BACH_MAIN_DT
+	       WHERE YYYYMMDD=(
+                SELECT MAX(YYYYMMDD)
+                  FROM TB_BACH_MAIN_DT
+             )
+             
+			<if test="in_all_brchcd != null and in_all_brchcd != ''">
+             AND BRCH_CD LIKE CASE WHEN SUBSTR(#{in_all_brchcd},1,1) IN ('0') THEN #{in_all_brchcd}
+             					   WHEN #{in_all_brchcd} IN (
+             					    '801','804','806','807','808','819','831','847','849','851','852','853'
+             					   ,'854','856','857','859','862','867','868','869','870','871','872','873','901'
+             					   ,'904','906','910','911','913','916','920','924','925','926','929','930'
+             					   ,'933','934','937','938','939','946','947','952','959','961','962','966','970'
+             					   ,'969','972','973','974','975','976','980','982','983','984','988','989','991','995'
+             					   ,'200','201','202','203','204','205','206','207','208','209','210','211','229'
+             					   ,'302','303','306','307','308','314','317','318','319','325') THEN '%' 
+             					   ELSE #{in_all_brchcd} END
+             </if>
+
+	</select>
+	
+	<select id="SelectSysBtchList"  parameterType="map" resultType="map">
+	/** system.SelectSysBtchList */	
+    SELECT A1.RPT_YM
+	     , A1.RPT_TRTY_DSCD
+	     , A1.BTCH_PRGM_STEP
+	     , A1.BTCH_STEP_NM
+	     , A1.STTS_COD
+	     , DATE_FORMAT(STR_TO_DATE(A1.STRT_DTM, '%Y%m%d%H%i%s'), '%Y-%m-%d %H:%i:%s')                         AS STRT_DTM
+	     , DATE_FORMAT(STR_TO_DATE(A1.END_DTM, '%Y%m%d%H%i%s'), '%Y-%m-%d %H:%i:%s')                          AS END_DTM
+	     , ROUND(((STR_TO_DATE(A1.END_DTM, '%Y%m%d%H%i%s') - STR_TO_DATE(A1.STRT_DTM, '%Y%m%d%H%i%s')) * 24 * 60)) AS DIFF_MIN
+	     , A1.RMKS
+	FROM TB_SYS_BTCH_LOG A1
+	WHERE A1.RPT_YM = #{s_rpt_ym}
+	AND A1.RPT_TRTY_DSCD = #{s_rpt_trty_dscd}
+	AND A1.BTCH_PRGM_ID = #{s_btch_prgm_id}
+	AND A1.SNO = (SELECT MAX(SNO) 
+	              FROM TB_SYS_BTCH_LOG S1 
+	              WHERE A1.RPT_YM = S1.RPT_YM 
+	                AND A1.RPT_TRTY_DSCD = S1.RPT_TRTY_DSCD 
+	                AND A1.BTCH_PRGM_ID = S1.BTCH_PRGM_ID
+	             )
+	ORDER BY A1.BTCH_PRGM_STEP
+	</select>
+
+	<select id="fatCaDataExeCall" statementType="CALLABLE" parameterType="map" resultType="map">
+		{CALL FATCA_DATA_EXE.${batch_name}(
+													#{s_rpt_ym, mode=IN ,jdbcType=VARCHAR, javaType=string}, 
+													#{s_rpt_trty_dscd, mode=IN, jdbcType=VARCHAR, javaType=string},
+													#{out_msg_cd, mode=OUT, jdbcType=VARCHAR, javaType=string }, 
+													#{out_msg, mode=OUT, jdbcType=VARCHAR, javaType=string }
+												 )
+		}
+	</select>
+	
+	<insert id="insertTB_BATCH_MAIN_DT" parameterType="map"><![CDATA[
+/** system.insertTB_BACH_MAIN_DT */	
+ INSERT INTO TB_BACH_MAIN_DT(
+    YYYYMMDD, CNTRY_CD, STR_CUST_CD, CUST_NO, ACC_NO, BRCH_CD, DDLG_YN
+    , FST_ID,FST_DT,LT_ID,LT_DT
+)
+SELECT DATE_FORMAT(NOW(), '%Y%m%d') YYYYMMDD 
+	, IFNULL((SELECT ENG_ABBR FROM CZ016C00 WHERE NAT_CD =
+				IFNULL(CASE WHEN C2.NAT_CD NOT IN ('410','000') THEN C2.NAT_CD
+						 WHEN C4.NAT_CD NOT IN ('410','000') THEN C4.NAT_CD
+						 ELSE C2.NAT_CD
+			END,C4.NAT_CD)),'KR') CNTR_CD
+	, CASE WHEN IFNULL((SELECT ENG_ABBR FROM CZ016C00 WHERE NAT_CD =
+				IFNULL(CASE WHEN C2.NAT_CD NOT IN ('410','000') THEN C2.NAT_CD
+						 WHEN C4.NAT_CD NOT IN ('410','000') THEN C4.NAT_CD
+						 ELSE C2.NAT_CD
+			END,C4.NAT_CD)),'KR') IN ('KR') THEN
+				CASE WHEN TX_TP IN ('2','3','4') OR AC_TP IN ('1') THEN '11' ELSE '12' END
+	   		ELSE /* DOME_FRGNER_TP : 2:외국인,3:내국민대우,4제외국민  TX_TP: 1개인 2:일반법인,3:금융기관,4:면제기관 5:기타,6연금지급    */
+	   				CASE WHEN AC_TP IN ('2','3') AND C2.TX_TP IN ('2','3','4') THEN '02'   
+		   				 ELSE '01' END
+		END STR_CUST_KND
+	, CUST_ID
+	, C2.AC_NO||C2.AC_GDS  ACC_NO
+     , CASE WHEN C2.AC_TP = '2' OR C2.AC_TP = '4' THEN C2.AC_BR 
+            WHEN SUBSTR(C2.MANG_DPT,1,1) = '9' THEN C2.AC_BR 
+            WHEN C2.MANG_DPT = '027' THEN '001' 
+            WHEN (SELECT COUNT(1)
+                  FROM CZ035C00
+                  WHERE DPT_CD = C2.MANG_DPT
+                       AND MANG_EMP IS NULL
+                       AND ENDT < NOW()
+                 ) > 0 THEN '001'                               
+            ELSE IF(C2.MANG_DPT = '069', '001', C2.MANG_DPT)
+       END MANG_DPT
+	, CASE WHEN D1.CUST_NO IS NOT NULL OR D2.CUST_NO IS NOT NULL THEN 'Y' ELSE 'N' END AS DDLG_YN
+	, 'BATCH' FD_ID
+	, DATE_FORMAT(NOW(), '%Y%m%d%H%i%s') FD_DT
+	, 'BATCH' LD_ID
+	, DATE_FORMAT(NOW(), '%Y%m%d%H%i%s') LD_DT
+FROM BA001M00 C1
+   , (SELECT B1.ENC_RNMN
+           , B1.LST_ACC_NO
+           , B1.AC_NO
+           , B1.NTS_INCMER_TP
+           , B1.AC_TP
+           , B1.TX_TP
+           , B1.KR_NM
+           , B1.ENG_NM
+           , B1.NAT_CD
+           , B1.RNMN_KND
+           , B1.AC_BR
+           , B1.HOM_TEL
+           , B1.HP
+           , B1.AC_GDS
+           , B1.EMAIL_ADR
+           , B1.HOM_ZIP01
+           , B1.HOM_ZIP02
+           , B1.HOM_ADR01
+           , B1.HOM_ADR02
+           , B1.OFCE_ZIP01
+           , B1.OFCE_ZIP02
+           , B1.OFCE_ADR01
+           , B1.OFCE_ADR02
+           , B1.DOME_FRGNER_TP
+           , B1.MANG_DPT
+           , B1.WRK_EMP_NO
+           , B1.WRK_DTM
+           , B1.ESTBR
+           , B1.MANG_EMP
+           , B1.ACC_MIN_ESTBDT
+      FROM (SELECT A1.ENC_RNMN
+                 , A1.AC_NO
+                 , A2.AC_NO                                                                    AS LST_ACC_NO
+                 , A2.AC_GDS
+                 , A1.NTS_INCMER_TP
+                 , A1.AC_TP
+                 , A1.DOME_FRGNER_TP
+                 , A1.TX_TP
+                 , A1.KR_NM
+                 , A1.ENG_NM
+                 , A1.NAT_CD
+                 , A1.RNMN_KND
+                 , A1.AC_BR
+                 , A1.HOM_TEL
+                 , A1.HP
+                 , A1.EMAIL_ADR
+                 , A1.HOM_ZIP01
+                 , A1.HOM_ZIP02
+                 , A1.HOM_ADR01
+                 , A1.HOM_ADR02
+                 , A1.OFCE_ZIP01
+                 , A1.OFCE_ZIP02
+                 , A1.OFCE_ADR01
+                 , A1.OFCE_ADR02
+                 , A2.MANG_DPT
+                 , A2.MANG_EMP
+                 , A1.WRK_EMP_NO
+                 , A1.WRK_DTM
+                 , A2.ESTBR
+                 , MIN(A2.ESTBDT) OVER (PARTITION BY A1.ENC_RNMN)                              AS ACC_MIN_ESTBDT
+                 , ROW_NUMBER() OVER(PARTITION BY A1.ENC_RNMN ORDER BY (CASE WHEN A3.DPT_NM NOT LIKE '%폐쇄%' AND A2.MANG_TP = '0' THEN A2.ESTBDT
+                                                                             ELSE STR_TO_DATE('19000101', '%Y%m%d')
+                                                                        END) DESC
+                                                                      , CASE WHEN A2.MANG_TP = '0' THEN A2.ESTBDT WHEN A2.MANG_TP = STR_TO_DATE('19000101' THEN '%Y%m%d')) DESC ELSE A1.AC_NO DESC END                              AS ACC_NUM
+           FROM BA002M00 A1
+              , BA003M00 A2
+              , CZ035C00 A3
+           WHERE A1.AC_NO = A2.AC_NO
+             AND A2.MANG_DPT = A3.DPT_CD
+             AND  (
+                       A1.NAT_CD NOT IN ('410', '000')   
+                    OR A1.DOME_FRGNER_TP IN ('2','3','4')   
+                    OR A1.AC_TP IN ('3')   
+                  )
+           )  B1
+      WHERE ACC_NUM = 1
+  ) C2
+, (SELECT A1.ENC_RNMN
+   FROM BA002M00 A1
+   WHERE A1.AC_MANG_TP IN ('0')
+   GROUP BY A1.ENC_RNMN
+  ) C3
+ , (SELECT ENC_RNMN
+         , B1.NAT_CD
+         , B1.FRGN_ENG_NM
+         , B1.FRGNER_GENDER
+         , B1.FRGN_ATL_ADR
+         , B1.FRGN_DOB
+         , B1.REAL_POSN_NATN
+         , B1.REAL_POSN_KR_NM
+         , B1.REP_FRGNER_NATN
+         , B1.OFCE_NAT_CD
+         , B1.MAIN_NAT_CD
+         , B1.ABRD_RES_YN
+         , B1.ABRD_RES_NAT_CD
+         , B1.ABRD_RES_ADDR
+         , B1.LIST_YN
+         , B1.FNDA_DT
+         , B1.CORP_PVT_JOB_TP
+   FROM (SELECT A1.ENC_RNMN
+              , A1.NAT_CD
+              , A1.FRGN_ENG_NM
+              , A1.FRGNER_GENDER
+              , A1.FRGN_ATL_ADR
+              , A1.FRGN_DOB
+              , A1.REAL_POSN_NATN
+              , A1.REAL_POSN_KR_NM
+              , TRIM(A1.REP_FRGNER_NATN) AS REP_FRGNER_NATN
+              , A1.OFCE_NAT_CD
+              , A1.MAIN_NAT_CD
+              , A1.ABRD_RES_YN
+              , A1.ABRD_RES_NAT_CD
+              , A1.ABRD_RES_ADDR
+              , A1.LIST_YN
+              , A1.FNDA_DT
+              , A1.CORP_PVT_JOB_TP
+              , ROW_NUMBER() OVER(PARTITION BY A1.ENC_RNMN ORDER BY SEQ DESC)                               AS CDD_NUM
+         FROM ED801M00 A1
+         WHERE 1=1                                                              
+         ) B1
+   WHERE CDD_NUM = 1
+  )  C4
+, BA002M99 C6
+, TB_MAT_CUST_DUE  D1
+, TB_MAT_REPRS_DUE D2
+WHERE C1.ENC_RNMN = C2.ENC_RNMN
+  AND C1.ENC_RNMN = C3.ENC_RNMN
+  AND C1.ENC_RNMN = C4.ENC_RNMN
+  AND C2.AC_NO = C6.AC_NO
+  AND C1.CUST_ID = D1.CUST_NO
+  AND C1.CUST_ID = D2.CUST_NO  
+  AND C1.CUST_ID NOT IN (SELECT S1.CUST_NO
+                          FROM TB_GD_M_DDLG S1
+                          WHERE RPT_YM = (SELECT CASE WHEN COUNT(*)=0 THEN  DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 12 MONTH), '%Y')||'12' ELSE  TO_CHAR(ADD_MONTHS(STR_TO_DATE(MAX(RPT_YM)||'01','YYYYMMDD'),-12),'YYYYMM') END RPT_YM FROM  TB_GD_M_DDLG_BS)
+                          AND S1.RPT_OBJ_DSCD IN ('01', '02')
+                        ) /**전년도 비협조 또는 보고대상자는 이전에 저장을 해서 제외 */
+  AND C1.CUST_ID NOT IN (SELECT S1.CUST_NO
+                         FROM TB_GD_M_XCP_CRP S1
+                         WHERE S1.RPT_YM =(SELECT CASE WHEN COUNT(*)=0 THEN  DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 12 MONTH), '%Y')||'12' ELSE  MAX(RPT_YM) END RPT_YM FROM  TB_GD_M_DDLG_BS)
+                           AND S1.RPT_YN = 'Y'
+                           AND S1.DFN_YN  = 'Y' /* 예외법인 */
+                        )  
+  AND C1.CUST_ID IS NOT NULL 
+				
+	]]>
+	</insert>
+	
+	<delete id="delete30TB_BATCH_MAIN_DT" parameterType="map">
+	<![CDATA[
+		DELETE FROM TB_BACH_MAIN_DT
+		WHERE YYYYMMDD < DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 3 MONTH), '%Y%m%d')		
+	]]>	
+	</delete>
+	<!-- 삭제로직 30일 이전 데이타, 당일 데이타 삭제로 로직 수정 보완 202011.11 -->
+	 
+	<delete id="deleteTB_BATCH_MAIN_DT" parameterType="map">
+	<![CDATA[
+		DELETE FROM TB_BACH_MAIN_DT
+		WHERE (
+					YYYYMMDD = DATE_FORMAT(NOW(), '%Y%m%d')		
+				OR  YYYYMMDD < DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 3 MONTH), '%Y%m%d')	
+			  )
+	]]>	
+	</delete>
+
+	<!-- 접속 감사로그 사용자별 실시간 DB 목록 (TB_FTCL_CNNTLOG) -->
+	<select id="selectLoginLogListMap" parameterType="map" resultType="egovframework.ionsoft.co.kr.cmm.util.DMap">
+		<![CDATA[
+		SELECT 
+			ROW_NUMBER() OVER(ORDER BY MAX(A.FST_DT) DESC) AS NUM
+			, A.EMP_NO AS EMP_NO
+			, IFNULL(A.USER_NM, A.EMP_NO) AS EMP_NM
+			, IFNULL((SELECT EMAIL FROM TB_COAM_USER WHERE EMP_NO = A.EMP_NO LIMIT 1), CONCAT(A.EMP_NO, '@ionsoft.co.kr')) AS EMAIL
+			, DATE_FORMAT(STR_TO_DATE(MIN(A.FST_DT), '%Y%m%d%H%i%s'), '%Y-%m-%d') AS REG_DT
+			, COUNT(*) AS LOG_CNT
+		FROM TB_FTCL_CNNTLOG A
+		WHERE 1=1
+		]]>
+		<if test="s_user_nm != null and s_user_nm != ''">
+			AND (A.USER_NM LIKE CONCAT('%', #{s_user_nm}, '%') OR A.EMP_NO LIKE CONCAT('%', #{s_user_nm}, '%'))
+		</if>
+		<![CDATA[
+		GROUP BY A.EMP_NO, A.USER_NM
+		ORDER BY MAX(A.FST_DT) DESC
+		]]>
+	</select>
+
+	<!-- 특정 사용자 접속로그 상세 실시간 DB 목록 -->
+	<select id="selectLoginLogDetailListMap" parameterType="map" resultType="egovframework.ionsoft.co.kr.cmm.util.DMap">
+		<![CDATA[
+		SELECT 
+			ROW_NUMBER() OVER(ORDER BY A.FST_DT DESC) AS DISPNUM
+			, A.EMP_NO AS EMP_NO
+			, IFNULL(A.USER_NM, A.EMP_NO) AS EMP_NM
+			, IFNULL(A.LOGIN_IP_ADDR, '127.0.0.1') AS LOGIN_IP_ADDR
+			, DATE_FORMAT(STR_TO_DATE(A.FST_DT, '%Y%m%d%H%i%s'), '%Y-%m-%d %H:%i:%s') AS FST_DT
+		FROM TB_FTCL_CNNTLOG A
+		WHERE 1=1
+		]]>
+		<if test="empNo != null and empNo != ''">
+			AND A.EMP_NO = #{empNo}
+		</if>
+		<![CDATA[
+		ORDER BY A.FST_DT DESC
+		]]>
+	</select>
+</mapper>

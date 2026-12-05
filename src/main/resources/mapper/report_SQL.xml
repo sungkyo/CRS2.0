@@ -1,0 +1,1980 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="report">
+	
+	<select id="selectDual" parameterType="map" resultType="map">
+		/**report.selectDual*/
+		SELECT 'TEST' AS TEST FROM DUAL
+	</select>
+	
+	<select id="selectPsnrList" parameterType="map" resultType="map">
+		/**report.selectPsnrList*/
+		SELECT 1 AS RN
+		     , A1.RPT_YM
+		     , A1.RPT_TRTY_DSCD
+		     , A1.CNTRY_CD
+		     , A1.CUST_NO
+		     , A1.CUST_NM
+		     , (SELECT MAX(ACC_NO) FROM TB_GD_M_RPT_ACNO S WHERE S.CUST_NO = A1.CUST_NO AND S.RPT_YM = A1.RPT_YM LIMIT 1) AS ACC_NO
+		     , A1.BIRTH_DT
+		     , A1.CUST_FS_NM
+		     , A1.CUST_LS_NM
+		     , A1.OSA_ADR
+		     , A1.OSA_ADR_CNTRY_CD
+		     , A1.RPT_OBJ_DSCD
+		     , REPLACE(A1.TIN_NO, '000000000', 'AAAAAAAAA') AS TIN_NO
+		     , A1.RPT_XCN_YN
+		     , IFNULL(A1.RMK, '제외시 필수 입력항목') AS RMK
+		     , A3.DPT_NM AS DDLG_BRCH_NM
+		     , A2.EMP_NM AS DDLG_MG_EMP_NM
+		     , FN_FC_CODE('700', A1.CNTRY_CD) AS CNTRY_NM
+		     , A4.CUST_KND
+		     , A4.MBL_NO
+		     , A4.EMAIL
+		     , A4.HOME_POST
+		     , A4.HOME_ADDR
+		     , A4.HOME_DTL_ADDR
+		     , FN_FC_CODE('GD_M_DDLG.RPT_TRTY_DSCD', A1.RPT_TRTY_DSCD) AS RPT_TRTY_DSCD_NM
+		     , FN_FC_CODE('700', A1.OSA_ADR_CNTRY_CD) AS OSA_ADR_CNTRY_NM
+		     , FN_FC_CODE('GD_M_DDLG.RPT_OBJ_DSCD', A1.RPT_OBJ_DSCD) AS RPT_OBJ_NM
+		     , SUBSTR(A1.LT_DT, 1, 8) AS LT_DT
+		     , (SELECT EMP_NM FROM TB_COAM_USER S WHERE S.EMP_NO = A1.LT_ID LIMIT 1) AS LT_ID_NM
+		FROM TB_GD_M_RPT_PRV A1
+		LEFT OUTER JOIN TB_COAM_USER A2 ON A1.DDLG_MG_EMP = A2.EMP_NO
+		LEFT OUTER JOIN CZ035C00 A3 ON A1.DDLG_BRCH_CD = A3.DPT_CD
+		LEFT OUTER JOIN TB_GD_M_CUST A4 ON A1.CUST_NO = A4.CUST_NO
+		WHERE 1=1
+		<if test="(rpt_Ym != null and rpt_Ym != '') or (rpt_ym != null and rpt_ym != '')">
+		<if test="rpt_Ym != null and rpt_Ym != ''">
+		AND A1.RPT_YM = #{rpt_Ym}
+		</if>
+		<if test="rpt_ym != null and rpt_ym != ''">
+		AND A1.RPT_YM = #{rpt_ym}
+		</if>
+		</if>
+		<if test="s_rpt_trty_dscd != null and s_rpt_trty_dscd != ''">
+		AND A1.RPT_TRTY_DSCD = #{s_rpt_trty_dscd}
+		</if>
+		<if test="s_cntry_cd != null and s_cntry_cd != ''">
+		AND A1.CNTRY_CD = #{s_cntry_cd}
+		</if>
+		<if test="s_cust_no != null and s_cust_no != ''">
+		AND A1.CUST_NO = #{s_cust_no}
+		</if>
+		<if test="s_cust_nm != null and s_cust_nm != ''">
+		AND A1.CUST_NM LIKE CONCAT('%', #{s_cust_nm}, '%')
+		</if>
+		ORDER BY A1.CUST_NM
+	</select>
+	
+	
+	<select id="selectCorpList" parameterType="map" resultType="map">
+		/**report.selectCorpList*/
+		SELECT 1 AS RN
+		     , A1.RPT_YM
+		     , A1.RPT_TRTY_DSCD
+		     , A1.CNTRY_CD
+		     , A1.CUST_NO
+		     , (SELECT MAX(ACC_NO) FROM TB_GD_M_RPT_ACNO S WHERE S.CUST_NO = A1.CUST_NO AND S.RPT_YM = A1.RPT_YM LIMIT 1) AS ACC_NO
+		     , A1.NW_PRX_YN
+		     , A1.OSA_ADR
+		     , A1.OSA_ADR_CNTRY_CD
+		     , A1.RPT_OBJ_DSCD
+		     , REPLACE(A1.TIN_NO, '000000000', 'AAAAAAAAA') AS TIN_NO
+		     , A1.RPT_XCN_YN
+		     , A1.RMK
+		     , A1.DDLG_BRCH_CD
+		     , A3.DPT_NM AS DDLG_BRCH_NM
+		     , A1.DDLG_MG_EMP
+		     , A2.EMP_NM AS DDLG_MG_EMP_NM
+		     , A1.CUST_NM
+		     , A1.CUST_ENG_NM
+		     , A4.FIN_YN
+		     , A4.GOV_YN
+		     , A4.LST_YN
+		     , FN_FC_CODE('700', A1.CNTRY_CD) AS CNTRY_NM
+		     , FN_FC_CODE('GD_M_DDLG.RPT_TRTY_DSCD', A1.RPT_TRTY_DSCD) AS RPT_TRTY_DSCD_NM
+		     , FN_FC_CODE('700', A1.OSA_ADR_CNTRY_CD) AS OSA_ADR_CNTRY_NM
+		     , FN_FC_CODE('GD_M_DDLG.RPT_OBJ_DSCD', A1.RPT_OBJ_DSCD) AS RPT_OBJ_NM
+		     , SUBSTR(A1.LT_DT, 1, 8) AS LT_DT
+		     , (SELECT EMP_NM FROM TB_COAM_USER S WHERE S.EMP_NO = A1.LT_ID LIMIT 1) AS LT_ID_NM
+		FROM TB_GD_M_RPT_CRP A1
+		LEFT OUTER JOIN TB_COAM_USER A2 ON A1.DDLG_MG_EMP = A2.EMP_NO
+		LEFT OUTER JOIN CZ035C00 A3 ON A1.DDLG_BRCH_CD = A3.DPT_CD
+		LEFT OUTER JOIN TB_GD_M_XCP_CRP A4 ON A1.RPT_YM = A4.RPT_YM AND A1.CUST_NO = A4.CUST_NO
+		WHERE 1=1
+		<if test="(rpt_Ym != null and rpt_Ym != '') or (rpt_ym != null and rpt_ym != '')">
+		<if test="rpt_Ym != null and rpt_Ym != ''">
+		AND A1.RPT_YM = #{rpt_Ym}
+		</if>
+		<if test="rpt_ym != null and rpt_ym != ''">
+		AND A1.RPT_YM = #{rpt_ym}
+		</if>
+		</if>
+		<if test="s_rpt_trty_dscd != null and s_rpt_trty_dscd != ''">
+		AND A1.RPT_TRTY_DSCD = #{s_rpt_trty_dscd}
+		</if>
+		<if test="s_cntry_cd != null and s_cntry_cd != ''">
+		AND A1.CNTRY_CD = #{s_cntry_cd}
+		</if>
+		<if test="s_cust_no != null and s_cust_no != ''">
+		AND A1.CUST_NO = #{s_cust_no}
+		</if>
+		<if test="s_cust_nm != null and s_cust_nm != ''">
+		AND A1.CUST_NM LIKE CONCAT('%', #{s_cust_nm}, '%')
+		</if>
+		ORDER BY A1.CUST_NM
+	</select>
+	
+	
+	
+	
+	<update id="updatePsnrData" parameterType="map">
+		/**report.updatePsnrData*/
+		
+		UPDATE TB_GD_M_RPT_PRV
+		SET    
+		       RPT_XCN_YN   = #{rpt_xcn_yn},
+		       RMK   = CASE WHEN #{rpt_xcn_yn} IN ('N') THEN NULL ELSE  #{rmk} END ,
+		       LT_ID		= #{in_all_empno},
+		       LT_DT		= DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')			
+		WHERE  CUST_NO      = #{cust_no} 
+		AND RPT_YM 			= #{rpt_ym}		
+	</update>
+	
+	<update id="updateCorpData" parameterType="map">
+		/**report.updateCorpData*/
+		
+		UPDATE TB_GD_M_RPT_CRP
+		SET    
+		       RPT_XCN_YN   = #{rpt_xcn_yn},
+		       LT_ID		= #{in_all_empno},
+		       LT_DT		= DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')			
+		WHERE RPT_YM 			= #{rpt_ym}
+		AND CUST_NO      = #{cust_no} 	
+	</update>
+	
+	<select id="selectEngPsnrList" parameterType="map" resultType="map">
+		/**report.selectEngPsnrList*/
+		SELECT 1 AS RN
+		     , A1.RPT_YM
+		     , A1.RPT_TRTY_DSCD
+		     , A1.CNTRY_CD
+		     , A1.CUST_NO
+		     , A1.CUST_NM
+		     , '1' AS CUST_KND
+		     , A1.BIRTH_DT
+		     , A1.CUST_FS_NM
+		     , A1.CUST_LS_NM
+		     , A1.OSA_ADR
+		     , A1.OSA_ADR_CNTRY_CD
+		     , A1.RPT_OBJ_DSCD
+		     , REPLACE(A1.TIN_NO, '000000000', 'AAAAAAAAA') AS TIN_NO
+		     , A1.RPT_XCN_YN
+		     , A1.RMK
+		     , A3.DPT_NM AS DDLG_BRCH_NM
+		     , A2.EMP_NM AS DDLG_MG_EMP_NM
+		     , FN_FC_CODE('700', A1.CNTRY_CD) AS CNTRY_NM
+		     , FN_FC_CODE('GD_M_DDLG.RPT_TRTY_DSCD', A1.RPT_TRTY_DSCD) AS RPT_TRTY_DSCD_NM
+		     , FN_FC_CODE('700', A1.OSA_ADR_CNTRY_CD) AS OSA_ADR_CNTRY_NM
+		     , FN_FC_CODE('GD_M_DDLG.RPT_OBJ_DSCD', A1.RPT_OBJ_DSCD) AS RPT_OBJ_NM
+		     , (SELECT MAX(ACC_NO) FROM TB_GD_M_RPT_ACNO S WHERE S.CUST_NO = A1.CUST_NO AND S.RPT_YM = A1.RPT_YM LIMIT 1) AS AC_NO
+		FROM TB_GD_M_RPT_PRV A1
+		LEFT OUTER JOIN TB_COAM_USER A2 ON A1.DDLG_MG_EMP = A2.EMP_NO
+		LEFT OUTER JOIN CZ035C00 A3 ON A1.DDLG_BRCH_CD = A3.DPT_CD
+		LEFT OUTER JOIN BA001M00 A4 ON A1.CUST_NO = A4.CUST_ID
+		WHERE 1=1
+		<if test="(rpt_Ym != null and rpt_Ym != '') or (rpt_ym != null and rpt_ym != '')">
+		<if test="rpt_Ym != null and rpt_Ym != ''">
+		AND A1.RPT_YM = #{rpt_Ym}
+		</if>
+		<if test="rpt_ym != null and rpt_ym != ''">
+		AND A1.RPT_YM = #{rpt_ym}
+		</if>
+		</if>
+		<if test="s_rpt_trty_dscd != null and s_rpt_trty_dscd != ''">
+		AND A1.RPT_TRTY_DSCD = #{s_rpt_trty_dscd}
+		</if>
+		<if test="s_cntry_cd != null and s_cntry_cd != ''">
+		AND A1.CNTRY_CD = #{s_cntry_cd}
+		</if>
+		<if test="s_cust_no != null and s_cust_no != ''">
+		AND A1.CUST_NO = #{s_cust_no}
+		</if>
+		<if test="s_cust_nm != null and s_cust_nm != ''">
+		AND A1.CUST_NM LIKE CONCAT('%', #{s_cust_nm}, '%')
+		</if>
+		ORDER BY A1.CUST_NM
+	</select>
+	
+	<select id="selectEngCorpList" parameterType="map" resultType="map">
+		/**report.selectEngCorpList*/
+		SELECT 1 AS RN
+		     , A1.RPT_YM
+		     , A1.RPT_TRTY_DSCD
+		     , A1.CNTRY_CD
+		     , A1.CUST_NO
+		     , A1.NW_PRX_YN
+		     , '2' AS CUST_KND
+		     , A1.OSA_ADR
+		     , A1.OSA_ADR_CNTRY_CD
+		     , A1.RPT_OBJ_DSCD
+		     , REPLACE(A1.TIN_NO, '000000000', 'AAAAAAAAA') AS TIN_NO
+		     , A1.RPT_XCN_YN
+		     , A1.RMK
+		     , A1.DDLG_BRCH_CD
+		     , A3.DPT_NM AS DDLG_BRCH_NM
+		     , A1.DDLG_MG_EMP
+		     , A2.EMP_NM AS DDLG_MG_EMP_NM
+		     , A1.CUST_NM
+		     , A1.CUST_ENG_NM
+		     , FN_FC_CODE('700', A1.CNTRY_CD) AS CNTRY_NM
+		     , FN_FC_CODE('GD_M_DDLG.RPT_TRTY_DSCD', A1.RPT_TRTY_DSCD) AS RPT_TRTY_DSCD_NM
+		     , FN_FC_CODE('700', A1.OSA_ADR_CNTRY_CD) AS OSA_ADR_CNTRY_NM
+		     , FN_FC_CODE('GD_M_DDLG.RPT_OBJ_DSCD', A1.RPT_OBJ_DSCD) AS RPT_OBJ_NM
+		     , (SELECT MAX(ACC_NO) FROM TB_GD_M_RPT_ACNO S WHERE S.CUST_NO = A1.CUST_NO AND S.RPT_YM = A1.RPT_YM LIMIT 1) AS ACC_NO
+		FROM TB_GD_M_RPT_CRP A1
+		LEFT OUTER JOIN TB_COAM_USER A2 ON A1.DDLG_MG_EMP = A2.EMP_NO
+		LEFT OUTER JOIN CZ035C00 A3 ON A1.DDLG_BRCH_CD = A3.DPT_CD
+		LEFT OUTER JOIN BA001M00 A4 ON A1.CUST_NO = A4.CUST_ID
+		WHERE 1=1
+		<if test="(rpt_Ym != null and rpt_Ym != '') or (rpt_ym != null and rpt_ym != '')">
+		<if test="rpt_Ym != null and rpt_Ym != ''">
+		AND A1.RPT_YM = #{rpt_Ym}
+		</if>
+		<if test="rpt_ym != null and rpt_ym != ''">
+		AND A1.RPT_YM = #{rpt_ym}
+		</if>
+		</if>
+		<if test="s_rpt_trty_dscd != null and s_rpt_trty_dscd != ''">
+		AND A1.RPT_TRTY_DSCD = #{s_rpt_trty_dscd}
+		</if>
+		<if test="s_cntry_cd != null and s_cntry_cd != ''">
+		AND A1.CNTRY_CD = #{s_cntry_cd}
+		</if>
+		<if test="s_cust_no != null and s_cust_no != ''">
+		AND A1.CUST_NO = #{s_cust_no}
+		</if>
+		<if test="s_cust_nm != null and s_cust_nm != ''">
+		AND A1.CUST_NM LIKE CONCAT('%', #{s_cust_nm}, '%')
+		</if>
+		ORDER BY A1.CUST_NM
+	</select>
+	
+	<select id="selectEngPsnr" parameterType="map" resultType="map">
+		/**report.selectEngPsnr*/ 
+		SELECT PRV.CUST_NO, CUST_FS_NM
+		, CUST_LS_NM, OSA_ADR
+        , IFNULL(B.HOME_POST,'') HOME_POST 
+        , CASE WHEN LENGTH(B.HOME_POST)=5 THEN
+                CASE WHEN ( SELECT COUNT(*) FROM CZ012C00 S WHERE ZIP=B.HOME_POST)=1 
+                        THEN (SELECT ENG_ROAD_NM FROM CZ012C00 S WHERE ZIP=B.HOME_POST)   
+                     WHEN ( SELECT COUNT(*) FROM CZ012C00 S WHERE ZIP='10858')>1 
+                        THEN (SELECT ENG_ROAD_NM FROM CZ012C00 S 
+                        	   WHERE ZIP='10858' 
+                        	     AND KR_ROAD_NM LIKE '%'||REPLACE(REGEXP_REPLACE(REGEXP_REPLACE(B.HOME_DTL_ADDR,'[[punct]]'),'[0-9]'),'번지','')||'%' LIMIT 1) 
+                     ELSE 'KR_ROAD_NM'
+                     END  
+                ELSE B.HOME_ADDR 
+            END AS HOME_ADDR
+        , B.HOME_DTL_ADDR AS HOME_DTL_ADDR
+        , B.OFFICE_POST AS OFFICE_POST,B.OFFICE_ADDR AS OFFICE_ADDR,B.OFFICE_DTL_ADDR AS OFFICE_DTL_ADDR
+		, OSA_ADR_CNTRY_CD
+		, FN_FC_CODE('700', OSA_ADR_CNTRY_CD) OSA_ADR_CNTRY_NM
+		, PRV.BIRTH_DT
+		, REPLACE(PRV.TIN_NO,'000000000','AAAAAAAAA') AS TIN_NO
+		FROM TB_GD_M_RPT_PRV PRV   , TB_GD_M_CUST B
+        WHERE PRV.CUST_NO=B.CUST_NO
+          AND PRV.RPT_YM       = #{rptYm}
+          AND PRV.RPT_TRTY_DSCD 	= #{rptTrtyDscd}
+          AND PRV.CNTRY_CD 	    = #{cntryCd}
+          AND PRV.CUST_NO 		= #{custNo}
+	</select>
+	
+	<select id="selectEngCorp" parameterType="map" resultType="map">
+		/**report.selectEngCorp*/
+		
+		SELECT CRP.CUST_NO, OSA_ADR, OSA_ADR_CNTRY_CD, FN_FC_CODE('700', OSA_ADR_CNTRY_CD) OSA_ADR_CNTRY_NM, CRP.CUST_NM, CRP.CUST_ENG_NM, REPLACE(CRP.TIN_NO,'000000000','AAAAAAAAA') AS TIN_NO            
+        FROM TB_GD_M_RPT_CRP CRP
+        WHERE CRP.RPT_YM       = #{rptYm}
+        AND CRP.RPT_TRTY_DSCD 	= #{rptTrtyDscd}
+        AND CRP.CNTRY_CD 	    = #{cntryCd}
+        AND CRP.CUST_NO 		= #{custNo}
+	</select>	
+	
+	<update id="updateEngPsnrData" parameterType="map">
+		/**report.updateEngPsnrData*/
+		
+		UPDATE TB_GD_M_RPT_PRV
+		SET    
+			CUST_FS_NM			= #{custFsNm}, 
+			CUST_LS_NM			= #{custLsNm},
+			OSA_ADR_CNTRY_CD	= #{s_cntry_cd}, 
+			OSA_ADR				= #{osaAdr}, 			 
+			BIRTH_DT			= #{birthDt},
+			TIN_NO              = #{tinNO},
+			LT_ID				= #{in_all_empno},
+		    LT_DT				= DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')	
+		WHERE RPT_YM 		    = #{rptYm}
+		AND RPT_TRTY_DSCD 	    = #{rptTrtyDscd}
+		AND CNTRY_CD 	        = #{cntryCd}
+		AND CUST_NO 			= #{custNo} 
+	</update>
+	
+	<update id="updateEngCorpData" parameterType="map">
+		/**report.updateEngCorpData*/
+		
+		UPDATE TB_GD_M_RPT_CRP
+		SET 
+			OSA_ADR_CNTRY_CD	= #{s_cntry_cd}, 
+			OSA_ADR				= #{osaAdr},
+			CUST_NM				= #{custNm}, 
+			CUST_ENG_NM			= #{custEngNm},
+			TIN_NO              = #{tinNO},
+			LT_ID				= #{in_all_empno},
+		    LT_DT				= DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')	
+		WHERE RPT_YM 		    = #{rptYm}
+		AND RPT_TRTY_DSCD 	    = #{rptTrtyDscd}
+		AND CNTRY_CD 	        = #{cntryCd}
+		AND CUST_NO 			= #{custNo} 
+	</update>
+	
+	<select id="selectRprtClsnYn" parameterType="map" resultType="map">
+		/**report.selectRprtClsnYn*/
+		
+		SELECT UPPER(RPRT_CLSN_YN) RPRT_CLSN_YN
+		FROM TB_GD_M_DDLG_BS
+		WHERE RPT_YM 		= #{rpt_Ym}
+		AND RPT_TRTY_DSCD 	= #{s_rpt_trty_dscd}
+	</select>
+	
+	<update id="updateRprtClsnYnData" parameterType="map">
+		/**report.updateRprtClsnYnData*/
+		
+		UPDATE TB_GD_M_DDLG_BS
+		SET 
+			RPRT_CLSN_YN	= #{rprtClsnYn},
+			LT_ID			= #{in_all_empno},
+		    LT_DT			= DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')	
+		WHERE RPT_YM 		= #{rpt_Ym}
+		AND RPT_TRTY_DSCD 	= #{s_rpt_trty_dscd}
+	</update>
+	
+	<select id="selectMsgNoSeq" parameterType="map" resultType="map">
+		/**report.selectMsgNoSeq*/
+		
+		SELECT LPAD(TO_NUMBER(IFNULL(MAX(REGEXP_SUBSTR(MSG_NO, '[^_]+', 1, #{n})), 0))+1, 4, 0) MSG_SEQ FROM TB_GD_M_RPT_RSL
+		WHERE RPT_YM = #{rpt_Ym}
+		AND SUBSTR(MSG_NO, 0, 8) = #{CurrentDate}
+		AND RCVG_CNTRY_CD = #{cntry_cd}
+	</select>
+	
+    <delete id="deleteTB_GD_M_RPT_RSL" parameterType="map">
+        /**target.deleteTB_GD_M_RPT_RSL*/
+        DELETE FROM TB_GD_M_RPT_RSL
+        WHERE  RPT_YM          = #{rpt_ym}
+          AND  RPT_TRTY_DSCD   = #{rpt_trty_dscd}
+          AND  CNTRY_CD = #{cntry_cd} 
+          AND  TRTY_DSCD       = #{trty_dscd}
+          AND  MSG_NO = (
+          	   SELECT MAX(MSG_NO) FROM TB_GD_M_RPT_RSL
+		        WHERE  RPT_YM          = #{rpt_ym}
+		          AND  RPT_TRTY_DSCD   = #{rpt_trty_dscd}
+		          AND  CNTRY_CD = #{cntry_cd} 
+		          AND  IFNULL(TRTY_DSCD,'01')         = #{trty_dscd}
+          ) 
+    </delete>
+    
+    <delete id="deleteTB_GD_M_RPT_RSL_CUST" parameterType="map">
+        /**target.deleteTB_GD_M_RPT_RSL_CUST*/
+        DELETE FROM TB_GD_M_RPT_RSL_CUST
+        WHERE  RPT_YM          = #{rpt_ym}
+          AND  RPT_TRTY_DSCD   = #{rpt_trty_dscd}
+          AND  CNTRY_CD = #{cntry_cd}  
+          AND  MSG_NO = (
+          	   SELECT MAX(MSG_NO) FROM TB_GD_M_RPT_RSL
+		        WHERE  RPT_YM          = #{rpt_ym}
+		          AND  RPT_TRTY_DSCD   = #{rpt_trty_dscd}
+		          AND  CNTRY_CD = #{cntry_cd} 
+		          AND  IFNULL(TRTY_DSCD,'01')              = #{trty_dscd}
+          ) 
+    </delete>
+    <delete id="deleteTB_GD_M_RPT_ACNO" parameterType="map">
+        /**target.deleteTB_GD_M_RPT_ACNO*/
+        DELETE FROM TB_GD_M_RPT_RSL_CUST
+        WHERE  RPT_YM          = #{rpt_ym}
+          AND  RPT_TRTY_DSCD   = #{rpt_trty_dscd}
+          AND  CNTRY_CD = #{cntry_cd}  
+          AND  MSG_NO = (
+          	   SELECT MAX(MSG_NO) FROM TB_GD_M_RPT_RSL
+		        WHERE  RPT_YM          = #{rpt_ym}
+		          AND  RPT_TRTY_DSCD   = #{rpt_trty_dscd}
+		          AND  CNTRY_CD = #{cntry_cd} 
+		          AND  IFNULL(TRTY_DSCD,'01') = #{trty_dscd}
+          ) 
+    </delete>
+	<insert id="insertRptRsl" parameterType="map">
+		/**ready.insertRptRsl*/
+		INSERT INTO TB_GD_M_RPT_RSL( RPT_YM
+										, RPT_TRTY_DSCD
+										, CNTRY_CD
+										, MSG_NO
+										, AMN_MSG_NO
+										, FST_ID
+										, FST_DT
+										, LT_ID
+										, LT_DT
+										, BS_DT
+										, PCL_ITM_CTS
+										, PRCH_TLNM
+										, RMND_BS_DT
+										, BRDP_ENG_NM
+										, BRDP_ENG_ADR
+										, VER_NO
+										, TRN_CNTRY_CD
+										, RCVG_CNTRY_CD
+										, MSG_TP
+										, MSG_DTTM
+										, AMN_DCM_NO
+										, RPT_INST_CNTRY_CD
+										, DCM_TP_DSCD
+										, MSG_PRCS_STCD
+										, RPT_DCM_NO
+										, IRS_GIIN_CD
+										, TRTY_DSCD
+										)
+			SELECT D1.RPT_YM
+			     , D1.RPT_TRTY_DSCD
+			     , D1.CNTRY_CD                                                                                                                                                              AS CNTR_CD
+			     , IF(D1.RPT_TRTY_DSCD = '01', #{CurrentDate} ||'_'||D2.IRS_GIIN_CD||'_'||#{msgSeq}, #{CurrentDate}||'_'||D2.IRS_GIIN_CD||'_'||D1.CNTRY_CD||'_'||#{msgSeq})              AS MSG_NO
+			     , IF(D1.RPT_TRTY_DSCD = '01', #{CurrentDate} ||'_'||D2.IRS_GIIN_CD||'_'||#{msgSeq}, #{CurrentDate}||'_'||D2.IRS_GIIN_CD||'_'||D1.CNTRY_CD||'_'||#{msgSeq})              AS AMN_MSG_NO
+			     , #{in_all_empno}
+			     , DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+			     , #{in_all_empno}
+			     , DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+			     , D1.RPT_YM                                                                                                                                                                AS RPT_YM
+			     , NULL                                                                                                                                                                     AS PCL_ITM_CTS
+			     , D2.PRCH_TLNM					                                                                                                                           
+			     , D2.RMND_BS_DT
+			     , FN_FC_CODE('GD_M_RPT_RSL.BRDP_ENG_NM', '01')                                                                                                                             AS BRDP_ENG_NM
+			     , FN_FC_CODE('GD_M_RPT_RSL.BRDP_ENG_ADR', '01')                                                                                                                            AS BRDP_ENG_ADR
+			     , D2.VER_NO					                                                                                                                           
+			     , #{trnCntryCd}                                                                                                                                                            AS TRN_CNTRY_CD
+			     , D1.CNTRY_CD                                                                                                                                                              AS RCVG_CNTRY_CD
+			     , #{msgTp}                                                                                                                                                                 AS MSG_TP
+			     , DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')                                                                                                                                      AS MSG_DTTM
+			     , IF(D1.RPT_TRTY_DSCD = '01', #{CurrentDate}||'_'||D2.IRS_GIIN_CD||'_'||#{msgSeq}, #{CurrentDate}||'_'||D2.IRS_GIIN_CD||'_'||D1.CNTRY_CD||'_'||#{msgSeq})               AS AMN_DCM_NO
+			     , #{trnCntryCd}                                                                                                                                                            AS RPT_INST_CNTRY_CD
+			     , #{dcmTpDscd}                                                                                                                                                             AS DCM_TP_DSCD
+			     , '1'                                                                                                                                                                      AS MSG_PRCS_STCD
+			     , IF(D1.RPT_TRTY_DSCD = '01', #{CurrentDate} ||'_'||D2.IRS_GIIN_CD||'_'||#{msgSeq}, #{CurrentDate}||'_'||D2.IRS_GIIN_CD||'_'||D1.CNTRY_CD||'_'||#{msgSeq})||'_FIDoc001' AS RPT_DCM_NO
+			     , D2.IRS_GIIN_CD
+			     , #{trty_dscd} AS TRTY_DSCD
+			FROM (SELECT C1.RPT_YM
+			           , C1.RPT_TRTY_DSCD
+			           , C1.CNTRY_CD
+			      FROM (SELECT B1.RPT_YM
+			                 , B1.RPT_TRTY_DSCD
+			                 , IF(B1.CNTRY_CD = 'KR', 'US', B1.CNTRY_CD)                                                                                                                  AS CNTRY_CD
+			                 , B1.CUST_NO
+			            FROM TB_GD_M_RPT_PRV B1
+			            WHERE B1.RPT_XCN_YN = 'N'
+			            UNION ALL
+			            SELECT B1.RPT_YM
+			                 , B1.RPT_TRTY_DSCD
+			                 , IF(B1.CNTRY_CD = 'KR', 'US', B1.CNTRY_CD)                                                                                                                  AS CNTRY_CD
+			                 , B1.CUST_NO
+			            FROM TB_GD_M_RPT_CRP B1
+			            WHERE B1.RPT_XCN_YN = 'N'
+			            UNION ALL
+			            SELECT B1.RPT_YM
+			                 , B3.RPT_TRTY_DSCD
+			                 , B2.TAX_CNTRY_CD                                                                                                                                               AS CNTRY_CD
+			      	         , B2.CUST_NO
+			            FROM (SELECT DISTINCT A1.RPT_YM, CUST_NO 
+			                  FROM TB_GD_M_RPT_CRP A1
+			                  WHERE A1.RPT_XCN_YN = 'N'
+			                 )  B1
+			               , TB_MAT_CNTRY_DUE B2
+			               , TB_GD_M_TRTY B3
+			            WHERE B1.CUST_NO = B2.CUST_NO
+			            AND B2.TAX_CNTRY_CD = B3.CNTRY_CD
+			            AND B3.USE_YN = 'Y'
+			            AND B2.RL_SEQ > 0
+			           ) C1
+			      GROUP BY C1.RPT_YM, C1.RPT_TRTY_DSCD, C1.CNTRY_CD
+			     ) D1
+			   , TB_GD_M_DDLG_BS D2
+			WHERE D1.RPT_YM = #{rpt_Ym} 
+			  AND D1.CNTRY_CD = #{cntry_cd}
+			  AND D1.RPT_YM = D2.RPT_YM
+			  AND D1.RPT_TRTY_DSCD = D2.RPT_TRTY_DSCD			  	
+	</insert>
+	
+	<insert id="insertRptRslRe" parameterType="map">
+		/**ready.insertRptRslRe*/
+		INSERT INTO TB_GD_M_RPT_RSL( RPT_YM
+										, RPT_TRTY_DSCD
+										, CNTRY_CD
+										, MSG_NO
+										, AMN_MSG_NO
+										, FST_ID
+										, FST_DT
+										, LT_ID
+										, LT_DT
+										, BS_DT
+										, PCL_ITM_CTS
+										, PRCH_TLNM
+										, RMND_BS_DT
+										, BRDP_ENG_NM
+										, BRDP_ENG_ADR
+										, VER_NO
+										, TRN_CNTRY_CD
+										, RCVG_CNTRY_CD
+										, MSG_TP
+										, MSG_DTTM
+										, AMN_DCM_NO
+										, RPT_INST_CNTRY_CD
+										, DCM_TP_DSCD
+										, MSG_PRCS_STCD
+										, RPT_DCM_NO
+										, IRS_GIIN_CD
+										, TRTY_DSCD
+										)
+			SELECT D1.RPT_YM
+			     , D1.RPT_TRTY_DSCD
+			     , D1.CNTRY_CD                                                                                                                                                              AS CNTR_CD
+			     , IF(D1.RPT_TRTY_DSCD = '01', #{CurrentDate} ||'_'||D2.IRS_GIIN_CD||'_'||#{msgSeq}, #{CurrentDate}||'_'||D2.IRS_GIIN_CD||'_'||D1.CNTRY_CD||'_'||#{msgSeq})              AS MSG_NO
+			     , A4.MSG_NO              AS AMN_MSG_NO
+			     , #{in_all_empno}
+			     , DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+			     , #{in_all_empno}
+			     , DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+			     , D1.RPT_YM                                                                                                                                                                AS RPT_YM
+			     , NULL                                                                                                                                                                     AS PCL_ITM_CTS
+			     , D2.PRCH_TLNM					                                                                                                                           
+			     , D2.RMND_BS_DT
+			     , FN_FC_CODE('GD_M_RPT_RSL.BRDP_ENG_NM', '01')                                                                                                                             AS BRDP_ENG_NM
+			     , FN_FC_CODE('GD_M_RPT_RSL.BRDP_ENG_ADR', '01')                                                                                                                            AS BRDP_ENG_ADR
+			     , D2.VER_NO					                                                                                                                           
+			     , #{trnCntryCd}                                                                                                                                                            AS TRN_CNTRY_CD
+			     , D1.CNTRY_CD                                                                                                                                                              AS RCVG_CNTRY_CD
+			     , #{msgTp}                                                                                                                                                                 AS MSG_TP
+			     , DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')                                                                                                                                      AS MSG_DTTM
+			     , A4.RPT_DCM_NO               AS AMN_DCM_NO
+			     , #{trnCntryCd}                                                                                                                                                            AS RPT_INST_CNTRY_CD
+			     , #{dcmTpDscd}                                                                                                                                                             AS DCM_TP_DSCD
+			     , '1'                                                                                                                                                                      AS MSG_PRCS_STCD
+			     , IF(D1.RPT_TRTY_DSCD = '01', #{CurrentDate} ||'_'||D2.IRS_GIIN_CD||'_'||#{msgSeq}, #{CurrentDate}||'_'||D2.IRS_GIIN_CD||'_'||D1.CNTRY_CD||'_'||#{msgSeq})||'_FIDoc001' AS RPT_DCM_NO
+			     , D2.IRS_GIIN_CD
+			     , #{trty_dscd} AS TRTY_DSCD
+			FROM (SELECT C1.RPT_YM
+			           , C1.RPT_TRTY_DSCD
+			           , C1.CNTRY_CD
+			      FROM (SELECT B1.RPT_YM
+			                 , B1.RPT_TRTY_DSCD
+			                 , IF(B1.CNTRY_CD = 'KR', 'US', B1.CNTRY_CD)                                                                                                                  AS CNTRY_CD
+			                 , B1.CUST_NO
+			            FROM TB_GD_M_RPT_PRV B1
+			            WHERE B1.RPT_XCN_YN = 'N'
+			            UNION ALL
+			            SELECT B1.RPT_YM
+			                 , B1.RPT_TRTY_DSCD
+			                 , IF(B1.CNTRY_CD = 'KR', 'US', B1.CNTRY_CD)                                                                                                                  AS CNTRY_CD
+			                 , B1.CUST_NO
+			            FROM TB_GD_M_RPT_CRP B1
+			            WHERE B1.RPT_XCN_YN = 'N'
+			            UNION ALL
+			            SELECT B1.RPT_YM
+			                 , B3.RPT_TRTY_DSCD
+			                 , B2.TAX_CNTRY_CD                                                                                                                                               AS CNTRY_CD
+			      	         , B2.CUST_NO
+			            FROM (SELECT DISTINCT A1.RPT_YM, CUST_NO 
+			                  FROM TB_GD_M_RPT_CRP A1
+			                  WHERE A1.RPT_XCN_YN = 'N'
+			                 )  B1
+			               , TB_MAT_CNTRY_DUE B2
+			               , TB_GD_M_TRTY B3
+			            WHERE B1.CUST_NO = B2.CUST_NO
+			            AND B2.TAX_CNTRY_CD = B3.CNTRY_CD
+			            AND B3.USE_YN = 'Y'
+			            AND B2.RL_SEQ > 0
+			           ) C1
+			      GROUP BY C1.RPT_YM, C1.RPT_TRTY_DSCD, C1.CNTRY_CD
+			     ) D1
+			   , TB_GD_M_DDLG_BS D2
+			   , (
+			   		SELECT *
+			   		  FROM TB_GD_M_RPT_RSL S
+			   		 WHERE S.RPT_YM = #{rpt_Ym} 
+			   		   AND S.CNTRY_CD = #{cntry_cd} 	
+			   		   AND S.MSG_NO = (
+			   		   		SELECT MAX(MSG_NO)
+			   		   		  FROM TB_GD_M_RPT_RSL SS
+			   		   		 WHERE SS.RPT_YM = #{rpt_Ym} 
+			   		   		   AND SS.CNTRY_CD = #{cntry_cd} 
+			   		   		   AND IFNULL(SS.TRTY_DSCD,'01')='01'
+			   		   )
+			   	 ) A4
+			WHERE D1.RPT_YM = #{rpt_Ym} 
+			  AND D1.CNTRY_CD = #{cntry_cd}
+			  AND D1.RPT_YM = D2.RPT_YM
+			  AND D1.RPT_TRTY_DSCD = D2.RPT_TRTY_DSCD	
+			  AND D1.RPT_YM = A4.RPT_YM
+			  AND D1.RPT_TRTY_DSCD = A4.RPT_TRTY_DSCD	
+			  AND D1.CNTRY_CD = A4.CNTRY_CD 		  	
+	</insert>
+	<insert id="insertRptCust" parameterType="map">
+		/**ready.insertRptCust*/
+		INSERT INTO TB_GD_M_RPT_RSL_CUST (    RPT_YM
+											, RPT_TRTY_DSCD
+											, CNTRY_CD
+											, MSG_NO
+											, AMN_MSG_NO
+											, CUST_NO
+											, CUST_KND
+											, CUST_NM
+											, CUST_ENG_NM
+											, CUST_FS_NM
+											, CUST_LS_NM
+											, OSA_ADR
+											, OSA_ADR_CNTRY_CD
+											, BIRTH_DT
+											, CRP_DSCD
+											, TIN_NO
+											, FST_ID
+											, FST_DT
+											, LT_ID
+											, LT_DT
+											, RPT_XCN_YN
+											, RPT_OBJ_DSCD
+										  )
+		SELECT B1.RPT_YM
+		     , B1.RPT_TRTY_DSCD
+		     , B1.CNTRY_CD
+		     , IF(B1.RPT_TRTY_DSCD = '01', #{CurrentDate} ||'_'|| B2.IRS_GIIN_CD||'_'||#{msgSeq}, #{CurrentDate}||'_'||B2.IRS_GIIN_CD||'_'||B1.CNTRY_CD||'_'||#{msgSeq}) AS MSG_NO
+		     , IF(B1.RPT_TRTY_DSCD = '01', #{CurrentDate} ||'_'|| B2.IRS_GIIN_CD||'_'||#{msgSeq}, #{CurrentDate}||'_'||B2.IRS_GIIN_CD||'_'||B1.CNTRY_CD||'_'||#{msgSeq}) AS AMN_MSG_NO
+		     , B1.CUST_NO
+		     , B1.CUST_KND
+		     , B1.CUST_NM
+		     , B1.CUST_ENG_NM
+		     , B1.CUST_FS_NM
+		     , B1.CUST_LS_NM
+		     , B1.OSA_ADR
+		     , B1.OSA_ADR_CNTRY_CD
+		     , B1.BIRTH_DT
+		     , B1.CRP_DSCD
+             , REPLACE(B1.TIN_NO,'000000000','AAAAAAAAA')	     
+		     , #{in_all_empno}
+		     , DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+		     , #{in_all_empno}
+		     , DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+		     , B1.RPT_XCN_YN
+		     , B1.RPT_OBJ_DSCD
+		FROM (SELECT A1.RPT_YM
+		           , A1.RPT_TRTY_DSCD
+		           , CASE WHEN RPT_TRTY_DSCD = '01' AND A1.RPT_OBJ_DSCD = '02' AND A1.CNTRY_CD = 'KR' THEN 'US' 
+		                  ELSE A1.CNTRY_CD
+		             END                                             AS CNTRY_CD
+		           , A1.CUST_NO
+		           , '1'                                             AS CUST_KND
+		           , A1.CUST_NM			               
+		           , NULL                                            AS CUST_ENG_NM 
+		           , A1.CUST_FS_NM			               
+		           , A1.CUST_LS_NM			               
+		           , A1.OSA_ADR 			               
+		           , A1.OSA_ADR_CNTRY_CD		               
+		           , A1.BIRTH_DT			               
+		           , NULL                                            AS CRP_DSCD 
+		           , A1.RPT_XCN_YN
+		           , A1.RPT_OBJ_DSCD
+		           , A1.TIN_NO     
+		      FROM TB_GD_M_RPT_PRV A1
+		      WHERE A1.RPT_XCN_YN = 'N'
+		      UNION ALL
+		      SELECT A1.RPT_YM
+		           , A1.RPT_TRTY_DSCD
+		           , CASE WHEN RPT_TRTY_DSCD = '01' AND A1.RPT_OBJ_DSCD = '02' AND A1.CNTRY_CD = 'KR' THEN 'US' 
+		                  ELSE A1.CNTRY_CD
+		             END                                             AS CNTRY_CD
+		           , A1.CUST_NO
+		           , '2'                                             AS CUST_KND
+		           , A1.CUST_NM
+		           , A1.CUST_ENG_NM
+		           , NULL AS CUST_FS_NM
+		           , NULL AS CUST_LS_NM
+		           , A1.OSA_ADR 
+		           , A1.OSA_ADR_CNTRY_CD
+		           , NULL BIRTH_DT
+		           , A1.CRP_DSCD 
+		           , A1.RPT_XCN_YN
+		           , A1.RPT_OBJ_DSCD
+		           , A1.TIN_NO
+		      FROM TB_GD_M_RPT_CRP A1
+		      WHERE A1.RPT_XCN_YN = 'N'
+		     ) B1
+		   , TB_GD_M_DDLG_BS B2
+		WHERE B1.RPT_YM = #{rpt_Ym} 
+		  AND B1.CNTRY_CD = #{cntry_cd}
+		  AND B1.RPT_YM = B2.RPT_YM
+		  AND B1.RPT_TRTY_DSCD = B2.RPT_TRTY_DSCD
+	</insert>
+
+	<insert id="insertRptCustRe" parameterType="map">
+		/**ready.insertRptCustRe*/
+		INSERT INTO TB_GD_M_RPT_RSL_CUST (    RPT_YM
+											, RPT_TRTY_DSCD
+											, CNTRY_CD
+											, MSG_NO
+											, AMN_MSG_NO
+											, CUST_NO
+											, CUST_KND
+											, CUST_NM
+											, CUST_ENG_NM
+											, CUST_FS_NM
+											, CUST_LS_NM
+											, OSA_ADR
+											, OSA_ADR_CNTRY_CD
+											, BIRTH_DT
+											, CRP_DSCD
+											, TIN_NO
+											, FST_ID
+											, FST_DT
+											, LT_ID
+											, LT_DT
+											, RPT_XCN_YN
+											, RPT_OBJ_DSCD
+										  )
+		SELECT B1.RPT_YM
+		     , B1.RPT_TRTY_DSCD
+		     , B1.CNTRY_CD
+		     , IF(B1.RPT_TRTY_DSCD = '01', #{CurrentDate} ||'_'|| B2.IRS_GIIN_CD||'_'||#{msgSeq}, #{CurrentDate}||'_'||B2.IRS_GIIN_CD||'_'||B1.CNTRY_CD||'_'||#{msgSeq}) AS MSG_NO
+		     , A4.MSG_NO AS AMN_MSG_NO
+		     , B1.CUST_NO
+		     , B1.CUST_KND
+		     , B1.CUST_NM
+		     , B1.CUST_ENG_NM
+		     , B1.CUST_FS_NM
+		     , B1.CUST_LS_NM
+		     , B1.OSA_ADR
+		     , B1.OSA_ADR_CNTRY_CD
+		     , B1.BIRTH_DT
+		     , B1.CRP_DSCD
+             , REPLACE(B1.TIN_NO,'000000000','AAAAAAAAA')	     
+		     , #{in_all_empno}
+		     , DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+		     , #{in_all_empno}
+		     , DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+		     , B1.RPT_XCN_YN
+		     , B1.RPT_OBJ_DSCD
+		FROM (SELECT A1.RPT_YM
+		           , A1.RPT_TRTY_DSCD
+		           , CASE WHEN RPT_TRTY_DSCD = '01' AND A1.RPT_OBJ_DSCD = '02' AND A1.CNTRY_CD = 'KR' THEN 'US' 
+		                  ELSE A1.CNTRY_CD
+		             END                                             AS CNTRY_CD
+		           , A1.CUST_NO
+		           , '1'                                             AS CUST_KND
+		           , A1.CUST_NM			               
+		           , NULL                                            AS CUST_ENG_NM 
+		           , A1.CUST_FS_NM			               
+		           , A1.CUST_LS_NM			               
+		           , A1.OSA_ADR 			               
+		           , A1.OSA_ADR_CNTRY_CD		               
+		           , A1.BIRTH_DT			               
+		           , NULL                                            AS CRP_DSCD 
+		           , A1.RPT_XCN_YN
+		           , A1.RPT_OBJ_DSCD
+		           , A1.TIN_NO     
+		      FROM TB_GD_M_RPT_PRV A1
+		      WHERE A1.RPT_XCN_YN = 'N'
+		      UNION ALL
+		      SELECT A1.RPT_YM
+		           , A1.RPT_TRTY_DSCD
+		           , CASE WHEN RPT_TRTY_DSCD = '01' AND A1.RPT_OBJ_DSCD = '02' AND A1.CNTRY_CD = 'KR' THEN 'US' 
+		                  ELSE A1.CNTRY_CD
+		             END                                             AS CNTRY_CD
+		           , A1.CUST_NO
+		           , '2'                                             AS CUST_KND
+		           , A1.CUST_NM
+		           , A1.CUST_ENG_NM
+		           , NULL AS CUST_FS_NM
+		           , NULL AS CUST_LS_NM
+		           , A1.OSA_ADR 
+		           , A1.OSA_ADR_CNTRY_CD
+		           , NULL BIRTH_DT
+		           , A1.CRP_DSCD 
+		           , A1.RPT_XCN_YN
+		           , A1.RPT_OBJ_DSCD
+		           , A1.TIN_NO
+		      FROM TB_GD_M_RPT_CRP A1
+		      WHERE A1.RPT_XCN_YN = 'N'
+		     ) B1
+		   , TB_GD_M_DDLG_BS B2
+		   , ( 
+		   		   		SELECT MAX(MSG_NO) MSG_NO
+		   		   		  FROM TB_GD_M_RPT_RSL SS
+		   		   		 WHERE SS.RPT_YM = #{rpt_Ym} 
+		   		   		   AND SS.CNTRY_CD = #{cntry_cd} 
+		   		   		   AND IFNULL(SS.TRTY_DSCD,'01')='01' 
+		   	 ) A4
+		WHERE B1.RPT_YM = #{rpt_Ym} 
+		  AND B1.CNTRY_CD = #{cntry_cd}
+		  AND B1.RPT_YM = B2.RPT_YM
+		  AND B1.RPT_TRTY_DSCD = B2.RPT_TRTY_DSCD
+	</insert>
+	<insert id="insertRptAcno" parameterType="map">
+		/**ready.insertRptAcno*/	
+		INSERT INTO TB_GD_M_RPT_RSL_ACNO (    RPT_YM
+											, RPT_TRTY_DSCD
+											, CNTRY_CD
+											, MSG_NO
+											, AMN_MSG_NO
+											, ACT_IDNO
+											, AMN_ACT_IDNO
+											, CUST_NO
+											, ACC_NO
+											, LGRTP_CD
+											, MIDTP_CD
+											, SMTP_CD
+											, DETL_TP_CD
+											, PRD_DSCD
+											, CRCD
+											, ACT_EVL_FRCR_RMND
+											, INT_ERN_FRCR_AMT
+											, DVD_ERN_FRCR_AMT
+											, ETC_ERN_FRCR_AMT
+											, ASST_SLN_RDP_FRCR_AMT
+											, RPT_YN
+											, ACC_STAT
+											, FST_ID
+											, FST_DT
+											, LT_ID
+											, LT_DT	   
+		                                 )
+		SELECT RPT_YM
+			, RPT_TRTY_DSCD
+			, CNTRY_CD
+			, MSG_NO
+			, AMN_MSG_NO
+			, ACT_IDNO
+			, ACT_IDNO                                                                                                                                                               AS AMN_ACT_IDNO
+			, CUST_NO
+			, ACC_NO
+			, LGRTP_CD
+			, MIDTP_CD
+			, SMTP_CD
+			, DETL_TP_CD
+			, PRD_DSCD
+			, CRCD
+			, ACT_EVL_FRCR_RMND
+			, INT_ERN_FRCR_AMT
+			, DVD_ERN_FRCR_AMT
+			, ETC_ERN_FRCR_AMT
+			, ASST_SLN_RDP_FRCR_AMT
+			, RPT_YN
+			, ACC_STAT
+			, FST_ID
+			, FST_DT
+			, LT_ID
+			, LT_DT
+		FROM (SELECT A1.RPT_YM
+				     , A1.RPT_TRTY_DSCD
+				     , CASE WHEN A3.RPT_TRTY_DSCD = '01' AND A3.RPT_OBJ_DSCD = '02' AND A3.CNTRY_CD = 'KR' THEN 'US' 
+				            ELSE A1.CNTRY_CD
+				       END                                                                                                                                                          AS CNTRY_CD
+				     , IF(A1.RPT_TRTY_DSCD = '01', #{CurrentDate} ||'_'|| A2.IRS_GIIN_CD||'_'||#{msgSeq}, #{CurrentDate}||'_'||A2.IRS_GIIN_CD||'_'||A1.CNTRY_CD||'_'||#{msgSeq}) AS MSG_NO
+				     , IF(A1.RPT_TRTY_DSCD = '01', #{CurrentDate} ||'_'|| A2.IRS_GIIN_CD||'_'||#{msgSeq}, #{CurrentDate}||'_'||A2.IRS_GIIN_CD||'_'||A1.CNTRY_CD||'_'||#{msgSeq}) AS AMN_MSG_NO
+				     , ROW_NUMBER() OVER(PARTITION BY A1.RPT_YM, A1.CNTRY_CD ORDER BY A1.CNTRY_CD, A1.CUST_NO)                                                          AS ACT_IDNO 
+				     , A1.CUST_NO
+				     , A1.ACC_NO
+				     , A1.LGRTP_CD
+				     , A1.MIDTP_CD
+				     , A1.SMTP_CD
+				     , A1.DETL_TP_CD
+				     , A1.PRD_DSCD
+				     , A1.CRCD
+				     , A1.ACT_EVL_FRCR_RMND
+				     , A1.INT_ERN_FRCR_AMT
+				     , A1.DVD_ERN_FRCR_AMT
+				     , A1.ETC_ERN_FRCR_AMT
+				     , A1.ASST_SLN_RDP_FRCR_AMT
+				     , A1.RPT_YN
+				     , A1.ACC_STAT
+				     , #{in_all_empno}                           AS FST_ID
+				     , DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')       AS FST_DT
+				     , #{in_all_empno}                           AS LT_ID
+				     , DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')       AS LT_DT
+				FROM TB_GD_M_RPT_ACNO A1
+				   , TB_GD_M_DDLG_BS A2
+				   , TB_GD_M_DDLG A3
+				WHERE A1.RPT_YM = #{rpt_Ym} 
+				  AND A1.RPT_YM = A2.RPT_YM
+				  AND A1.RPT_TRTY_DSCD = A2.RPT_TRTY_DSCD
+				  AND A1.RPT_YM = A3.RPT_YM
+				  AND A1.CUST_NO = A3.CUST_NO
+				  AND A1.RPT_YN = 'Y'
+			) B1
+	    WHERE B1.CNTRY_CD = #{cntry_cd} 				
+	</insert>
+	
+	<insert id="insertRptAcnoRe" parameterType="map">
+		/**ready.insertRptAcnoRe*/	
+		INSERT INTO TB_GD_M_RPT_RSL_ACNO (    RPT_YM
+											, RPT_TRTY_DSCD
+											, CNTRY_CD
+											, MSG_NO
+											, AMN_MSG_NO
+											, ACT_IDNO
+											, AMN_ACT_IDNO
+											, CUST_NO
+											, ACC_NO
+											, LGRTP_CD
+											, MIDTP_CD
+											, SMTP_CD
+											, DETL_TP_CD
+											, PRD_DSCD
+											, CRCD
+											, ACT_EVL_FRCR_RMND
+											, INT_ERN_FRCR_AMT
+											, DVD_ERN_FRCR_AMT
+											, ETC_ERN_FRCR_AMT
+											, ASST_SLN_RDP_FRCR_AMT
+											, RPT_YN
+											, ACC_STAT
+											, FST_ID
+											, FST_DT
+											, LT_ID
+											, LT_DT	   
+		                                 )
+		SELECT RPT_YM
+			, RPT_TRTY_DSCD
+			, CNTRY_CD
+			, MSG_NO
+			, AMN_MSG_NO
+			, ACT_IDNO
+			, AMN_ACT_IDNO                                                                                                                                                               AS AMN_ACT_IDNO
+			, CUST_NO
+			, ACC_NO
+			, LGRTP_CD
+			, MIDTP_CD
+			, SMTP_CD
+			, DETL_TP_CD
+			, PRD_DSCD
+			, CRCD
+			, ACT_EVL_FRCR_RMND
+			, INT_ERN_FRCR_AMT
+			, DVD_ERN_FRCR_AMT
+			, ETC_ERN_FRCR_AMT
+			, ASST_SLN_RDP_FRCR_AMT
+			, RPT_YN
+			, ACC_STAT
+			, FST_ID
+			, FST_DT
+			, LT_ID
+			, LT_DT
+		FROM (SELECT A1.RPT_YM
+				     , A1.RPT_TRTY_DSCD
+				     , CASE WHEN A3.RPT_TRTY_DSCD = '01' AND A3.RPT_OBJ_DSCD = '02' AND A3.CNTRY_CD = 'KR' THEN 'US' 
+				            ELSE A1.CNTRY_CD
+				       END                                                                                                                                                          AS CNTRY_CD
+				     , IF(A1.RPT_TRTY_DSCD = '01', #{CurrentDate} ||'_'|| A2.IRS_GIIN_CD||'_'||#{msgSeq}, #{CurrentDate}||'_'||A2.IRS_GIIN_CD||'_'||A1.CNTRY_CD||'_'||#{msgSeq}) AS MSG_NO
+				     , A4.MSG_NO AS AMN_MSG_NO
+				     , ROW_NUMBER() OVER(PARTITION BY A1.RPT_YM, A1.CNTRY_CD ORDER BY A1.CNTRY_CD, A1.CUST_NO)                                                          AS ACT_IDNO 
+				     , A4.ACT_IDNO AS AMN_ACT_IDNO
+				     , A1.CUST_NO
+				     , A1.ACC_NO
+				     , A1.LGRTP_CD
+				     , A1.MIDTP_CD
+				     , A1.SMTP_CD
+				     , A1.DETL_TP_CD
+				     , A1.PRD_DSCD
+				     , A1.CRCD
+				     , A1.ACT_EVL_FRCR_RMND
+				     , A1.INT_ERN_FRCR_AMT
+				     , A1.DVD_ERN_FRCR_AMT
+				     , A1.ETC_ERN_FRCR_AMT
+				     , A1.ASST_SLN_RDP_FRCR_AMT
+				     , A1.RPT_YN
+				     , A1.ACC_STAT
+				     , #{in_all_empno}                           AS FST_ID
+				     , DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')       AS FST_DT
+				     , #{in_all_empno}                           AS LT_ID
+				     , DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')       AS LT_DT
+				FROM TB_GD_M_RPT_ACNO A1
+				   , TB_GD_M_DDLG_BS A2
+				   , TB_GD_M_DDLG A3
+				   , (
+				   		SELECT *
+				   		  FROM TB_GD_M_RPT_RSL_ACNO S
+				   		 WHERE S.RPT_YM = #{rpt_Ym} 
+				   		   AND S.CNTRY_CD = #{cntry_cd} 	
+				   		   AND MSG_NO = (
+				   		   		SELECT MAX(MSG_NO)
+				   		   		  FROM TB_GD_M_RPT_RSL SS
+				   		   		 WHERE SS.RPT_YM = #{rpt_Ym} 
+				   		   		   AND SS.CNTRY_CD = #{cntry_cd} 
+				   		   		   AND IFNULL(SS.TRTY_DSCD,'01')='01'
+				   		   )
+				   	 ) A4
+				WHERE A1.RPT_YM = #{rpt_Ym} 
+				  AND A1.RPT_YM = A2.RPT_YM
+				  AND A1.RPT_TRTY_DSCD = A2.RPT_TRTY_DSCD
+				  AND A1.RPT_YM = A3.RPT_YM
+				  AND A1.CUST_NO = A3.CUST_NO
+				  AND A1.RPT_YM = A4.RPT_YM
+				  AND A1.RPT_TRTY_DSCD = A4.RPT_TRTY_DSCD
+				  AND A1.CNTRY_CD = A4.CNTRY_CD
+				  AND A1.CUST_NO  = A4.CUST_NO
+				  AND A1.ACC_NO   = A4.ACC_NO
+				  AND A1.RPT_YN = 'Y'
+			) B1
+	    WHERE B1.CNTRY_CD = #{cntry_cd} 				
+	</insert>
+	<select id="selectMakeList" parameterType="map" resultType="map">
+		/**report.selectMakeList*/
+		SELECT C2.RPT_YM
+		     , C2.CNTRY_CD
+		     , C2.RPT_TRTY_DSCD
+		     , FN_FC_CODE('GD_M_DDLG.RPT_TRTY_DSCD', C2.RPT_TRTY_DSCD) RPT_TRTY_DSCD_NM
+		     , FN_FC_CODE('700', C2.CNTRY_CD) CNTRY_NM
+		     , (SELECT COUNT(0)
+		        FROM TB_GD_M_RPT_PRV A1
+		        WHERE A1.RPT_YM = C2.RPT_YM
+		          AND A1.RPT_TRTY_DSCD = C2.RPT_TRTY_DSCD 
+		          AND IF(A1.CNTRY_CD = 'KR', 'US', A1.CNTRY_CD) = C2.CNTRY_CD
+		          AND A1.RPT_XCN_YN = 'N'
+		       ) AS PNUM1
+		     , (SELECT COUNT(0) AS ACC_CNT 
+		        FROM TB_GD_M_RPT_ACNO A1
+		           , TB_GD_M_RPT_PRV A2
+		        WHERE A1.RPT_YM = A2.RPT_YM
+		          AND A1.RPT_TRTY_DSCD = A2.RPT_TRTY_DSCD 
+		          AND IF(A1.CNTRY_CD = 'KR', 'US', A1.CNTRY_CD) = IF(A2.CNTRY_CD = 'KR', 'US', A2.CNTRY_CD)
+		          AND A1.CUST_NO = A2.CUST_NO
+		          AND A1.RPT_YM =  C2.RPT_YM
+		          AND A1.RPT_TRTY_DSCD = C2.RPT_TRTY_DSCD 
+		          AND IF(A1.CNTRY_CD = 'KR', 'US', A1.CNTRY_CD) = C2.CNTRY_CD
+		          AND A2.RPT_XCN_YN = 'N'
+		       ) AS PNUM2
+		     , (SELECT IFNULL(SUM(CASE WHEN    OSA_ADR IS NULL 
+		                                 OR REGEXP_LIKE(FCA_DECRYPT(OSA_ADR), '[ㄱ-힝]') 
+		                                 OR OSA_ADR_CNTRY_CD IS NULL       
+		                                 OR (A1.RPT_TRTY_DSCD = '01' AND TIN_NO IS NULL)
+		                                 OR CUST_FS_NM IS NULL 
+		                                 OR REGEXP_LIKE(CUST_FS_NM, '[ㄱ-힝]') 
+		                                 OR CUST_LS_NM IS NULL 
+		                                 OR REGEXP_LIKE(CUST_LS_NM, '[ㄱ-힝]')  
+		                            THEN 1
+		                            ELSE 0
+		                             END                  
+		                           ), 0)
+		        FROM TB_GD_M_RPT_PRV A1
+		        WHERE A1.RPT_YM = C2.RPT_YM
+		          AND A1.RPT_TRTY_DSCD = C2.RPT_TRTY_DSCD 
+		          AND IF(A1.CNTRY_CD = 'KR', 'US', A1.CNTRY_CD) = C2.CNTRY_CD
+		          AND A1.RPT_XCN_YN = 'N'
+		       ) AS PNUM3
+		     , (SELECT COUNT(0)
+		        FROM (SELECT A1.RPT_YM
+		                   , A1.RPT_TRTY_DSCD
+		                   , A1.CNTRY_CD
+		                   , A1.CUST_NO
+		              FROM TB_GD_M_RPT_CRP A1
+		              WHERE A1.RPT_YM =  #{rpt_Ym}
+		                AND A1.RPT_XCN_YN = 'N'      
+		             ) BB1
+		        WHERE BB1.RPT_YM = C2.RPT_YM
+		          AND BB1.RPT_TRTY_DSCD = C2.RPT_TRTY_DSCD 
+		          AND IF(BB1.CNTRY_CD = 'KR', 'US', BB1.CNTRY_CD) = C2.CNTRY_CD
+		       )  AS CNUM1
+		     , (SELECT COUNT(0) AS ACC_CNT 
+		        FROM TB_GD_M_RPT_ACNO B1
+		           , (SELECT A1.RPT_YM
+		                   , A1.RPT_TRTY_DSCD
+		                   , A1.CNTRY_CD
+		                   , A1.CUST_NO
+		               FROM TB_GD_M_RPT_CRP A1
+		               WHERE A1.RPT_YM =  #{rpt_Ym}
+		                 AND A1.RPT_XCN_YN = 'N'     
+		              ) B2
+		        WHERE B1.RPT_YM = B2.RPT_YM
+		         AND B1.RPT_TRTY_DSCD = B2.RPT_TRTY_DSCD 
+		         AND IF(B1.CNTRY_CD = 'KR', 'US', B1.CNTRY_CD) = IF(B2.CNTRY_CD = 'KR', 'US', B2.CNTRY_CD)
+		         AND B1.CUST_NO = B2.CUST_NO
+		         AND B1.RPT_YM =  C2.RPT_YM
+		         AND B1.RPT_TRTY_DSCD = C2.RPT_TRTY_DSCD 
+		         AND IF(B1.CNTRY_CD = 'KR', 'US', B1.CNTRY_CD) = C2.CNTRY_CD
+		       )  CNUM2
+		      , (SELECT IFNULL(SUM(CASE WHEN  OSA_ADR IS NULL 
+		                                OR REGEXP_LIKE(FCA_DECRYPT(OSA_ADR), '[ㄱ-힝]') 
+		                                OR OSA_ADR_CNTRY_CD IS NULL       
+		                                OR (A1.RPT_TRTY_DSCD = '01' AND TIN_NO IS NULL)
+		                                OR CUST_ENG_NM IS NULL 
+		                                OR REGEXP_LIKE(CUST_ENG_NM, '[ㄱ-힝]') 
+		                              THEN 1
+		                              ELSE 0
+		                              END                  
+		                            ), 0)
+		         FROM TB_GD_M_RPT_CRP A1
+		         WHERE A1.RPT_YM = C2.RPT_YM
+		           AND A1.RPT_TRTY_DSCD = C2.RPT_TRTY_DSCD 
+		           AND IF(A1.CNTRY_CD = 'KR', 'US', A1.CNTRY_CD) = C2.CNTRY_CD
+		           AND A1.RPT_XCN_YN = 'N'
+		        ) AS CNUM3
+		     , C3.RPRT_CLSN_YN  
+		     , CASE WHEN C4.MSG_NO IS NULL THEN 'N'
+		            ELSE 'Y'
+		       END                                                  AS MSG_NO_YN
+		     , CASE WHEN C2.MSG_PRCS_STCD = '1' THEN 'N'
+		            ELSE 'Y'
+		       END       
+		     , CASE WHEN C2.MSG_PRCS_STCD = '2' THEN 'Y'
+		            ELSE 'N'
+		       END                                              AS RPT_YN
+		    , C2.TRTY_DSCD 
+            , C3.RPRT_CLSN_YN  AS CLS_YN
+            , CASE WHEN C2.MSG_NO IS NOT NULL THEN 'Y' ELSE 'N' END AS RPT_CRT_YN
+		FROM TB_GD_M_TRTY C1
+		   , (SELECT B1.RPT_YM
+		           , B1.RPT_TRTY_DSCD
+		           , IF(B1.CNTRY_CD = 'KR', 'US', B1.CNTRY_CD)  AS CNTRY_CD 
+		           , B2.MSG_NO
+		           , B2.TRTY_DSCD
+		           , B2.MSG_PRCS_STCD
+		      FROM TB_GD_M_RPT_PRV B1
+		      	  , (
+		      	  	 SELECT * FROM (
+			      	  	 SELECT MSG_NO,RPT_YM,CNTRY_CD, TRTY_DSCD 
+			      	  	 	  , MSG_PRCS_STCD, FST_DT
+	                          , ROW_NUMBER() OVER(PARTITION BY RPT_YM,CNTRY_CD ORDER BY FST_DT DESC) RNUM
+			      	  	   FROM TB_GD_M_RPT_RSL S
+			      	  	  WHERE S.RPT_YM = #{rpt_Ym}
+			       			<if test="s_rpt_trty_dscd != null and s_rpt_trty_dscd != ''"> AND S.RPT_TRTY_DSCD = #{s_rpt_trty_dscd} </if>
+			      	  	    AND IFNULL(S.TRTY_DSCD,'01') = #{trty_dscd} 
+		      	  	    )
+		      	  	   WHERE RNUM = 1
+		      	  ) B2
+		      WHERE B1.RPT_YM = #{rpt_Ym}
+		        AND	B1.RPT_YM=B2.RPT_YM
+                AND B1.CNTRY_CD=B2.CNTRY_CD
+		       <if test="s_rpt_trty_dscd != null and s_rpt_trty_dscd != ''"> AND B1.RPT_TRTY_DSCD = #{s_rpt_trty_dscd} </if>	
+		        AND B1.RPT_XCN_YN = 'N'   
+		      UNION
+		      SELECT B1.RPT_YM
+		           , B1.RPT_TRTY_DSCD
+		           , IF(B1.CNTRY_CD = 'KR', 'US', B1.CNTRY_CD)  AS CNTRY_CD 
+		           , B2.MSG_NO
+		           , B2.TRTY_DSCD
+		           , B2.MSG_PRCS_STCD
+		      FROM TB_GD_M_RPT_CRP B1
+		      	  , (
+		      	  	 SELECT * FROM (
+			      	  	 SELECT MSG_NO,RPT_YM,CNTRY_CD, TRTY_DSCD 
+			      	  	 	  , MSG_PRCS_STCD, FST_DT
+	                          , ROW_NUMBER() OVER(PARTITION BY RPT_YM,CNTRY_CD ORDER BY FST_DT DESC) RNUM
+			      	  	   FROM TB_GD_M_RPT_RSL S
+			      	  	  WHERE S.RPT_YM = #{rpt_Ym}
+			       			<if test="s_rpt_trty_dscd != null and s_rpt_trty_dscd != ''"> AND S.RPT_TRTY_DSCD = #{s_rpt_trty_dscd} </if>
+			      	  	    AND IFNULL(S.TRTY_DSCD,'01') = #{trty_dscd} 
+		      	  	    )
+		      	  	   WHERE RNUM = 1
+		      	  ) B2
+		      WHERE B1.RPT_YM = #{rpt_Ym}
+		        AND	B1.RPT_YM=B2.RPT_YM
+                AND B1.CNTRY_CD=B2.CNTRY_CD
+		     <if test="s_rpt_trty_dscd != null and s_rpt_trty_dscd != ''">   AND B1.RPT_TRTY_DSCD = #{s_rpt_trty_dscd} </if>
+		        AND B1.RPT_XCN_YN = 'N'
+		     ) C2
+		   , TB_GD_M_DDLG_BS C3
+		   , (
+		   
+                SELECT CNTRY_CD, RPT_YM ,MSG_NO
+                  FROM (
+                        SELECT CNTRY_CD, RPT_YM, MSG_NO
+                               , ROW_NUMBER() OVER(PARTITION BY RPT_YM,CNTRY_CD ORDER BY MSG_NO DESC) RNUM
+                          FROM TB_GD_M_RPT_RSL A1
+                          WHERE A1.RPT_YM =  #{rpt_Ym}
+                            AND IFNULL(A1.TRTY_DSCD,'01') = #{trty_dscd}
+                            <if test="s_rpt_trty_dscd != null and s_rpt_trty_dscd != ''">   AND A1.RPT_TRTY_DSCD = #{s_rpt_trty_dscd} </if>
+                  )
+                 WHERE RNUM = 1
+		     ) C4
+		WHERE C2.RPT_YM=C3.RPT_YM
+		  AND C2.RPT_YM	= #{rpt_Ym} <if test="s_rpt_trty_dscd != null and s_rpt_trty_dscd != ''">
+		  AND C3.RPT_TRTY_DSCD = #{s_rpt_trty_dscd}	 </if>
+		  AND C1.RPT_TRTY_DSCD = C2.RPT_TRTY_DSCD
+          AND C2.RPT_TRTY_DSCD=C3.RPT_TRTY_DSCD
+		  AND C1.CNTRY_CD = C2.CNTRY_CD
+		  AND C1.CNTRY_CD = C4.CNTRY_CD
+		  AND C1.USE_YN = 'Y'  
+		ORDER BY C2.CNTRY_CD
+	</select>
+	
+	<select id="selectMsgNo" parameterType="map" resultType="map">
+		/**report.selectMsgNo*/		 
+        SELECT RPT_YM, RPT_TRTY_DSCD, CNTRY_CD            
+		, MSG_NO
+		, CASE WHEN #{trty_dscd} IN ('02') THEN 
+		  		(
+		  			SELECT MAX(MSG_NO) MSG_NO 
+		  			  FROM TB_GD_M_RPT_RSL S 
+		  			 WHERE S.RPT_YM=A.RPT_YM
+		  			   AND S.CNTRY_CD=A.CNTRY_CD
+		  			   AND S.RPT_TRTY_DSCD=A.RPT_TRTY_DSCD
+		  			   AND S.TRTY_DSCD='01'
+		  		)
+		  END AMN_MSG_NO
+		, BS_DT, PCL_ITM_CTS, PRCH_TLNM, DATE_FORMAT(STR_TO_DATE(RMND_BS_DT, '%Y%m%d'), '%Y-%m-%d') AS  RMND_BS_DT            
+		, BRDP_ENG_NM, BRDP_ENG_ADR, VER_NO, TRN_CNTRY_CD, RCVG_CNTRY_CD, MSG_TP            
+		, MSG_DTTM
+		, CASE WHEN #{trty_dscd} IN ('02') THEN 
+		  		(
+		  			SELECT MAX(RPT_DCM_NO) AMN_DCM_NO 
+		  			  FROM TB_GD_M_RPT_RSL S 
+		  			 WHERE S.RPT_YM=A.RPT_YM
+		  			   AND S.CNTRY_CD=A.CNTRY_CD
+		  			   AND S.RPT_TRTY_DSCD=A.RPT_TRTY_DSCD
+		  			   AND S.TRTY_DSCD='01'
+		  		)
+		  END AS AMN_DCM_NO
+		, RPT_INST_CNTRY_CD, DCM_TP_DSCD, MSG_PRCS_STCD            
+		, RPT_DCM_NO, IRS_GIIN_CD            
+		FROM TB_GD_M_RPT_RSL A
+		WHERE MSG_NO = (SELECT MAX(MSG_NO)  FROM TB_GD_M_RPT_RSL
+				        WHERE RPT_YM = #{rpt_Ym}
+				        AND CNTRY_CD = #{cntry_cd}
+				        AND IFNULL(TRTY_DSCD,'01') = #{trty_dscd}
+		        )
+		LIMIT 1        
+	</select>	
+	
+	<select id="selectMakeReportPrv" parameterType="map" resultType="map">
+		/**report.selectMakeReportPrv*/		
+		SELECT B3.RPT_YM
+		     , B3.RPT_TRTY_DSCD
+		     , B3.CNTRY_CD                                 AS ORI_CNTRY_CD
+		     , B3.CNTRY_CD
+		     , B2.CUST_KND
+		     , B3.MSG_NO
+		     , B3.AMN_MSG_NO
+		     , B3.ACT_IDNO
+		     , B3.AMN_ACT_IDNO
+		     , B3.CUST_NO                                 AS BS_CUST_NO
+		     , B3.ACC_NO
+		     , B3.CRCD
+		     , B3.ACT_EVL_FRCR_RMND
+		     , B3.INT_ERN_FRCR_AMT
+		     , B3.DVD_ERN_FRCR_AMT
+		     , B3.ETC_ERN_FRCR_AMT
+		     , B3.ASST_SLN_RDP_FRCR_AMT
+             , CASE WHEN B3.ACC_STAT IN ('0') THEN '0'
+                    ELSE '1'
+               END                                         AS ACC_STAT
+		     , B2.CUST_NM
+		     , B2.CUST_ENG_NM 
+		     , B2.CUST_FS_NM
+		     , B2.CUST_LS_NM            
+		     , B2.OSA_ADR
+		     , B2.OSA_ADR_CNTRY_CD
+		     , B2.BIRTH_DT
+             , REPLACE(B2.TIN_NO,'000000000','AAAAAAAAA') AS TIN_NO		     
+		     , B1.MSG_PRCS_STCD  
+		FROM (SELECT A1.RPT_YM
+		               , A1.RPT_TRTY_DSCD
+		               , A1.CNTRY_CD
+		               , MAX(A1.MSG_NO)                 AS MSG_NO
+		               , A1.MSG_PRCS_STCD
+		      FROM TB_GD_M_RPT_RSL A1
+		      WHERE A1.MSG_PRCS_STCD = '1' 
+		      GROUP BY A1.RPT_YM, A1.RPT_TRTY_DSCD, A1.CNTRY_CD, A1.MSG_PRCS_STCD
+		     ) B1
+		   , TB_GD_M_RPT_RSL_CUST B2
+		   , TB_GD_M_RPT_RSL_ACNO B3  
+		WHERE B1.RPT_YM = #{rpt_Ym}
+		  AND B1.CNTRY_CD = #{cntry_cd}
+		  AND B2.CUST_KND = '1'
+		  AND B1.RPT_YM = B2.RPT_YM
+		  AND B1.RPT_TRTY_DSCD = B2.RPT_TRTY_DSCD
+		  AND B1.CNTRY_CD = B2.CNTRY_CD
+		  AND B1.MSG_NO = B2.MSG_NO
+		  AND B2.RPT_YM = B3.RPT_YM
+		  AND B2.RPT_TRTY_DSCD = B3.RPT_TRTY_DSCD
+		  AND B2.CNTRY_CD = B3.CNTRY_CD
+		  AND B2.MSG_NO = B3.MSG_NO
+		  AND B2.AMN_MSG_NO = B3.AMN_MSG_NO
+		  AND B2.CUST_NO = B3.CUST_NO
+		ORDER BY B2.CUST_NO, B3.ACT_IDNO ASC
+	</select>	
+	
+	<select id="selectMakeReportCorp" parameterType="map" resultType="map">
+		/**report.selectMakeReportCorp*/		
+		SELECT RPT_YM
+             , RPT_TRTY_DSCD
+             , ORI_CNTRY_CD 
+             , CNTRY_CD
+             , CUST_KND
+             , MSG_NO
+             , AMN_MSG_NO
+             , ACT_IDNO
+             , AMN_ACT_IDNO
+             , BS_CUST_NO
+             , ACC_NO
+             , CRCD
+             , ACT_EVL_FRCR_RMND
+             , INT_ERN_FRCR_AMT
+             , DVD_ERN_FRCR_AMT
+             , ETC_ERN_FRCR_AMT
+             , ASST_SLN_RDP_FRCR_AMT
+             , ACC_STAT
+             , CUST_NM
+             , CUST_ENG_NM 
+             , CUST_FS_NM
+             , CUST_LS_NM            
+             , OSA_ADR
+             , OSA_ADR_CNTRY_CD
+             , BIRTH_DT
+			 , REPLACE(TIN_NO,'000000000','AAAAAAAAA') AS TIN_NO    
+             , CRP_DSCD          
+             , MSG_PRCS_STCD  
+             , CNTRY_YN
+             , TCNTRY_YN
+             , O_CUST_NO
+             , O_RPT_YM
+             , O_RL_SEQ
+             , O_CUST_KND
+             , O_CUST_NM
+             , O_BIRTH_DT
+             , O_CUST_ENG_NM
+             , O_CUST_FS_NM
+             , O_CUST_MD_NM
+             , O_CUST_LS_NM
+             , O_RL_OWNER_KND
+             , O_CNTRY_CD
+             , O_BASE_ADDR
+             , O_DTL_ADDR
+             , O_TAX_CNTRY_CD
+		     , REPLACE(O_TIN_NO,'000000000','AAAAAAAAA') AS O_TIN_NO             
+	FROM (SELECT B3.RPT_YM
+                   , B3.RPT_TRTY_DSCD
+                   , B3.CNTRY_CD                                 AS ORI_CNTRY_CD
+                   , B3.CNTRY_CD
+                   , B2.CUST_KND
+                   , B3.MSG_NO
+                   , B3.AMN_MSG_NO
+                   , B3.ACT_IDNO
+                   , B3.AMN_ACT_IDNO
+                   , B3.CUST_NO                                  AS BS_CUST_NO
+                   , B3.ACC_NO
+                   , B3.CRCD
+                   , B3.ACT_EVL_FRCR_RMND
+                   , B3.INT_ERN_FRCR_AMT
+                   , B3.DVD_ERN_FRCR_AMT
+                   , B3.ETC_ERN_FRCR_AMT
+                   , B3.ASST_SLN_RDP_FRCR_AMT
+                   , CASE WHEN B3.ACC_STAT IN ('0') THEN '0'
+                          ELSE '1'
+                     END                                         AS ACC_STAT
+                   , B2.CUST_NM
+                   , B2.CUST_ENG_NM 
+                   , B2.CUST_FS_NM
+                   , B2.CUST_LS_NM            
+                   , B2.OSA_ADR
+                   , B2.OSA_ADR_CNTRY_CD
+                   , B2.BIRTH_DT
+                   , B2.TIN_NO 
+                   , B2.CRP_DSCD         
+                   , B1.MSG_PRCS_STCD  
+                   , 'Y'                                         AS CNTRY_YN
+                   , CASE WHEN B4.CUST_NO IS NOT NULL THEN 'Y'
+                          ELSE 'N'
+                     END                                         AS TCNTRY_YN
+                   , B4.CUST_NO                                  AS O_CUST_NO
+                   , B4.RPT_YM                                   AS O_RPT_YM
+                   , B4.RL_SEQ                                   AS O_RL_SEQ
+                   , B4.CUST_KND                                 AS O_CUST_KND
+                   , B4.CUST_NM                                  AS O_CUST_NM
+                   , B4.BIRTH_DT                                 AS O_BIRTH_DT
+                   , B4.CUST_ENG_NM                              AS O_CUST_ENG_NM
+                   , B4.CUST_FS_NM                               AS O_CUST_FS_NM
+                   , B4.CUST_MD_NM                               AS O_CUST_MD_NM
+                   , B4.CUST_LS_NM                               AS O_CUST_LS_NM
+                   , B4.RL_OWNER_KND                             AS O_RL_OWNER_KND
+                   , B4.CNTRY_CD                                 AS O_CNTRY_CD
+                   , B4.BASE_ADDR                                AS O_BASE_ADDR
+                   , B4.DTL_ADDR                                 AS O_DTL_ADDR
+                   , B4.TAX_CNTRY_CD                             AS O_TAX_CNTRY_CD
+                   , B4.TIN_NO                                   AS O_TIN_NO
+                   , B2.CUST_NO
+                   , B4.RL_SEQ                                              
+              FROM (SELECT A1.RPT_YM                   
+                         , A1.RPT_TRTY_DSCD           
+                         , A1.CNTRY_CD               
+                         , MAX(A1.MSG_NO)                    AS MSG_NO
+                         , A1.MSG_PRCS_STCD
+                    FROM TB_GD_M_RPT_RSL A1
+                    WHERE A1.MSG_PRCS_STCD = '1' 
+                    GROUP BY A1.RPT_YM, A1.RPT_TRTY_DSCD, A1.CNTRY_CD, A1.MSG_PRCS_STCD
+                   ) B1
+                 , TB_GD_M_RPT_RSL_CUST B2
+                 , TB_GD_M_RPT_RSL_ACNO B3 
+                 , (SELECT A1.CUST_NO
+                         , A1.RPT_YM
+                         , A1.RL_SEQ
+                         , A1.CUST_KND
+                         , A1.CUST_NM
+                         , A1.BIRTH_DT
+                         , A1.CUST_ENG_NM
+                         , A1.CUST_FS_NM
+                         , A1.CUST_MD_NM
+                         , A1.CUST_LS_NM
+                         , A1.RL_OWNER_KND
+                         , A1.CNTRY_CD
+                         , A1.BASE_ADDR
+                         , A1.DTL_ADDR
+                         , A2.TAX_CNTRY_CD
+                         , A2.TIN_NO
+                    FROM TB_MAT_REPRS_RL_DUE A1
+                       , TB_MAT_CNTRY_DUE A2
+                    WHERE A1.CUST_NO = A2.CUST_NO
+                      AND A1.RL_SEQ = A2.RL_SEQ
+                      AND A1.RL_SEQ > 0
+                   ) B4
+                 , (SELECT A1.CNTRY_CD
+                         , A1.RPT_TRTY_DSCD
+                         , A1.USE_YN
+                    FROM TB_GD_M_TRTY A1
+                    WHERE A1.USE_YN = 'Y'
+                   ) B5           
+              WHERE B1.RPT_YM = #{rpt_Ym}
+                AND B1.CNTRY_CD = #{cntry_cd}
+                <if test="cntry_cd != null and cntry_cd == 'US'">
+                AND B4.TAX_CNTRY_CD != 'US'
+                </if>
+                AND B2.CUST_KND = '2'    
+                AND B1.RPT_YM = B2.RPT_YM
+                AND B1.RPT_TRTY_DSCD = B2.RPT_TRTY_DSCD
+                AND B1.CNTRY_CD = B2.CNTRY_CD
+                AND B1.MSG_NO = B2.MSG_NO
+                AND B2.RPT_YM = B3.RPT_YM
+                AND B2.RPT_TRTY_DSCD = B3.RPT_TRTY_DSCD
+                AND B2.CNTRY_CD = B3.CNTRY_CD
+                AND B2.MSG_NO = B3.MSG_NO
+                AND B2.AMN_MSG_NO = B3.AMN_MSG_NO
+                AND B2.CUST_NO = B3.CUST_NO
+                AND B2.CUST_NO = B4.CUST_NO
+                AND B2.CNTRY_CD = B5.CNTRY_CD
+              UNION ALL
+              SELECT B3.RPT_YM
+                   , B3.RPT_TRTY_DSCD
+                   , B3.CNTRY_CD                                 AS ORI_CNTRY_CD
+                   , B3.CNTRY_CD
+                   , B2.CUST_KND
+                   , B3.MSG_NO
+                   , B3.AMN_MSG_NO
+                   , B3.ACT_IDNO
+                   , B3.AMN_ACT_IDNO
+                   , B3.CUST_NO                                  AS BS_CUST_NO
+                   , B3.ACC_NO
+                   , B3.CRCD
+                   , B3.ACT_EVL_FRCR_RMND
+                   , B3.INT_ERN_FRCR_AMT
+                   , B3.DVD_ERN_FRCR_AMT
+                   , B3.ETC_ERN_FRCR_AMT
+                   , B3.ASST_SLN_RDP_FRCR_AMT
+                   , CASE WHEN B3.ACC_STAT IN ('0') THEN '0'
+                          ELSE '1'
+                     END                                         AS ACC_STAT
+                   , B2.CUST_NM
+                   , B2.CUST_ENG_NM 
+                   , B2.CUST_FS_NM
+                   , B2.CUST_LS_NM            
+                   , B2.OSA_ADR
+                   , B2.OSA_ADR_CNTRY_CD
+                   , B2.BIRTH_DT
+                   , B2.TIN_NO
+                   , B2.CRP_DSCD          
+                   , B1.MSG_PRCS_STCD  
+                   , 'Y'                         AS CNTRY_YN
+                   , 'Y'                         AS TCNTRY_YN
+                   , B4.CUST_NO                                  AS O_CUST_NO
+                   , B4.RPT_YM                                   AS O_RPT_YM
+                   , B4.RL_SEQ                                   AS O_RL_SEQ
+                   , B4.CUST_KND                                 AS O_CUST_KND
+                   , B4.CUST_NM                                  AS O_CUST_NM
+                   , B4.BIRTH_DT                                 AS O_BIRTH_DT
+                   , B4.CUST_ENG_NM                              AS O_CUST_ENG_NM
+                   , B4.CUST_FS_NM                               AS O_CUST_FS_NM
+                   , B4.CUST_MD_NM                               AS O_CUST_MD_NM
+                   , B4.CUST_LS_NM                               AS O_CUST_LS_NM
+                   , B4.RL_OWNER_KND                             AS O_RL_OWNER_KND
+                   , B4.CNTRY_CD                                 AS O_CNTRY_CD
+                   , B4.BASE_ADDR                                AS O_BASE_ADDR
+                   , B4.DTL_ADDR                                 AS O_DTL_ADDR
+                   , B4.TAX_CNTRY_CD                             AS O_TAX_CNTRY_CD
+                   , B4.TIN_NO                                   AS O_TIN_NO
+                   , B2.CUST_NO
+                   , B4.RL_SEQ                                                              
+              FROM (SELECT A1.RPT_YM                   
+                         , A1.RPT_TRTY_DSCD           
+                         , A1.CNTRY_CD               
+                         , MAX(A1.MSG_NO)                    AS MSG_NO
+                         , A1.MSG_PRCS_STCD
+                    FROM TB_GD_M_RPT_RSL A1
+                    WHERE A1.MSG_PRCS_STCD = '1' 
+                    GROUP BY A1.RPT_YM, A1.RPT_TRTY_DSCD, A1.CNTRY_CD, A1.MSG_PRCS_STCD
+                   ) B1
+                 , TB_GD_M_RPT_RSL_CUST B2
+                 , TB_GD_M_RPT_RSL_ACNO B3 
+                 , (SELECT A1.CUST_NO
+                         , A1.RPT_YM
+                         , A1.RL_SEQ
+                         , A1.CUST_KND
+                         , A1.CUST_NM
+                         , A1.BIRTH_DT
+                         , A1.CUST_ENG_NM
+                         , A1.CUST_FS_NM
+                         , A1.CUST_MD_NM
+                         , A1.CUST_LS_NM
+                         , A1.RL_OWNER_KND
+                         , A1.CNTRY_CD
+                         , A1.BASE_ADDR
+                         , A1.DTL_ADDR
+                         , A2.TAX_CNTRY_CD
+                         , A2.TIN_NO
+                    FROM TB_MAT_REPRS_RL_DUE A1
+                       , TB_MAT_CNTRY_DUE A2
+                    WHERE A1.CUST_NO = A2.CUST_NO
+                      AND A1.RL_SEQ = A2.RL_SEQ
+                      AND A1.RL_SEQ > 0
+                   ) B4
+                 , (SELECT A1.CNTRY_CD
+                         , A1.RPT_TRTY_DSCD
+                         , A1.USE_YN
+                    FROM TB_GD_M_TRTY A1
+                    WHERE A1.USE_YN = 'Y'
+                   ) B6             
+              WHERE B1.RPT_YM = #{rpt_Ym}
+                AND B4.TAX_CNTRY_CD = #{cntry_cd}
+                AND B2.CUST_KND = '2'    
+                AND B1.RPT_YM = B2.RPT_YM
+                AND B1.RPT_TRTY_DSCD = B2.RPT_TRTY_DSCD
+                AND B1.CNTRY_CD = B2.CNTRY_CD
+                AND B1.MSG_NO = B2.MSG_NO
+                AND B2.RPT_YM = B3.RPT_YM
+                AND B2.RPT_TRTY_DSCD = B3.RPT_TRTY_DSCD
+                AND B2.CNTRY_CD = B3.CNTRY_CD
+                AND B2.MSG_NO = B3.MSG_NO
+                AND B2.AMN_MSG_NO = B3.AMN_MSG_NO
+                AND B2.CUST_NO = B3.CUST_NO
+                AND B2.CUST_NO = B4.CUST_NO
+                AND B4.TAX_CNTRY_CD = B6.CNTRY_CD
+	     ) C1
+        ORDER BY C1.CUST_NO, C1.ACT_IDNO, C1.ACC_NO, C1.RL_SEQ ASC		
+	</select>
+	
+	
+	<update id="updateRprtRslStcd" parameterType="map">
+		/**report.updateRprtRslStcd*/
+		
+		UPDATE TB_GD_M_RPT_RSL
+		SET MSG_PRCS_STCD 		= 2,
+			LT_ID				= #{in_all_empno},
+		    LT_DT				= DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+		WHERE MSG_NO IN (SELECT MAX(MSG_NO) 
+							FROM TB_GD_M_RPT_RSL 
+							WHERE RPT_YM = #{rpt_ym} 
+		    				AND CNTRY_CD = #{cntry_cd}
+		    				AND MSG_PRCS_STCD = 1
+		    				AND IFNULL(TRTY_DSCD,'01') = #{trty_dscd}
+		    			)
+			AND MSG_PRCS_STCD = 1
+			AND CNTRY_CD = #{cntry_cd}
+		    AND IFNULL(TRTY_DSCD,'01') = #{trty_dscd}
+			
+	</update>
+	
+	<select id="selectRptSts" parameterType="map" resultType="map"> 
+/**report.selectRptSts*/
+		SELECT ROW_NUMBER() OVER(ORDER BY A1.CUST_NO)                 AS ROW_NO
+		     , A1.RPT_YM
+		     , DECODE(A1.RPT_TRTY_DSCD,'01','FATCA','02','CRS')  AS RPT_TRTY_DSCD_NM
+		     , A1.RPT_TRTY_DSCD
+		     , A1.CNTRY_CD
+             , A1.CUST_KND_NM
+             , A1.CUST_KND
+		     , A1.CUST_NO
+		     , A1.CUST_NM
+             , AA.ACC_NO
+		     , A1.BIRTH_DT
+		     , A1.CUST_FS_NM
+		     , A1.CUST_LS_NM
+		     , A1.OSA_ADR
+		     , A1.OSA_ADR_CNTRY_CD
+		     , A1.RPT_OBJ_DSCD 
+			 , REPLACE(A1.TIN_NO,'000000000','AAAAAAAAA') AS TIN_NO		     
+		     , A1.RPT_XCN_YN
+		     , A1.RMK 
+		     , FN_FC_CODE('707', TRIM(A4.NW_PRX_YN)) AS NW_PRX_YN_NM
+		     , A3.DPT_NM                                               AS DDLG_BRCH_NM
+		     , A2.EMP_NM                                               AS DDLG_MG_EMP_NM             
+		     , FN_FC_CODE('700', A1.CNTRY_CD)                          AS CNTRY_NM
+		     , FN_FC_CODE('GD_M_DDLG.RPT_TRTY_DSCD', A1.RPT_TRTY_DSCD) AS RPT_TRTY_DSCD_NM 
+		     , FN_FC_CODE('700', A1.OSA_ADR_CNTRY_CD)                  AS OSA_ADR_CNTRY_NM
+		     , FN_FC_CODE('700', A1.CNTRY_CD)                          AS CNTRY_NM
+		     , FN_FC_CODE('GD_M_DDLG.RPT_TRTY_DSCD', A1.RPT_TRTY_DSCD) AS RPT_TRTY_DSCD_NM 
+		     , FN_FC_CODE('700', A1.OSA_ADR_CNTRY_CD)                  AS OSA_ADR_CNTRY_NM
+		     , FN_FC_CODE('GD_M_DDLG.RPT_OBJ_DSCD', A1.RPT_OBJ_DSCD)   AS RPT_OBJ_NM
+		     , AA.MSG_NO, AA.AMN_MSG_NO
+		     , AA.ACT_IDNO,AA.AMN_ACT_IDNO
+		     , A0.RPT_DCM_NO
+		     , CASE WHEN A0.MSG_PRCS_STCD = '2' THEN 'Y' ELSE 'N' END AS RPT_YN
+		FROM ( 
+               SELECT S1.RPT_YM
+                    , S1.RPT_TRTY_DSCD
+                    , S1.CNTRY_CD
+                    , '1' AS CUST_KND
+                    , '개인' CUST_KND_NM
+                    , S1.CUST_NO
+                    , S1.CUST_NM
+                    , S1.BIRTH_DT
+                    , S1.CUST_FS_NM
+                    , S1.CUST_LS_NM
+                    , S1.OSA_ADR 
+                    , S1.OSA_ADR_CNTRY_CD
+                    , S1.RPT_OBJ_DSCD
+                    , REPLACE(S1.TIN_NO,'000000000','AAAAAAAAA') AS TIN_NO		     
+                    , S1.RPT_XCN_YN
+                    , S1.RMK
+                    , DDLG_BRCH_CD
+                    , DDLG_MG_EMP 
+                 FROM TB_GD_M_RPT_PRV S1 
+                WHERE 1=1 
+                  AND S1.RPT_YM =  #{rpt_Ym}  
+		<if test="ddlg_brch_cd != null and ddlg_brch_cd != ''"> 	AND S1.DDLG_BRCH_CD = #{ddlg_brch_cd} </if>
+		<if test="rpt_trty_dscd != null and rpt_trty_dscd != ''"> 	AND S1.RPT_TRTY_DSCD = #{rpt_trty_dscd} </if>
+        <if test="cntry_cd != null and cntry_cd != ''"> 	AND S1.CNTRY_CD = #{cntry_cd} </if>   
+        <if test="cust_no != null and cust_no != ''"> 	AND S1.CUST_NO = #{cust_no} </if>            
+                UNION ALL
+               SELECT S1.RPT_YM
+                    , S1.RPT_TRTY_DSCD
+                    , S1.CNTRY_CD
+                    , '2' AS CUST_KND
+                    , '법인' CUST_KND_NM
+                    , S1.CUST_NO
+                    , S1.CUST_NM
+                    , '' BIRTH_DT,CUST_ENG_NM AS CUST_FS_NM
+                    , '' CUST_LS_NM, OSA_ADR 
+                    , OSA_ADR_CNTRY_CD
+                    , RPT_OBJ_DSCD 
+                    , TIN_NO,RPT_XCN_YN 
+                    , RMK, DDLG_BRCH_CD,DDLG_MG_EMP 
+                 FROM TB_GD_M_RPT_CRP S1 
+                WHERE 1=1 
+                  AND S1.RPT_YM =  #{rpt_Ym} 
+		<if test="ddlg_brch_cd != null and ddlg_brch_cd != ''"> 	AND S1.DDLG_BRCH_CD = #{ddlg_brch_cd} </if>
+		<if test="rpt_trty_dscd != null and rpt_trty_dscd != ''"> 	AND S1.RPT_TRTY_DSCD = #{rpt_trty_dscd} </if>
+        <if test="cntry_cd != null and cntry_cd != ''"> 	AND S1.CNTRY_CD = #{cntry_cd} </if>   
+        <if test="cust_no != null and cust_no != ''"> 	AND S1.CUST_NO = #{cust_no} </if>   
+              ) A1
+             ,(
+                SELECT RPT_YM,RPT_TRTY_DSCD,CNTRY_CD
+                	 , MAX(MSG_NO) MSG_NO
+                	 , MAX(AMN_MSG_NO) AMN_MSG_NO
+                	 , MAX(RPT_DCM_NO) RPT_DCM_NO
+                	 , MAX(MSG_PRCS_STCD) AS MSG_PRCS_STCD
+                  FROM TB_GD_M_RPT_RSL
+                 WHERE RPT_YM=#{rpt_Ym} 
+		<if test="rpt_trty_dscd != null and rpt_trty_dscd != ''"> 	AND RPT_TRTY_DSCD = #{rpt_trty_dscd} </if>
+        <if test="cntry_cd != null and cntry_cd != ''"> 	AND CNTRY_CD = #{cntry_cd} </if>   
+        <if test="trty_dscd != null and trty_dscd != ''"> 	AND IFNULL(TRTY_DSCD,'01') = #{trty_dscd} </if>   
+                 GROUP BY RPT_YM,RPT_TRTY_DSCD,CNTRY_CD
+              ) A0  
+           , (
+           		SELECT * FROM TB_GD_M_RPT_RSL_ACNO 
+           	  	 WHERE RPT_YM=#{rpt_Ym} 
+		<if test="rpt_trty_dscd != null and rpt_trty_dscd != ''"> 	AND RPT_TRTY_DSCD = #{rpt_trty_dscd} </if>
+        <if test="cntry_cd != null and cntry_cd != ''"> 	AND CNTRY_CD = #{cntry_cd} </if>   
+           	  ) AA
+		   , TB_COAM_USER A2
+		   , CZ035C00 A3
+		   , TB_GD_M_CUST A4
+		WHERE A1.RPT_YM=AA.RPT_YM 
+          AND A1.RPT_YM=A0.RPT_YM
+		  AND A1.CNTRY_CD=AA.CNTRY_CD 
+		  AND A1.CNTRY_CD=A0.CNTRY_CD
+		  AND A1.RPT_TRTY_DSCD=AA.RPT_TRTY_DSCD 
+		  AND A1.RPT_TRTY_DSCD=A0.RPT_TRTY_DSCD
+		  AND AA.MSG_NO=A0.MSG_NO  
+          AND A1.CUST_NO=AA.CUST_NO
+          AND A1.CNTRY_CD=AA.CNTRY_CD
+		  AND A1.DDLG_MG_EMP = A2.EMP_NO
+		  AND A1.DDLG_BRCH_CD = A3.DPT_CD 
+		  AND A1.CUST_NO=A4.CUST_NO
+		  AND A1.RPT_XCN_YN = 'N'	
+		  <if test="ac_no != null and ac_no != ''"> 	AND S2.ACC_NO = #{acc_no} </if>
+        <if test="msg_no != null and msg_no != ''"> 	AND AA.MSG_NO = #{msg_no} </if>   
+		  <if test="rpt_dcm_no != null and rpt_dcm_no != ''"> 	AND AA.RPT_DCM_NO = #{rpt_dcm_no} </if>
+    	ORDER BY A1.CUST_NO		
+	</select>
+	
+	<select id="selectXMLValidationCheck" parameterType="map" resultType="map"> 
+/**report.selectXMLValidationCheck*/
+		SELECT ROW_NUMBER() OVER(ORDER BY A1.CUST_NO)                 AS ROW_NO
+		     , A1.RPT_YM
+		     , DECODE(A1.RPT_TRTY_DSCD,'01','FATCA','02','CRS')  AS RPT_TRTY_DSCD_NM
+		     , A1.RPT_TRTY_DSCD
+		     , A1.CNTRY_CD
+             , A1.CUST_KND_NM
+             , A1.CUST_KND
+		     , A1.CUST_NO
+		     , A1.CUST_NM
+             , A1.ACC_NO
+		     , A1.BIRTH_DT
+		     , A1.CUST_FS_NM
+		     , A1.CUST_LS_NM
+		     , A1.OSA_ADR
+		     , A1.OSA_ADR_CNTRY_CD
+		     , A1.RPT_OBJ_DSCD 
+			 , REPLACE(A1.TIN_NO,'000000000','AAAAAAAAA') AS TIN_NO		     
+		     , A1.RPT_XCN_YN
+		     , A1.RMK 
+		     , FN_FC_CODE('707', TRIM(A4.NW_PRX_YN)) AS NW_PRX_YN_NM
+		     , A3.DPT_NM                                               AS DDLG_BRCH_NM
+		     , A2.EMP_NM                                               AS DDLG_MG_EMP_NM             
+		     , FN_FC_CODE('700', A1.CNTRY_CD)                          AS CNTRY_NM
+		     , FN_FC_CODE('GD_M_DDLG.RPT_TRTY_DSCD', A1.RPT_TRTY_DSCD) AS RPT_TRTY_DSCD_NM 
+		     , FN_FC_CODE('700', A1.OSA_ADR_CNTRY_CD)                  AS OSA_ADR_CNTRY_NM
+		     , FN_FC_CODE('700', A1.CNTRY_CD)                          AS CNTRY_NM
+		     , FN_FC_CODE('GD_M_DDLG.RPT_TRTY_DSCD', A1.RPT_TRTY_DSCD) AS RPT_TRTY_DSCD_NM 
+		     , FN_FC_CODE('700', A1.OSA_ADR_CNTRY_CD)                  AS OSA_ADR_CNTRY_NM
+		     , FN_FC_CODE('GD_M_DDLG.RPT_OBJ_DSCD', A1.RPT_OBJ_DSCD)   AS RPT_OBJ_NM
+		FROM ( 
+               SELECT S1.RPT_YM
+                    , S1.RPT_TRTY_DSCD
+                    , S1.CNTRY_CD
+                    , '1' AS CUST_KND
+                    , '개인' CUST_KND_NM
+                    , S1.CUST_NO
+                    , S1.CUST_NM
+                    , S1.BIRTH_DT
+                    , S1.CUST_FS_NM
+                    , S1.CUST_LS_NM
+                    , S1.OSA_ADR
+                    , S2.ACC_NO
+                    , S1.OSA_ADR_CNTRY_CD
+                    , S1.RPT_OBJ_DSCD
+                    , REPLACE(S1.TIN_NO,'000000000','AAAAAAAAA') AS TIN_NO		     
+                    , S1.RPT_XCN_YN
+                    , S1.RMK
+                    , DDLG_BRCH_CD
+                    , DDLG_MG_EMP 
+                 FROM TB_GD_M_RPT_PRV S1,  TB_GD_M_RPT_ACNO S2
+                WHERE S1.RPT_YM=S2.RPT_YM
+                  AND S1.RPT_TRTY_DSCD = S2.RPT_TRTY_DSCD
+                  AND S1.CNTRY_CD = S2.CNTRY_CD
+                  AND S1.CUST_NO = S2.CUST_NO
+                  AND S1.RPT_YM =  #{rpt_Ym}  
+		<if test="ddlg_brch_cd != null and ddlg_brch_cd != ''"> 	AND S1.DDLG_BRCH_CD = #{ddlg_brch_cd} </if>
+		<if test="rpt_trty_dscd != null and rpt_trty_dscd != ''"> 	AND S1.RPT_TRTY_DSCD = #{rpt_trty_dscd} </if>
+        <if test="cntry_cd != null and cntry_cd != ''"> 	AND S1.CNTRY_CD = #{cntry_cd} </if>   
+        <if test="cust_no != null and cust_no != ''"> 	AND S1.CUST_NO = #{cust_no} </if>   
+		  <if test="ac_no != null and ac_no != ''"> 	AND S2.ACC_NO = #{acc_no} </if>          
+                UNION ALL
+               SELECT S1.RPT_YM
+                    , S1.RPT_TRTY_DSCD
+                    , S1.CNTRY_CD
+                    , '2' AS CUST_KND
+                    , '법인' CUST_KND_NM
+                    , S1.CUST_NO
+                    , S1.CUST_NM
+                    , '' BIRTH_DT,CUST_ENG_NM AS CUST_FS_NM
+                    , '' CUST_LS_NM, OSA_ADR
+                    , S2.ACC_NO
+                    , OSA_ADR_CNTRY_CD
+                    , RPT_OBJ_DSCD 
+                    , TIN_NO,RPT_XCN_YN 
+                    , RMK, DDLG_BRCH_CD,DDLG_MG_EMP 
+                 FROM TB_GD_M_RPT_CRP S1,  TB_GD_M_RPT_ACNO S2
+                WHERE S1.RPT_YM=S2.RPT_YM
+                  AND S1.RPT_TRTY_DSCD = S2.RPT_TRTY_DSCD
+                  AND S1.CNTRY_CD = S2.CNTRY_CD
+                  AND S1.CUST_NO = S2.CUST_NO
+                  AND S1.RPT_YM =  #{rpt_Ym} 
+		<if test="ddlg_brch_cd != null and ddlg_brch_cd != ''"> 	AND S1.DDLG_BRCH_CD = #{ddlg_brch_cd} </if>
+		<if test="rpt_trty_dscd != null and rpt_trty_dscd != ''"> 	AND S1.RPT_TRTY_DSCD = #{rpt_trty_dscd} </if>
+        <if test="cntry_cd != null and cntry_cd != ''"> 	AND S1.CNTRY_CD = #{cntry_cd} </if>   
+        <if test="cust_no != null and cust_no != ''"> 	AND S1.CUST_NO = #{cust_no} </if>   
+		  <if test="ac_no != null and ac_no != ''"> 	AND S2.ACC_NO = #{acc_no} </if>
+              ) A1
+           , TB_GD_M_RPT_RSL_ACNO AA
+		   , TB_COAM_USER A2
+		   , CZ035C00 A3
+		   , TB_GD_M_CUST A4
+		WHERE A1.RPT_YM=AA.RPT_YM
+          AND A1.CUST_NO=AA.CUST_NO
+          AND A1.CNTRY_CD=AA.CNTRY_CD
+          AND A1.RPT_TRTY_DSCD=AA.RPT_TRTY_DSCD
+          AND A1.ACC_NO=AA.ACC_NO
+          AND A1.DDLG_MG_EMP = A2.EMP_NO
+		  AND A1.DDLG_BRCH_CD = A3.DPT_CD 
+		  AND A1.CUST_NO=A4.CUST_NO
+		  AND A1.RPT_XCN_YN = 'N'	
+    	ORDER BY A1.CUST_NO		
+	</select>
+	<insert id="insertTB_GD_M_RPT_RSL_ACNO_LOG" parameterType="map">
+		/** report.insertTB_GD_M_RPT_RSL_ACNO_LOG */
+		INSERT INTO TB_GD_M_RPT_ACNO_LOG
+		( 	RPT_YM,RPT_TRTY_DSCD,CNTRY_CD,MSG_NO,AMN_MSG_NO,ACT_IDNO,AMN_ACT_IDNO
+		   , CUST_NO,ACC_NO,LGRTP_CD,MIDTP_CD,SMTP_CD,DETL_TP_CD,PRD_DSCD,CRCD, LOG_SEQ
+		   , ACT_EVL_FRCR_RMND,INT_ERN_FRCR_AMT,DVD_ERN_FRCR_AMT,ETC_ERN_FRCR_AMT
+		   , ASST_SLN_RDP_FRCR_AMT,RPT_YN,ACC_STAT
+		   , FST_ID,FST_DT,LT_ID,LT_DT
+		)
+		SELECT RPT_YM,RPT_TRTY_DSCD,CNTRY_CD,MSG_NO,AMN_MSG_NO,ACT_IDNO,AMN_ACT_IDNO
+		   	 , CUST_NO,ACC_NO,LGRTP_CD,MIDTP_CD,SMTP_CD,DETL_TP_CD,PRD_DSCD,CRCD
+			 , (
+			 	SELECT CASE WHEN COUNT(*)=0 THEN 1 ELSE MAX(LOG_SEQ)+1 END 
+			 	  FROM TB_GD_M_RPT_ACNO_LOG SS
+				 WHERE SS.RPT_YM			= S.RPT_YM			 
+				   AND SS.RPT_TRTY_DSCD		= S.RPT_TRTY_DSCD	
+				   AND SS.CNTRY_CD			= S.CNTRY_CD			
+				   AND SS.CUST_NO			= S.CUST_NO			 
+				   AND SS.ACC_NO			= S.ACC_NO			 
+				   AND SS.LGRTP_CD			= S.LGRTP_CD			
+				   AND SS.MIDTP_CD			= S.MIDTP_CD			
+				   AND SS.SMTP_CD 			= S.SMTP_CD 			
+				   AND SS.DETL_TP_CD		= S.DETL_TP_CD		
+				   AND SS.PRD_DSCD			= S.PRD_DSCD	
+			        AND    SS.MSG_NO = S.MSG_NO
+			        AND    SS.AMN_MSG_NO = S.AMN_MSG_NO
+			        AND    SS.ACT_IDNO = S.ACT_IDNO
+			        AND    SS.AMN_ACT_IDNO = S.AMN_ACT_IDNO	
+			   ) AS LOG_SEQ
+		   , ACT_EVL_FRCR_RMND,INT_ERN_FRCR_AMT,DVD_ERN_FRCR_AMT,ETC_ERN_FRCR_AMT
+		   , ASST_SLN_RDP_FRCR_AMT,RPT_YN,ACC_STAT
+		   , FST_ID,FST_DT,LT_ID,LT_DT 
+		  FROM TB_GD_M_RPT_RSL_ACNO S
+		 WHERE RPT_YM			= #{rpt_ym}
+		   AND RPT_TRTY_DSCD	= #{rpt_trty_dscd}
+		   AND CNTRY_CD			= #{cntry_cd}
+		   AND CUST_NO			= #{cust_no}
+		   AND ACC_NO			= #{acc_no}
+		   AND MSG_NO			= #{msg_no}  
+		   AND AMN_MSG_NO		= #{amn_msg_no}
+		   AND ACT_IDNO			= #{act_idno}
+		   AND AMN_ACT_IDNO		= #{amn_act_idno}
+		   AND MSG_NO = (  SELECT  MAX(MSG_NO) MSG_NO
+                  			FROM TB_GD_M_RPT_RSL
+                 		   WHERE RPT_YM			= #{rpt_ym}
+						     AND RPT_TRTY_DSCD	= #{rpt_trty_dscd}
+						     AND CNTRY_CD		= #{cntry_cd}
+                 )
+	</insert> 
+	<update id="updatePRV_OSA_ADR" parameterType="map">
+	/**report.updatePRV_OSA_ADR */ 
+	UPDATE TB_GD_M_RPT_PRV
+	   SET OSA_ADR = #{osa_adr},
+	       LT_ID		= #{in_all_empno},
+	       LT_DT		= DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')	
+	 WHERE RPT_YM = #{rpt_ym}
+	   AND RPT_TRTY_DSCD = #{rpt_trty_dscd}
+	   AND CNTRY_CD = #{cntry_cd}
+	   AND CUST_NO  = #{cust_no}
+	</update>
+	<update id="updateCRP_OSA_ADR" parameterType="map">
+	/**report.updateCRP_OSA_ADR */ 
+	UPDATE TB_GD_M_RPT_CRP
+	   SET OSA_ADR = #{osa_adr},
+	       LT_ID		= #{in_all_empno},
+	       LT_DT		= DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')	
+	 WHERE RPT_YM = #{rpt_ym}
+	   AND RPT_TRTY_DSCD = #{rpt_trty_dscd}
+	   AND CNTRY_CD = #{cntry_cd}
+	   AND CUST_NO  = #{cust_no}
+	</update>
+	
+	
+	<update id="updateMSG_TB_GD_M_RPT_RSL" parameterType="map">
+	/**report.updateMSG_TB_GD_M_RPT_RSL */ 
+	UPDATE TB_GD_M_RPT_RSL
+	   SET MSG_NO = #{msg_no}
+	   	 , AMN_MSG_NO = #{amn_msg_no}
+	   	 , AMN_DCM_NO = #{amn_dcm_no}
+	   	 , RPT_DCM_NO = #{rpt_dcm_no}
+	     , LT_ID		= #{in_all_empno}
+	     , LT_DT		= DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')	
+	 WHERE RPT_YM = #{rpt_ym}
+	   AND RPT_TRTY_DSCD = #{rpt_trty_dscd}
+	   AND CNTRY_CD = #{cntry_cd}  
+	   AND MSG_NO = (  SELECT  MAX(MSG_NO) MSG_NO
+                  			FROM TB_GD_M_RPT_RSL
+                 		   WHERE RPT_YM			= #{rpt_ym}
+						     AND RPT_TRTY_DSCD	= #{rpt_trty_dscd}
+						     AND CNTRY_CD		= #{cntry_cd}
+                 )
+	</update>	
+	<update id="updateMSG_TB_GD_M_RPT_RSL_CUST" parameterType="map">
+	/**report.updateMSG_TB_GD_M_RPT_RSL_CUST */ 
+	UPDATE TB_GD_M_RPT_RSL_CUST
+	   SET MSG_NO = #{msg_no}, 
+	   	   AMN_MSG_NO = #{amn_msg_no},
+	       LT_ID		= #{in_all_empno},
+	       LT_DT		= DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')	
+	 WHERE RPT_YM = #{rpt_ym}
+	   AND RPT_TRTY_DSCD = #{rpt_trty_dscd}
+	   AND CNTRY_CD = #{cntry_cd}
+	   AND CUST_NO  = #{cust_no}
+	   AND MSG_NO = (  SELECT  MAX(MSG_NO) MSG_NO
+                  			FROM TB_GD_M_RPT_RSL
+                 		   WHERE RPT_YM			= #{rpt_ym}
+						     AND RPT_TRTY_DSCD	= #{rpt_trty_dscd}
+						     AND CNTRY_CD		= #{cntry_cd}
+                 )
+	</update>	 
+	<update id="updateMSG_TB_GD_M_RPT_RSL_ACNO" parameterType="map">
+	/**report.updateMSG_TB_GD_M_RPT_RSL_ACNO */ 
+	UPDATE TB_GD_M_RPT_RSL_ACNO
+	   SET MSG_NO = #{msg_no} , 
+	   	   AMN_MSG_NO = #{amn_msg_no} ,
+	   	   ACT_IDNO = #{act_idno} , 
+	   	   AMN_ACT_IDNO = #{amn_act_idno} ,
+	       LT_ID		= #{in_all_empno} ,
+	       LT_DT		= DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')	
+	 WHERE RPT_YM = #{rpt_ym}
+	   AND RPT_TRTY_DSCD = #{rpt_trty_dscd}
+	   AND CNTRY_CD = #{cntry_cd}
+	   AND CUST_NO  = #{cust_no}
+	   AND ACC_NO   = #{acc_no}
+	   AND MSG_NO = (  SELECT  MAX(MSG_NO) MSG_NO
+                  			FROM TB_GD_M_RPT_RSL
+                 		   WHERE RPT_YM			= #{rpt_ym}
+						     AND RPT_TRTY_DSCD	= #{rpt_trty_dscd}
+						     AND CNTRY_CD		= #{cntry_cd}
+                 )
+	</update>	
+	<select id="selectXmlDoc" parameterType="map" resultType="map">
+	/**report.selectXmlDoc */ 
+SELECT A.MSG_NO,A.AMN_MSG_NO,B.ACT_IDNO,B.AMN_ACT_IDNO, B.ACC_NO, A.AMN_DCM_NO, A.RPT_DCM_NO
+  FROM TB_GD_M_RPT_RSL A, TB_GD_M_RPT_RSL_ACNO B
+ WHERE A.RPT_YM=B.RPT_YM
+   AND A.RPT_TRTY_DSCD=B.RPT_TRTY_DSCD
+   AND A.CNTRY_CD = B.CNTRY_CD
+   AND A.MSG_NO=B.MSG_NO
+   AND A.AMN_MSG_NO=B.AMN_MSG_NO
+   AND A.MSG_NO = (
+        SELECT MAX(MSG_NO) FROM TB_GD_M_RPT_RSL
+         WHERE RPT_YM = #{rpt_ym}
+           AND RPT_TRTY_DSCD = #{rpt_trty_dscd}
+           AND CNTRY_CD = #{cntry_cd}
+   ) 
+   AND B.RPT_YM = #{rpt_ym}
+   AND B.RPT_TRTY_DSCD = #{rpt_trty_dscd}
+   AND B.CNTRY_CD = #{cntry_cd}
+   AND B.CUST_NO = #{cust_no}
+   AND B.ACC_NO = #{acc_no}
+	</select>
+	
+	
+</mapper>
+
+

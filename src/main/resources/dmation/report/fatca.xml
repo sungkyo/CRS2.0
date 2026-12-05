@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ftc:FATCA_OECD version="2.0" 
+xsi:schemaLocation="urn:oecd:ties:fatca:v2 FatcaXML_v2.0.xsd" 
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xmlns:ftc="urn:oecd:ties:fatca:v2" 
+xmlns:stf="urn:oecd:ties:stf:v4" 
+xmlns="urn:oecd:ties:stffatcatypes:v2"> 
+
+	<ftc:MessageSpec >
+		<SendingCompanyIN>01PBK4.99999.SL.410</SendingCompanyIN><!-- 01PBK4.99999.SL.410 -->
+		<TransmittingCountry>KR</TransmittingCountry>
+		<ReceivingCountry>US</ReceivingCountry>
+		<MessageType>FATCA</MessageType>
+		<Warning></Warning>
+		<Contact></Contact>
+		<MessageRefId></MessageRefId><!-- ex 01PBK4.99999.SL.410_0001 -->
+		<CorrMessageRefId></CorrMessageRefId>
+		<ReportingPeriod></ReportingPeriod><!-- YYYY-MM-DD -->
+		<Timestamp></Timestamp><!-- YYYY-MM-DD'T'hh:mm:ss -->
+	</ftc:MessageSpec>
+	<ftc:FATCA>
+		<ftc:ReportingFI>
+			<ResCountryCode>KR</ResCountryCode>
+			<TIN issuedBy="US"></TIN>
+			<Name></Name>
+			<Address>
+				<CountryCode>KR</CountryCode>
+				<AddressFree></AddressFree>
+			</Address>
+			<ftc:FilerCategory>FATCA601</ftc:FilerCategory>
+			<ftc:DocSpec>
+				<ftc:DocTypeIndic>FATCA1</ftc:DocTypeIndic>
+				<ftc:DocRefId></ftc:DocRefId>
+			<ftc:CorrMessageRefId />
+		
+			<ftc:CorrDocRefId />
+			</ftc:DocSpec>
+		</ftc:ReportingFI>  
+
+		<ftc:ReportingGroup>
+			<!-- 
+			<ftc:AccountReport></ftc:AccountReport>
+			 -->
+		</ftc:ReportingGroup>
+	</ftc:FATCA>
+	
+</ftc:FATCA_OECD>

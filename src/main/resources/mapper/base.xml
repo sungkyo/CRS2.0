@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="base">
+	<sql id="pagingHeader">
+	/* pagingHeader */
+	SELECT
+	T2.*
+	, (TOTAL_CNT - ROW_NO + 1) AS TNO
+	<choose>
+		<when test="pageNum != null and pageNum != ''">
+		, #{pageNum} AS PAGE_NO
+		</when>
+		<otherwise>
+		, 1 AS PAGE_NO
+		</otherwise>
+	</choose>
+	
+	
+	<choose>
+		<when test="pageSize != null and pageSize != ''">
+		, #{pageSize} AS SCALE
+		, CEIL(TOTAL_CNT / #{pageSize}) AS TOTAL_PAGE
+		</when>
+		<otherwise>
+		, 20 AS SCALE
+		, CEIL(TOTAL_CNT / 20) AS TOTAL_PAGE
+		</otherwise>
+	</choose>
+	
+	FROM (
+	  SELECT
+	  T1.*
+	  , SUM(ONE) OVER (partition by ONE) TOTAL_CNT
+	  FROM (
+	    SELECT
+	    1 AS ROW_NO, T0.*, 1 AS ONE
+	    FROM (
+	/* pagingHeader */
+	</sql>
+	
+	<sql id="pagingFooter">
+	/*pagingFooter*/
+	    ) T0
+	  ) T1
+	) T2
+	
+	WHERE 
+		ROW_NO <![CDATA[>]]> 
+		(
+			(<choose><when test="pageNum != null and pageNum != ''">#{pageNum}</when><otherwise>1</otherwise></choose> - 1) 
+			* 
+			<choose><when test="pageSize != null and pageSize != ''">#{pageSize}</when><otherwise>20</otherwise></choose>
+		) 
+		AND ROW_NO <![CDATA[<=]]> 
+		(
+			<choose><when test="pageNum != null and pageNum != ''">#{pageNum}</when><otherwise>1</otherwise></choose>
+			* 
+			<choose><when test="pageSize != null and pageSize != ''">#{pageSize}</when><otherwise>20</otherwise></choose>
+		)
+	
+	ORDER BY ROW_NO ASC
+	/*pagingFooter*/
+	</sql>
+</mapper>
+
+
+
+	

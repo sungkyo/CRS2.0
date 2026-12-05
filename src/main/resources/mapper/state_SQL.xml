@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="state">
+
+
+	<select id="selectCurRptYmList" parameterType="map" resultType="map" >
+		SELECT 
+			DISTINCT
+			A.RPT_YM
+		FROM   TB_GD_M_DDLG_BS A
+		WHERE  A.DDLG_ST_DT <![CDATA[<=]]> DATE_FORMAT(NOW(), '%Y%m%d')
+		AND    A.DDLG_ND_DT <![CDATA[>=]]> DATE_FORMAT(NOW(), '%Y%m%d')
+	</select>
+
+	<select id="selectCurRptYm" parameterType="map" resultType="map" >
+		SELECT A.RPT_YM
+		FROM   TB_GD_M_DDLG_BS A
+		WHERE  A.RPT_YM = #{p_rpt_ym}
+		AND    A.RPT_TRTY_DSCD = #{p_rpt_trty_dscd}  
+		AND    A.DDLG_ST_DT <![CDATA[<=]]> DATE_FORMAT(NOW(), '%Y%m%d')
+		AND    A.DDLG_ND_DT <![CDATA[>=]]> DATE_FORMAT(NOW(), '%Y%m%d')
+	</select>
+	
+	<select id="selectCustState" parameterType="map" resultType="map" >
+		SELECT A.RPT_YM,
+		       A.RPT_TRTY_DSCD,
+		       A.CUST_NO,
+		       A.CUST_KIND,
+		       A.NW_PRX_YN,
+		       A.DDLG_OBJ_YN,
+		       A.ACT_AMT_DSCD,
+		       A.CBC_CNFM_DSCD,
+		       A.DCM_CNFM_DSCD,
+		       A.CUST_RTL_OPNN_DSCD,
+		       A.CNWR_PSN_DSCD,
+		       A.DDLG_CPLT_DSCD,
+		       A.DDLG_RSL_DSCD,
+		       A.DDLG_CPLT_DT,
+		       A.DDLG_CPLT_YN,
+		       A.DCM_CNFM_XST_YN,
+		       A.CUST_RLT_OPNN_XST_YN,
+		       A.RPT_OBJ_YN,
+		       A.RPT_OBJ_DSCD,
+		       A.DDLG_XCN_RQS_STCD,
+           	   (SELECT COUNT(*) FROM TB_GD_L_DDLG_OPNM WHERE CUST_NO = A.CUST_NO AND RPT_YM = A.RPT_YM AND DEL_YN = 'N') AS OPNM_CNT,
+           	   (SELECT COUNT(*) FROM TB_GD_L_DDLG_DCM WHERE CUST_NO = A.CUST_NO AND RPT_YM = A.RPT_YM AND DEL_YN = 'N') AS DCM_CNT,
+		       NEW_FATCA_CRS_BATCH.SELECT_DUE_RPT_YN(A.CUST_NO, DECODE(A.CUST_KIND, '1', '1', '3', '1', '2', '2', '4', '2')) AS DUE_RESULT
+		FROM   TB_GD_M_DDLG A
+		WHERE  A.CUST_NO = #{cust_no}
+	  	AND    A.RPT_YM = #{rpt_ym}
+	  	AND    A.CLSN_YN = 'N'
+	</select>
+	
+	<update id="updateDdlgState" parameterType="map" >
+		  UPDATE TB_GD_M_DDLG
+		  SET    CNWR_PSN_DSCD        = #{cnwr_psn_dscd},            
+		         DCM_CNFM_XST_YN      = #{dcm_cnfm_xst_yn},          
+		         CUST_RLT_OPNN_XST_YN = #{cust_rlt_opnn_xst_yn},     
+		         DDLG_XCN_RQS_STCD    = #{ddlg_xcn_rqs_stcd},        
+
+				<choose>
+		         	<when test="ddlg_xcn_rqs_stcd eq '04'">
+			         DDLG_XCN_RQS_DT      = DATE_FORMAT(NOW(), '%Y%m%d'), 
+			         DDLG_XCN_PRCS_DT     = DATE_FORMAT(NOW(), '%Y%m%d'), 
+		         	</when>
+		         	<otherwise>
+			         DDLG_XCN_RQS_DT      = '', 
+			         DDLG_XCN_PRCS_DT     = '', 
+		         	</otherwise>
+		         </choose>
+		         
+		         DDLG_CPLT_DSCD       = #{ddlg_cplt_dscd},           
+		         DDLG_RSL_DSCD        = #{ddlg_rsl_dscd},            
+		         DDLG_CPLT_YN         = #{ddlg_cplt_yn},             
+		         <choose>
+		         	<when test="ddlg_cplt_yn eq 'Y'.toString()">
+			         DDLG_CPLT_DT         = DATE_FORMAT(NOW(), '%Y%m%d'), 
+		         	</when>
+		         	<otherwise>
+			         DDLG_CPLT_DT         = '', 
+		         	</otherwise>
+		         </choose>
+		         
+		         LT_ID                = #{in_all_empno},
+		         LT_DT                = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+		  WHERE  CUST_NO              = #{cust_no}
+		  AND 	 RPT_YM 		      = #{rpt_ym}
+	</update>
+	
+</mapper>

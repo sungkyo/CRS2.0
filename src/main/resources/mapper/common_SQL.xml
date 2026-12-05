@@ -1,0 +1,413 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="common">
+
+	<select id="selectComCodeList" parameterType="egovframework.ionsoft.co.kr.common.service.CommonVO" resultType="egovframework.ionsoft.co.kr.common.service.CommonVO"><![CDATA[
+		SELECT
+		CODE, UPPER_CD, CD_NAME AS cdName, CD_LVL, ISUSE, FST_ID, LT_ID, FST_DT, LT_DT
+		FROM TB_COAC_CODE
+		WHERE UPPER_CD = #{upperCd}
+		ORDER BY CODE ASC
+	]]></select>
+	
+	<select id="selectAuthAXList" resultType="egovframework.ionsoft.co.kr.common.service.CommonVO"><![CDATA[		
+		SELECT AUTHR_CD,
+			   AUTHR_NM
+		FROM TB_COAC_AUTHR
+		WHERE ISUSE = 'Y'
+		ORDER BY AUTHR_CD
+	]]></select>
+	
+	<select id="selectBrchAXList" resultType="egovframework.ionsoft.co.kr.common.service.CommonVO"><![CDATA[				
+		SELECT  
+	        A.DPT_CD AS BRCH_CD 
+	       ,CONCAT('(', A.DPT_CD, ')', A.DPT_NM) AS BRCH_NM	      
+	   FROM  
+	      CZ035C00 A
+	   WHERE A.ENDT >= NOW()
+        AND  IFNULL(A.DPT_TP,'1') IN ('1','2')
+        AND  A.MANG_EMP IS NOT NULL
+        AND  A.DPT_HEAD_NM IS NOT NULL
+        AND  A.DPT_NM NOT LIKE '%TFT%'
+        AND  A.DPT_NM NOT LIKE '%폐쇄%'
+        AND  A.DPT_CD NOT IN ('027','029')
+        ORDER BY A.DPT_CD
+	]]></select>
+
+	
+	<select id="selectRptYmAXList" resultType="egovframework.ionsoft.co.kr.common.service.CommonVO"><![CDATA[		
+		SELECT DISTINCT RPT_YM AS rptYm,
+                CONCAT(SUBSTR(RPT_YM, 1, 4), '-', SUBSTR(RPT_YM, 5, 2)) AS rptYmNm
+		FROM TB_GD_M_DDLG_BS
+		ORDER BY RPT_YM DESC
+	]]></select>
+
+	<select id="selectNationList" parameterType="egovframework.ionsoft.co.kr.common.service.CommonVO" resultType="egovframework.ionsoft.co.kr.common.service.CommonVO">		
+		<![CDATA[
+			SELECT
+			CODE AS CNTRY_CD, UPPER_CD, CD_NAME AS CNTRY_CD_NM
+			FROM TB_COAC_CODE
+			WHERE UPPER_CD = '700']]>
+			<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(cntryCd)">
+				AND UPPER(CODE) = UPPER(#{cntryCd})
+			</if>
+			<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(cntryCdNm)">
+				AND UPPER(CD_NAME) LIKE CONCAT('%', UPPER(#{cntryCdNm}), '%')
+			</if>			
+			ORDER BY CODE ASC
+	</select>
+	
+	
+	<select id="selectCustList" parameterType="map" resultType="map">
+		/**common.selectCustList*/
+		<include refid="base.pagingHeader" />
+		SELECT A.CUST_NO,
+		       A.CUST_NM,
+		       A.BIRTH_DT,
+		       A.MBL_NO,
+		       A.HOME_POST,
+		       A.CNTRY_CD,
+		       A.CP_NO,
+		       IFNULL(C.AC_NO, '') AS AC_NO,
+		       FN_FC_CODE('701', A.CUST_KND) AS CUST_KND_NM,          							
+		       FN_FC_CODE('706', TRIM(A.CUST_STAT)) AS CUST_STAT_NM,							
+		       FN_FC_CODE('707', TRIM(A.NW_PRX_YN)) AS NW_PRX_YN_NM,							
+		       FN_FC_CODE('713', TRIM(A.CNTRY_KND)) AS CNTRY_KND_NM,							
+		       FN_FC_CODE('709', TRIM(A.CMPN_SCAL_CD)) AS CMPN_SCAL_NM,							
+		       FN_FC_CODE('710', TRIM(A.LST_FLG)) AS LST_FLG_NM,								
+		       FN_FC_CODE('700', TRIM(A.CNTRY_CD)) AS CNTRY_CD_NM,								
+		       (SELECT S1.DPT_NM FROM CZ035C00 S1 WHERE S1.ENDT >= NOW()  AND  S1.DPT_CD = A.MG_BRCH_CD) AS MG_BRCH_NM, 	
+		       (SELECT S1.DPT_NM FROM CZ035C00 S1 WHERE S1.ENDT >= NOW()  AND  S1.DPT_CD = A.REG_BRCH_CD) AS REG_BRCH_NM 	
+		FROM   TB_GD_M_CUST A 
+             , BA001M00 B
+             , BA002M00 C
+		WHERE A.CUST_NO = B.CUST_ID
+		  AND B.ENC_RNMN = C.ENC_RNMN
+		<if test="s_cust_no != null and s_cust_no != ''">
+		AND A.CUST_NO = #{s_cust_no}
+		</if>
+		
+		<if test="s_cust_nm != null and s_cust_nm != ''">
+		AND A.CUST_NM LIKE CONCAT('%', #{s_cust_nm}, '%')
+		</if>
+		
+		<if test="s_ac_no != null and s_ac_no != ''">
+		AND C.AC_NO = #{s_ac_no}
+		</if>
+				
+		ORDER BY A.CUST_NM ASC
+		<include refid="base.pagingFooter" />
+	</select>
+	
+	
+	<select id="selectEmpList" parameterType="map" resultType="map">
+		/**common.selectEmpList*/
+		<include refid="base.pagingHeader" />
+		SELECT TCU.EMP_NO,
+		       TCU.EMP_NM,
+		       TCU.BRCH_CD,
+		       (SELECT MB.DPT_NM AS BRCH_NM
+		       FROM    CZ035C00 MB
+		       WHERE   MB.DPT_CD = TCU.BRCH_CD
+		       )
+		       AS BRCH_NM
+		FROM   TB_COAM_USER TCU
+		WHERE  1 = 1	
+		<if test="s_emp_no != null and s_emp_no != ''">
+			AND TCU.EMP_NO = #{s_emp_no}
+		</if>
+		<if test="s_emp_nm != null and s_emp_nm != ''">
+			AND TCU.EMP_NM LIKE  CONCAT('%', #{s_emp_nm}, '%')
+		</if>
+		<if test="s_brch_cd != null and s_brch_cd != ''">
+			AND TCU.BRCH_CD = #{s_brch_cd}
+		</if>		
+		ORDER BY TCU.EMP_NM
+		<include refid="base.pagingFooter" />
+	</select>
+	
+	<select id="selectNationNumList" parameterType="egovframework.ionsoft.co.kr.common.service.CommonVO" resultType="egovframework.ionsoft.co.kr.common.service.CommonVO">		
+		<![CDATA[
+			SELECT
+			CODE, UPPER_CD, CD_NAME AS CNTRY_CD_NM, ETC1
+			FROM TB_COAC_CODE
+			WHERE UPPER_CD = '751']]>
+			<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(etc1)">
+				AND UPPER(ETC1) = UPPER(#{etc1})
+			</if>
+			<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(cntryCdNm)">
+				AND UPPER(CD_NAME) LIKE CONCAT('%', UPPER(#{cntryCdNm}), '%')
+			</if>			
+			ORDER BY CD_NAME ASC
+	</select>
+	
+	<select id="selectPostDo" parameterType="egovframework.ionsoft.co.kr.common.service.CommonVO" resultType="egovframework.ionsoft.co.kr.common.service.CommonVO"><![CDATA[
+		/* common.selectPostDo */
+		SELECT
+		DO_NM
+		FROM (
+		    SELECT
+		    DISTINCT (DO_NM), CASE WHEN DO_NM = '서울특별시' THEN 0 WHEN DO_NM = '경기도' THEN 1 ELSE 2 END IDX
+		    FROM CZ017C00 CV
+		)
+		ORDER BY IDX, DO_NM
+	]]></select>
+	
+	<select id="selectPostSi" parameterType="egovframework.ionsoft.co.kr.common.service.CommonVO" resultType="egovframework.ionsoft.co.kr.common.service.CommonVO"><![CDATA[
+		/* common.selectPostSi */
+		SELECT
+		DISTINCT DO_NM, CITY_NM
+		FROM CZ017C00 CV
+		ORDER BY DO_NM, CITY_NM ASC
+	]]></select>
+	
+	<select id="selectPostJibun" parameterType="egovframework.ionsoft.co.kr.common.service.CommonVO" resultType="egovframework.ionsoft.co.kr.common.service.CommonVO"><![CDATA[
+		/* common.selectPostJibun */
+		SELECT DISTINCT DONG_NM, CV.ZIP, SEQ, DO_NM, CITY_NM,  ADR_ADRS||CONCAT('(', S.KR_ROAD_NM, ')') AS ADR_ADRS, S.ENG_ROAD_NM ENG_ADRS
+		FROM CZ017C00 CV, CZ012C00 S
+		WHERE CV.ZIP=S.ZIP
+		  AND DONG_NM LIKE CONCAT('%', #{dongNm}, '%')
+		ORDER BY DO_NM, CITY_NM, CV.ZIP, DONG_NM
+	]]></select>
+	
+	<select id="selectPostDoDoro" parameterType="egovframework.ionsoft.co.kr.common.service.CommonVO" resultType="egovframework.ionsoft.co.kr.common.service.CommonVO"><![CDATA[
+		/* common.selectPostDoDoro */
+		SELECT
+		DO_NM
+		FROM (
+		    SELECT
+		    DISTINCT (KR_SIDO_NM) DO_NM, CASE WHEN KR_SIDO_NM = '서울' THEN 0 WHEN KR_SIDO_NM = '경기' THEN 1 ELSE 2 END IDX
+		    FROM CZ012C00 CV
+		)
+		ORDER BY IDX, DO_NM
+	]]></select>
+	
+	<select id="selectPostSiDoro" parameterType="egovframework.ionsoft.co.kr.common.service.CommonVO" resultType="egovframework.ionsoft.co.kr.common.service.CommonVO"><![CDATA[
+		/* common.selectPostSiDoro */
+		SELECT
+		DISTINCT KR_SIDO_NM DO_NM, KR_SIGUNGU_NM CITY_NM
+		FROM CZ012C00 CV
+		ORDER BY KR_SIDO_NM, KR_SIGUNGU_NM ASC
+	]]></select>
+	
+	<select id="selectPostDoro" parameterType="egovframework.ionsoft.co.kr.common.service.CommonVO" resultType="egovframework.ionsoft.co.kr.common.service.CommonVO">
+		/* common.selectPostDoro */
+		SELECT CV.ZIP, ROAD_NM_CD SEQ, KR_SIDO_NM DO_NM, KR_SIGUNGU_NM CITY_NM
+			, KR_DONG_NM||CONCAT('(', S.DONG_NM, ')') ADR_ADRS
+			, KR_ROAD_NM DONG_NM, ENG_ROAD_NM ENG_ADRS
+		FROM CZ012C00 CV, CZ017C00 S
+		WHERE CV.ZIP=S.ZIP
+		  AND CV.KR_SIDO_NM = #{doNm} AND KR_SIGUNGU_NM = #{cityNm}
+		<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(dongNm)">
+		AND KR_ROAD_NM LIKE CONCAT('%', #{dongNm}, '%')		
+		</if>
+		ORDER BY DO_NM, CITY_NM, 	CV.ZIP, KR_ROAD_NM
+	</select>
+	<select id="selectPostDoro2" parameterType="egovframework.ionsoft.co.kr.common.service.CommonVO" resultType="egovframework.ionsoft.co.kr.common.service.CommonVO">
+		/* common.selectPostDoro */
+		SELECT CV.ZIP, ROAD_NM_CD SEQ, KR_SIDO_NM DO_NM, KR_SIGUNGU_NM CITY_NM
+			, KR_DONG_NM||CONCAT('(', S.DONG_NM, ')') ADR_ADRS
+			, KR_ROAD_NM DONG_NM
+		FROM CZ012C00 CV
+		WHERE CV.ZIP=#{doNm}
+		  AND CV.KR_SIDO_NM = #{doNm} AND KR_SIGUNGU_NM = #{cityNm}
+		<if test="@org.apache.commons.lang.StringUtils@isNotEmpty(dongNm)">
+		AND KR_ROAD_NM LIKE CONCAT('%', #{dongNm}, '%')		
+		</if>
+		ORDER BY DO_NM, CITY_NM, KR_ROAD_NM
+	</select>
+    
+    <insert id="insertCustomerConnect" parameterType="egovframework.ionsoft.co.kr.common.service.CommonVO">
+        INSERT INTO TB_GD_L_DDLG_CUST_CNCT (
+            RPT_YM
+            , CUST_NO
+            , SNO
+            , SNDG_MDCD
+            , CNTC_RGS_DT
+            , FST_ID
+            , FST_DT
+            , LT_ID
+            , LT_DT
+        )
+        SELECT #{rptYm}
+             , #{custNo}
+             , (SELECT IFNULL(MAX(SNO),0) + 1 FROM TB_GD_L_DDLG_CUST_CNCT )
+             , #{smsCompany}
+             , DATE_FORMAT(NOW(), '%Y%m%d')
+             , #{fstEmpno}
+             , DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+             , #{fstEmpno}
+             , DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+          FROM DUAL
+    </insert>
+    
+    <select id="selectSMSendList" parameterType="java.util.Map" resultType="egovframework.ionsoft.co.kr.common.service.CommonVO">
+        <![CDATA[
+            SELECT MR.BRCH_NM
+            	 , MR.TEL_NO
+                 , GMC.MG_BRCH_CD
+                 , GMC.CUST_NO
+                 , GMC.CUST_NM
+                 , GMC.MBL_NO
+                 , GMC.EMAIL
+              FROM TB_GD_M_CUST GMC
+              LEFT OUTER JOIN (
+                        SELECT  
+                            A.DPT_CD AS BRCH_CD 
+                           ,A.DPT_NM AS BRCH_NM
+                           ,A.TEL_NO AS TEL_NO       
+                        FROM  
+                          CZ035C00 A                      
+                        ) MR
+                ON MR.BRCH_CD = GMC.MG_BRCH_CD
+        ]]>
+        <if test="@org.apache.commons.lang.StringUtils@isNotEmpty(custList)">
+             WHERE GMC.CUST_NO IN
+            <foreach item="item" collection="custList" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+
+        <![CDATA[
+            ORDER BY CUST_NM ASC
+        ]]>
+    </select>
+    
+    <select id="selectSMSendInfo" parameterType="egovframework.ionsoft.co.kr.common.service.CommonVO" resultType="egovframework.ionsoft.co.kr.common.service.CommonVO">
+        <![CDATA[
+            SELECT MR.BRCH_NM
+                 , GMC.MG_BRCH_CD
+                 , GMC.CUST_NO
+                 , GMC.CUST_NM
+                 , GMC.MBL_NO
+                 , #{schKey2} AS RPT_YM
+                 , GMC.EMAIL
+                 , (SELECT MAX(SNO) FROM TB_GD_L_DDLG_CUST_CNCT ) AS SNO
+              FROM TB_GD_M_CUST GMC
+              LEFT OUTER JOIN (
+                        SELECT  
+                             A.DPT_CD AS BRCH_CD 
+                           , A.DPT_NM AS BRCH_NM 
+                           , A.TEL_NO AS MG_BRCH_TEL
+                        FROM  
+                          CZ035C00 A    
+                    ) MR
+                ON MR.BRCH_CD = GMC.MG_BRCH_CD
+        ]]>
+             WHERE GMC.CUST_NO = #{schKey1}
+        <![CDATA[
+            ORDER BY CUST_NM ASC
+        ]]>
+    </select>
+    
+    <select id="smsSend" statementType="CALLABLE" parameterType="egovframework.ionsoft.co.kr.common.service.CommonVO">
+    <![CDATA[
+        {CALL TOP_COMM.P_SMS_SEND(#{sendNo}, #{mblNo}, SUBSTRB(#{custNm},1,10), #{sndMsg}, #{smsCompany}, #{mgBrchCd}, #{fstEmpno}, '', '', '')}
+    ]]>
+    </select>
+    
+    <insert id="smsSendLog" parameterType="egovframework.ionsoft.co.kr.common.service.CommonVO">
+        INSERT INTO TB_GD_L_DDLG_CUST_SMS (
+            SMS_SEQ
+            , RPT_YM
+            , CUST_NO
+            , SNO
+            , CUST_NM
+            , HD_NO
+            , SND_MSG
+            , FST_EMPNO
+            , FST_DT
+        )
+        SELECT (SELECT IFNULL(MAX(SMS_SEQ),0) + 1 FROM TB_GD_L_DDLG_CUST_SMS )
+             , #{rptYm}
+             , #{custNo}
+             , #{sno}
+             , #{custNm}
+             , #{mblNo}
+             , #{sndMsg}
+             , #{fstEmpno}
+             , DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+          FROM DUAL
+    </insert>
+    
+    <insert id="mailSend" parameterType="egovframework.ionsoft.co.kr.common.service.CommonVO">
+        INSERT INTO TB_EMAIL_SND (
+            SEND_SEQ
+            , SEND_DT
+            , RPT_YM
+            , CUST_NO
+            , RL_SEQ
+            , CUST_NM
+            , TITLE
+            , CONTENTS
+            , CUST_EMAIL
+            , MNG_BR_NM
+            , SEND_YN
+            , REG_EMP_NO
+            , REG_DTM
+        )
+        SELECT (SELECT IFNULL(MAX(SEND_SEQ),0) + 1 FROM TB_EMAIL_SND )
+             , DATE_FORMAT(NOW(), '%Y%m%d')
+             , #{rptYm}
+             , #{custNo}
+             , (SELECT MAX(SNO) FROM TB_GD_L_DDLG_CUST_CNCT ) AS SNO
+             , #{custNm}
+             , #{title}
+             , #{contents}
+             , #{email}
+             , #{brchNm}
+             , 'N'
+             , #{fstEmpno}
+             , NOW()
+          FROM DUAL
+    </insert>
+    
+    <insert id="mailSendLog" parameterType="egovframework.ionsoft.co.kr.common.service.CommonVO">
+        INSERT INTO TB_GD_L_DDLG_CUST_EMAIL (
+            SEND_DT
+            , SEND_SEQ
+            , RPT_YM
+            , CUST_NO
+            , SNO
+            , CUST_NM
+            , TITLE
+            , CONTENT
+            , CUST_EMAIL
+            , MNG_BR_NM
+            , MNG_EMP_NM
+            , MNG_BR_TEL
+            , SEND_YN
+            , REG_EMP_NO
+            , REG_DTM
+        )
+        SELECT TO_NUMBER(DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'))
+             , (SELECT IFNULL(MAX(SEND_SEQ),0) + 1 FROM TB_GD_L_DDLG_CUST_EMAIL )
+             , #{rptYm}
+             , #{custNo}
+             , #{sno}
+             , #{custNm}
+             , #{title}
+             , #{contents}
+             , #{email}
+             , #{brchNm}
+             , #{mgEmpNm}
+             , #{mgBrchTel}
+             , 'N'
+             , #{fstEmpno}
+             , NOW()
+          FROM DUAL
+    </insert>
+    
+	<select id="searchNm" parameterType="map" resultType="int">
+		/**common.selectNm*/
+		SELECT COUNT(A.CUST_NM)
+		FROM   TB_GD_M_CUST A
+             , BA001M00 B
+             , BA002M00 C
+		WHERE A.CUST_NO = B.CUST_ID
+		  AND B.ENC_RNMN = C.ENC_RNMN
+          AND A.CUST_NM = #{cust_nm}
+	</select>
+    
+	
+</mapper>

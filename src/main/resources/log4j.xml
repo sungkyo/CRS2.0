@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE log4j:configuration SYSTEM "log4j.dtd">
+<log4j:configuration
+    xmlns:log4j="http://jakarta.apache.org/log4j/"
+    debug="false"
+    >
+
+    <appender name="console" class="org.apache.log4j.ConsoleAppender">
+        <layout class="org.apache.log4j.PatternLayout">
+            <param name="ConversionPattern" value="%d %5p [%c] %m%n" />
+        </layout>
+    </appender>
+    
+    
+    <appender name="filelog" class="org.apache.log4j.DailyRollingFileAppender">
+    	<param name="Threshold" value="ERROR" />
+    	<param name="File" value="/home/crsadm/was/WEB-INF/log/fatcaCrs.log"/>
+    	<param name="Append" value="true" />
+    	<param name="DatePattern" value="'.'yyyy-MM-dd" />
+        <layout class="org.apache.log4j.PatternLayout">
+            <param name="ConversionPattern" value="%d %5p [%c] %m%n" />
+        </layout>
+    </appender>
+     
+
+    <logger name="java.sql">
+    	<level value="DEBUG"/>
+        <!-- <level value="ERROR"/> -->
+        <appender-ref ref="console"/>
+    </logger>
+
+    <logger name="winners-Soft" additivity="false">
+        <level value="DEBUG"/>
+        <!-- <level value="DEBUG"/> -->
+        <appender-ref ref="console"/>
+    </logger>
+
+	<!-- log SQL with timing information, post execution -->
+	<logger name="jdbc.sqltiming" additivity="false">
+		<level value="DEBUG"/>
+        <!-- <level value="DEBUG"/> -->
+		<appender-ref ref="console" />
+	</logger>
+
+	<logger name="org.springframework" additivity="false">
+		<level value="DEBUG"/>
+        <!-- <level value="DEBUG"/> -->
+		<appender-ref ref="console" />
+	</logger>
+
+	<root>
+		<level value="DEBUG"/>
+        <!-- <level value="DEBUG"/> -->
+		<appender-ref ref="console" />
+		<appender-ref ref="filelog" /> 
+	</root>
+
+</log4j:configuration>

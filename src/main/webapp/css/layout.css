@@ -1,0 +1,73 @@
+@charset "euc-kr";
+
+/* Header =============================================================================================================================================== */
+#header { position:fixed; height:65px; width:100%; min-width:1100px; margin-bottom:15px; z-index:90; background:#fff;} 
+#header .tnb { padding:0 15px; height:28px}
+#header .tnb ul { float:right; margin-top:7px}
+#header .tnb ul li { float:left; padding:2px 15px 0; font-size:11px;}
+#header .tnb ul li a { font-size:11px; text-decoration:none;}
+#header .tnb ul li.line { padding:0px; margin-top:5px; width:1px; height:12px; background:#999}
+
+#header .gnb > h1 { float:left; padding-left:24px;}
+#header .gnb > .menu { margin-left:200px; margin-right:15px; height:37px; background:url('/images/common/menu_bgl.gif') no-repeat left bottom}
+#header .gnb > .menu > .inner { background:url('/images/common/menu_bgr.gif') no-repeat right top; width:13px; height:37px; position:absolute; right:13px;}
+#header .gnb > .menu > ul { margin-left:30px;}
+#header .gnb > .menu > ul > li { float:left;}
+#header .gnb > .menu > ul > li > a { display:inline-block; padding:0 20px; font-size:15px; line-height:37px; color:#fff; font-weight:bold; text-decoration:none;}
+#header .gnb > .menu > ul > li > a:hover, #header .gnb > .menu > ul > li > a.on { text-decoration:none; background:#0068b7}
+#header .gnb > .menu > ul > li.line { padding:0; margin-top:11px; width:2px; height:15px; background:url(/images/common/gnb_line.gif) no-repeat left center;}
+
+/* Container ============================================================================================================================================= */
+#container { position:relative; width:100%; min-width:1100px;}
+#container:after { content:""; display:block; clear:both; height:0; visibility:hidden;}
+div.lnbWrap { float:left; width:260px; margin-right:-280px;}
+div.content {
+	margin-left:240px; margin-right:20px; padding-top:100px;
+	/*height:100%;*/
+	/*min-height:100%;*/
+}
+
+/* Footer ================================================================================================================================================= */
+#footer { position:relative; width:100%; min-width:1100px; clear:both; z-index:100; }
+#footer .line { margin-top:10px; border-bottom:2px solid #a2acb8}
+#footer .copy { padding:15px 0 30px 20px; font-family:"Nanum Gothic", Verdana, Arial, Helvetica, sans-serif; font-size:12px;}
+
+/* lnbWrap ============================================================================================================================================= */
+div.lnbWrap { position:fixed; top:80px; z-index:90; background:#fff; height:100%;}
+div.lnbWrap:after { content:""; display:block; clear:both; height:0; visibility:hidden;}
+div.lnbWrap .lnbcont { float:left; margin-left:15px}
+div.lnbWrap .btn_fold { float:left; margin-top:100px; width:13px; height:54px; background:url(/images/common/btn_fold.gif) no-repeat; cursor:pointer}
+div.lnbWrap .btn_fold_on { float:left; margin-top:100px; width:13px; height:54px; background:url(/images/common/btn_fold_on.gif) no-repeat; cursor:pointer}
+
+div.lnbWrap .private { margin:10px 20px 15px 20px}
+div.lnbWrap .private:after { content:""; display:block; clear:both; height:0; visibility:hidden;}
+div.lnbWrap .private p { float:left; padding-top:10px; width:25px; height:31px; background:url(/images/common/ico_person.gif) no-repeat left center}
+div.lnbWrap .private ul { padding-left:40px; font-size:13px}
+div.lnbWrap .private ul li strong { font-size:15px;}
+
+div.lnbWrap .lnbMenu { width:230px; border:1px solid #cfd7e1; background:#f5f7fa; box-sizing:border-box;}
+div.lnbWrap .lnbMenu > .title { margin:4px; height:35px; background:url('/images/common/tit_bgl.gif') no-repeat left bottom;}
+div.lnbWrap .lnbMenu > .title > .inner { float:right; width:6px; height:35px; background:url('/images/common/tit_bgr.gif') no-repeat right top;} 
+div.lnbWrap .lnbMenu > .lnb { margin:7px 5px;}
+div.lnbWrap .lnbMenu > .lnb > li > a { display:block; font-size:13px; font-weight:bold; color:#666; height:27px; line-height:27px; outline:none;}
+div.lnbWrap .lnbMenu > .lnb > li > a:hover { color:#fff; background:#5AA0D6; text-decoration:none;}
+div.lnbWrap .lnbMenu > .lnb > li > a > span { margin-left:5px; padding-left:15px; background:url(/images/common/bul_dot.gif) no-repeat left center;}
+div.lnbWrap .lnbMenu > .lnb > li > a > span.minus { margin-left:5px; padding-left:15px; background:url(/images/common/bul_minus.gif) no-repeat left center;}
+div.lnbWrap .lnbMenu > .lnb > li > a > span.minus ul { display:none;}
+div.lnbWrap .lnbMenu > .lnb > li > a > span.plus { margin-left:5px; padding-left:15px; background:url(/images/common/bul_plus.gif) no-repeat left center;}
+div.lnbWrap .lnbMenu > .lnb > li > ul { padding:5px 0; background:#e2e8f0;}
+div.lnbWrap .lnbMenu > .lnb > li > ul > li:hover { background:#4795d1;}
+div.lnbWrap .lnbMenu > .lnb > li > ul > li > a { display:block; padding:3px 10px 3px 15px; font-size:12px; line-height:1.4em; outline:none;}
+div.lnbWrap .lnbMenu > .lnb > li > ul > li > a:hover { color:#fff; text-decoration:none;}
+div.lnbWrap .lnbMenu > .lnb > li > a.on { color:#fff; background:#1F3E77; }
+div.lnbWrap .lnbMenu > .lnb > li > a.on:hover { color:#fff; background:#5AA0D6;}
+
+#subMain {width:100%;height:100%;background-repeat: no-repeat;background-position:right bottom;}
+div.bg1 {background-image:url(../images/contents/bg_sub1.jpg)}
+div.bg2 {background-image:url(../images/contents/bg_sub2.jpg)}
+div.bg3 {background-image:url(../images/contents/bg_sub3.jpg)}
+div.bg4 {background-image:url(../images/contents/bg_sub4.jpg)}
+div.bg5 {background-image:url(../images/contents/bg_sub5.jpg)}
+div.bg6 {background-image:url(../images/contents/bg_sub6.jpg)}
+
+

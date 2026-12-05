@@ -1,0 +1,1484 @@
+﻿
+
+
+
+
+
+
+
+
+
+
+ 
+		
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+	<!-- Resource 영역 -->
+	
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
+<meta property="og:image" content="/images/hmc_logo.png" />
+<meta property="og:site_name" content="현대차증권 FATCA&CRS 시스템" />
+<meta property="og:description" id="meta_description" content="현대차증권 FATCA&CRS 시스템" />
+<title>현대차증권 FATCA&nbsp;CRS 통합관리 시스템</title>
+
+<!-- icon block -->
+<link rel="shortcut icon" href="/images/hmc_logo.ico" type="image/x-icon" />
+<link rel="icon" href="/images/hmc_logo.ico" type="image/x-icon" />
+<link rel="apple-touch-icon-precomposed" sizes="114x114" href="/images/hmc_logo.png" />
+<link rel="apple-touch-icon-precomposed" href="/images/hmc_logo.png" />
+
+<!-- css block -->
+<link rel="stylesheet" type="text/css" href="/css/common.css">
+<link rel="stylesheet" type="text/css" href="/css/jquery-ui.css">
+<link rel="stylesheet" type="text/css" href="/axisj-1.1.2/ui/arongi/page.css">
+<link rel="stylesheet" type="text/css" href="/axisj-1.1.2/ui/arongi/AXJ.min.css" />
+<link rel="stylesheet" type="text/css" href="/axisj-1.1.2/ui/arongi/AXButton.css" />
+<link rel="stylesheet" type="text/css" href="/axisj-1.1.2/styles/prettify-tomorrow.css">
+<style type="text/css">
+.gridBodyTable tr.noListTr td {
+	background: #fff !important;
+	border-bottom: 0px !important;
+}
+</style>
+
+<!-- js block -->
+<script type="text/javascript" src="/script/jquery-1.11.3.min.js"></script>
+<script type="text/javascript" src="/script/jquery-ui.js"></script>
+<script type="text/javascript" src="/script/jquery.form.js"></script>
+<script type="text/javascript" src="/script/moment.js"></script>
+<script type="text/javascript" src="/axisj-1.1.2/dist/AXJ.all.js"></script>
+<script type="text/javascript" src="/axisj-1.1.2/lib/AXGrid.js"></script>
+<script type="text/javascript" src="/axisj-1.1.2/lib/AXModal.js"></script>
+
+<!-- prettify block -->
+<script type="text/javascript" src="/script/prettify/prettify.js"></script>
+<script type="text/javascript" src="/script/prettify/lang-css.js"></script>
+
+
+<!-- Init Script -->
+<script type="text/javascript">
+	//common.js 에 넘겨 주기 위한 메시지 변수.
+	var globalNoDataMsg = "해당 데이터가 없습니다.";
+</script>
+<script type="text/javascript" src="/script/common.js"></script>
+
+<script type="text/javascript">
+	//JQuery Ready
+	$(document).ready(function() {
+	    $(document).on("keyup", "input:text[numberOnly]", function(){
+	    	// 숫자만
+	    	$(this).val($(this).val().replace(/[^0-9]/gi, ""));
+		});        
+	    $(document).on("keyup", "input:text[numberAlpha]", function(){
+	    	// 영문숫자만
+	    	$(this).val($(this).val().replace(/[^a-z0-9]/gi, ""))
+		});
+	    
+	    $(document).on("keyup", "input:text[alphaOnly]", function(){	
+	    	// 한글 입력 제외
+	    	$(this).val($(this).val().replace(/[ㄱ-ㅎ|ㅏ-ㅣ|가-힝]/gi, ""));
+		});
+		
+		
+		$('.height100p').each(function(e) {
+			$(this).css('height', 'auto');
+			$(this).height(this.scrollHeight);
+		});
+		
+		$(document).on('mouseover', 'tr.gridBodyTr > td.bodyTd > div.bodyTdText', function() {
+			if ($(this).html().indexOf('<input') >= 0) return;
+			$(this).attr('title', $(this).text());
+		});
+		
+		$(document).bind('ajaxSend', function(e, xhr, options) {
+			//debugger;
+			xhr.setRequestHeader('X-AJAX', 'Y');
+		});
+		$(document).bind('ajaxSuccess', function(e, xhr, options, data) {
+			//debugger;
+		});
+		
+		$(document).bind('ajaxError', function(e, xhr, options, data) {
+			if (!!xhr.responseJSON) {
+				alert(xhr.responseJSON.message);
+				top.location.href = '/';
+			}
+		});
+		
+		// 선택해제 가능한 라디오 버튼
+		$(document).on('click', '.unselectableRadio', function(e) {
+			if ($(this).attr('type') != 'radio') return;
+			
+			if ($(this).data('checked') == true) {
+				$(this).prop('checked', false);
+			}
+			
+			$('input[type=radio][name="' + $(this).attr('name') + '"]').data('checked', false);
+			
+			$(this).data('checked', $(this).prop('checked'));
+		});
+		
+		$(document).tooltip({
+			   track : true
+		});
+		
+		
+		
+		
+		
+	});
+	
+	//국가코드 공통조회처리
+	var _MODAL_FOR_CNTRY = new AXModal();
+	function searchComCntry(ispopup){
+		
+		//파라미터정의
+		if(typeof(ispopup) == 'undefined'){
+			var param = {cntryCdNm:$("#s_cntry_nm").val()};
+			//모달생성 및 오픈
+			_MODAL_FOR_CNTRY.open({				
+				url:"/mng/common/search_nation_page.do",
+				pars:param,
+				method:"post",
+				width:530,
+				closeByEscKey:true
+			});
+		}else{
+			
+			window.open('', 'searchComCntry','width=600, height=550, location=no, menubar=no, resizable=no, toolbar=no');
+			
+			var form = $("<form></form>");
+			form.attr("name", "searchComCntryForm");
+			form.attr("action", "/mng/common/search_nation_page.do");
+			form.attr("method", "post");
+			form.attr("target", "searchComCntry");
+			
+			var cntry_nm = "<input name='cntryCdNm' value='"+ $("#s_cntry_nm").val() +"' />";
+			var pop = "<input name='pop' value='Y' />";
+			form.appendTo("body");
+			form.append(cntry_nm);
+			form.append(pop);
+			form.submit();
+		}
+		
+		
+	}
+	
+	//국가코드 지정
+	function goSelectNation(nationInfo, gubun) {
+		
+		$("#s_cntry_cd").val(nationInfo.cntryCd);
+		$("#s_cntry_nm").val(nationInfo.cntryCdNm);
+		$("#s_cntry_nm1").val(nationInfo.cntryCdNm);	
+		_MODAL_FOR_CNTRY.close();
+	}
+
+	//국가코드 공통 우편번호 조회처리
+	var _MODAL_FOR_ZIP = new AXModal();
+	function searchComZip(ispopup){
+		
+		//파라미터정의
+		if(typeof(ispopup) == 'undefined'){
+			var param = {cntryCdNm:$("#s_cntry_nm").val()};
+			//모달생성 및 오픈
+			_MODAL_FOR_ZIP.open({				
+				url:"/mng/common/search_post_page.do",
+				pars:param,
+				method:"post",
+				width:530,
+				closeByEscKey:true
+			});
+		}else{
+			
+			window.open('', 'searchComCntry','width=700, height=600, location=no, menubar=no, resizable=no, toolbar=no');
+			
+			var form = $("<form></form>");
+			form.attr("name", "searchComCntryForm");
+			form.attr("action", "/mng/common/search_post_page.do");
+			form.attr("method", "post");
+			form.attr("target", "searchComCntry");
+			
+			var cntry_nm = "<input name='cntryCdNm' value='"+ $("#s_cntry_nm").val() +"' />";
+			var pop = "<input name='pop' value='Y' />";
+			form.appendTo("body");
+			form.append(cntry_nm);
+			form.append(pop);
+			form.submit();
+		}
+		
+		
+	}
+	
+	//국가코드 지정
+	function goSelectZip(nationInfo, gubun) {
+		
+		$("#s_cntry_cd").val(nationInfo.cntryCd);
+		$("#s_cntry_nm").val(nationInfo.cntryCdNm);
+		$("#s_cntry_nm1").val(nationInfo.cntryCdNm);	
+		_MODAL_FOR_CNTRY.close();
+	}
+	//지정된 국가코드 삭제
+	function deleteComCntry(){
+		$("#s_cntry_cd").val("");
+		$("#s_cntry_nm").val("");
+	}
+	
+
+	//고객조회
+	var _MODAL_FOR_CUST = new AXModal();
+	function searchTargetCust(){
+		
+		//파라미터정의
+		var param = {
+				s_cust_no:$("#s_cust_no").val(),
+				s_ac_no:$("#s_ac_no").val(),
+				s_cust_nm:$("#s_cust_nm").val()
+		};
+		
+		//모달생성 및 오픈
+		_MODAL_FOR_CUST.open({				
+			url:"/mng/common/search_cust_page.do",
+			pars:param,
+			method:"post",
+			width:750,
+			closeByEscKey:true
+		});
+	}
+	
+	//고객 지정
+	function goSelectTargetCust(s_cust_no, s_ac_no, s_cust_nm) {
+		
+		$("#s_cust_no").val(s_cust_no);
+		$("#s_ac_no").val(s_ac_no);
+		$("#s_cust_nm").val(s_cust_nm);
+		_MODAL_FOR_CUST.close();
+	}
+	
+	//지정된 고객 삭제
+	function deleteTargetCust(){
+		$("#s_cust_no").val("");
+		$("#s_ac_no").val("");
+		$("#s_cust_nm").val("");
+	}
+	
+
+	//직원조회
+	function searchTargetEmp(){
+		
+		//window.open('', 'searchTargetEmp','width=600, height=550, location=no, menubar=no, resizable=no, toolbar=no');
+		/**
+		var form = $("<form></form>");
+		form.attr("name", "searchComEmpForm");
+		form.attr("action", "/mng/common/search_emp_page.do");
+		form.attr("method", "post");
+		form.attr("target", "searchTargetEmp");
+		
+		var s_emp_no = "<input name='s_emp_no' value='"+ $("#s_emp_no").val() +"' />";
+		var s_emp_nm = "<input name='s_emp_nm' value='"+ $("#s_emp_nm").val() +"' />";
+		form.appendTo("body");
+		form.append(s_emp_no);
+		form.append(s_emp_nm);
+		form.submit();
+		*/
+		
+		var empPopup = window.open('/mng/common/search_emp_page.do', 'searchTargetEmp','width=800, height=550, location=no, menubar=no, resizable=no, toolbar=no');
+		empPopup.focus();
+	}
+	
+	//직원 지정
+	function goSelectTargetEmp(emp_no, emp_nm, brch_cd, brch_nm) {
+		
+		$("#s_emp_no").val(emp_no);
+		$("#s_emp_nm").val(emp_nm);
+		$("#s_brch_cd").val(brch_cd);
+		$("#s_brch_nm").val(brch_nm);
+	}
+	
+	//지정된 직원 삭제
+	function deleteTargetEmp(){
+		$("#s_emp_no").val("");
+		$("#s_emp_nm").val("");
+		$("#s_brch_cd").val("");
+		$("#s_brch_nm").val("");
+	}
+	
+	
+	
+</script>
+
+	
+	<!-- Page Script 영역 -->
+	<script type="text/javascript">
+		
+		//전역에서 객체 정의
+		var _GRID1 = null;
+		var _GRID2 = null;		
+	
+		//JQuery Ready
+		$(document).ready(function() {
+			$("#custKnd").val(1);			
+			
+			//지점CS팀장, 
+			if("ADMIN" == "STF_CM" || "ADMIN" == "STF_BR" || "ADMIN" == "MNG_BR"){
+				$("#s_ddlg_brch_cd").attr("disabled", true);
+				$("#s_ddlg_brch_cd").val("");
+			}else{
+				$("#s_ddlg_brch_cd").val("");
+				$("#s_ddlg_brch_cd").attr("disabled", false);	
+			}
+			
+			//그리드생성
+			_GRID1 = createGrid1();
+			_GRID2 = createGrid2();
+			
+			$('#tab1').on('click', function () {
+				
+				$("#custKnd").val(1);
+				
+				$('#_GRID1').show();
+				$('#_GRID2').hide();
+				
+				$('#tab1').addClass('selected');
+				$('#tab2').removeClass('selected');
+				
+				_GRID1.windowResize();
+				_GRID2.windowResize();
+			});
+			
+			$('#tab2').on('click', function () {
+				
+				$("#custKnd").val(2);
+				
+				$('#_GRID1').hide();
+				$('#_GRID2').show();
+				
+				$('#tab1').removeClass('selected');
+				$('#tab2').addClass('selected');				
+				
+				_GRID1.windowResize();
+				_GRID2.windowResize();
+			});
+			
+		});
+	
+		
+		//개인 그리드 생성
+		function createGrid1() {
+			
+			//컬럼정의
+			var colGroup = [
+				 {key:"rn", label:"순번", width:"50", align:"center"}
+				,{key:'ddlg_brch_nm', label:'할당지점명', width:'100', align:'left'}
+				,{key:'ddlg_mg_emp_nm', label:'담당자명', width:'80', align:'left'} 
+				,{key:'cust_no', label:'고객번호', width:'100', align:'center', display:false}
+				,{key:'cust_nm', label:'고객명', width:'100', align:'center'}
+				,{key:'acc_no', label:'계좌번호', width:'100', align:'center'}
+				,{key:'rpt_trty_dscd_nm', label:'보고조약구분', width:'80', align:'center'}
+				,{key:'cntry_nm', label:'국가명', width:'80', align:'center'}
+				,{key:'mbl_no', label:'핸드폰번호', width:'100', align:'center'}
+				,{key:'home_post', label:'우편번호', width:'100', align:'center'}
+				,{key:'home_addr', label:'주소', width:'100', align:'center'}
+				,{key:'email', label:'이메일주소', width:'100', align:'center'}
+				,{key:"rpt_xcn_yn", label:"제외여부",  width:"80", align:"center", formatterLabel:"제외여부", sort:false 
+					, formatter:"checkbox"
+					, checked:function(){
+							if(this.value == "Y")return true;
+							if(this.value == "Y"){
+							//	_GRID1.onDataCellClicked(13);
+							} 
+					}
+				}
+				,{key:'rmk', label:'비고', width:'150', align:'center'  ,
+					editor:{type:"text"} 
+					,formatter:function(){
+						return '<input type="text" name="rmk1" id="rmk1" value="'+(this.item.rmk)+'" onclick="if(checkArg(this.value)){this.value=null;}" onfocusout="gridEdit('+(this.index)+',this.value);" />';
+					}
+				}
+				,{key:'rpt_ym', label:'년월', width:'100', align:'center', display:false}
+				,{key:'lt_dt', label:'처리일자', width:'100', align:'center',
+					formatter: function(){ 
+						return '<font color="black">'+(this.item.rpt_xcn_yn=="Y"?this.item.lt_dt:"")+'</font>';
+	       			}
+				}
+				,{key:'lt_id_nm', label:'처리자', width:'100', align:'center',
+					formatter: function(){ 
+						return '<font color="black">'+(this.item.rpt_xcn_yn=="Y"&&this.item.rpt_xcn_yn!=undefined?this.item.lt_id_nm:"")+'</font>';
+	       			}
+				}
+			];
+			
+			//그리드 속성설정
+			var axConfig = {
+				targetID: '_GRID1'		//그리드을 생성할 element id 지정
+				, colGroup: colGroup	//컬럼정의
+                , colHeadTool: true 	//컬럼 tool 사용여부
+                , sort: true 			//컬럼 정렬여부
+                , fitToWidth: true 		//너비에 자동 맞춤
+				, height: '600'			//높이지정
+				, page: {				//페이지 정의(페이지 미사용시 삭제)
+					display: false,
+					paging: false,
+					status:{formatter: null},
+					onchange: function (pageNum){
+						//그리드 페이징 처리
+						//console.log("page.onchange", pageNum);
+						whenSubmit(pageNum);
+					}
+				}
+				, body: {
+					//이벤트 핸들러 정의
+					onclick: function(e) { 
+						//alert(e);
+						if(e==12){
+						//	onDblClickRow(this.item.listgr_cd , this.item.list_cd);
+						}
+						//console.log("onclick!", e);
+					},
+					ondblclick: function(e){
+						//alert(e);
+						//console.log("ondblclick!", e);
+                    }
+				}
+			};
+			
+			//그리드 생성
+			var grid = createGrid(axConfig);
+			grid.click(12);
+			return grid;
+		}
+		function checkArg(arg){
+			if(arg=="제외시 필수 입력항목"){
+				return true;
+			}else{
+				return false;
+			}
+		}
+		function gridEdit(idx, arg){ 
+			try{
+				if(arg!="제외시 필수 입력항목"){
+					var rmk = $('input[name=rmk]').val();
+					Object.toJSON(_GRID1.list).enc();
+					var list =  _GRID1.getCheckedListWithIndex(12);
+				//	list[idx].item.rmk=arg;
+					if(arg==""||"제외시 필수 입력항목"==arg){
+						alert("비고내용이 필요합니다.");
+						return false;
+					} 
+				}
+			}catch(err){
+			//	alert("gridEdit="+err);
+			} 
+		}  
+		function gridEdit1(){ 
+			var retV=false;
+			var i = 0;
+			var idx = 0;
+			try{ 
+				var list = null;
+				if ($("#custKnd").val() == '1') {
+					list =  _GRID1.getCheckedListWithIndex(12);
+				}else if($("#custKnd").val() == '2') {
+					list =  _GRID2.getCheckedListWithIndex(12);
+				}
+				
+				for(var i = 0; i < list.length; i++){
+					 idx = list[i].index; 
+					 item = list[i].item;
+						_GRID1.list[idx].rmk = document.all.rmk1[idx].value;
+						
+						if("제외시 필수 입력항목"==document.all.rmk1[idx].value||""==document.all.rmk1[idx].value){
+						//	alert(idx+"\n"+list[i].item.rmk+"\n"+("제외시 필수 입력항목"==document.all.rmk1[idx].value)+"\n"+(""==document.all.rmk1[idx].value));
+							alert("보고제외" + (i+1)+"번째 로우 비고 컬럼에 제외사유를 입력 바랍니다."); 
+							
+							return false;
+							break;
+							//retV = false;
+						}else{
+							retV = true;
+						} 
+				//	}
+					
+				} 
+					 
+			}catch(err){
+				alert("gridEdit1="+ err+"\n i="+i+"   idx="+idx);
+			} 
+			return true;
+		}  
+		//법인 그리드 생성
+		function createGrid2() {
+			
+			//컬럼정의
+			var colGroup = [
+				 {key:"rn", label:"순번", width:"50", align:"center"}
+				,{key:'ddlg_brch_nm', label:'할당지점명', width:'100', align:'left'}
+			    ,{key:'ddlg_mg_emp_nm', label:'담당자명', width:'80', align:'left'}  
+				,{key:'cust_no', label:'고객번호', width:'100', align:'center', display:false}
+				,{key:'cust_nm', label:'고객명', width:'100', align:'center'}
+				,{key:'acc_no', label:'계좌번호', width:'100', align:'center'}
+				,{key:'cust_eng_nm', label:'법인영문명', width:'100', align:'center'}
+				,{key:'rpt_trty_dscd_nm', label:'보고조약구분', width:'100', align:'center'}
+				,{key:'cntry_nm', label:'국가명', width:'100', align:'center'}
+				,{key:'cntry_nm', label:'국가명', width:'100', align:'center'}
+				,{key:'fin_yn', label:'금융기관여부', width:'100', align:'center'}
+				,{key:'gov_yn', label:'국가기관여부', width:'100', align:'center'}
+				,{key:'lst_yn', label:'상장여부', width:'100', align:'center'}
+				,{key:"rpt_xcn_yn", label:"제외여부",  width:"80", align:"center", formatter:"checkbox", formatterLabel:"제외여부", sort:false, 
+					checked:function(val){
+							if(this.value == "Y")return true;
+						}  
+				}
+				,{key:'rmk', label:'비고', width:'150', align:'center'  ,
+					editor:{type:"text"} 
+					,formatter:function(){
+						return '<input type="text" name="rmk1" id="rmk1" value="'+(this.item.rmk)+'" onclick="if(checkArg(this.value)){this.value=null;}" onfocusout="gridEdit('+(this.index)+',this.value);" />';
+					}
+				}
+				,{key:'rpt_ym', label:'년월', width:'100', align:'center', display:false}
+				,{key:'lt_dt', label:'처리일자', width:'100', align:'center',
+					formatter: function(){ 
+						return '<font color="black">'+(this.item.rpt_xcn_yn=="Y"?this.item.lt_dt:"")+'</font>';
+	       			}
+				}
+				,{key:'lt_id_nm', label:'처리자', width:'100', align:'center',
+					formatter: function(){ 
+						return '<font color="black">'+(this.item.rpt_xcn_yn=="Y"?this.item.lt_id_nm:"")+'</font>';
+	       			}
+				}
+			];
+			
+			//그리드 속성설정
+			var axConfig = {
+				targetID: '_GRID2'		//그리드을 생성할 element id 지정
+				, colGroup: colGroup	//컬럼정의
+                , colHeadTool: true 	//컬럼 tool 사용여부
+                , sort: true 			//컬럼 정렬여부
+                , fitToWidth: true 		//너비에 자동 맞춤
+				, height: '600'			//높이지정
+				, page: {				//페이지 정의(페이지 미사용시 삭제)
+					display: false,
+					paging: false,
+					status:{formatter: null},
+					onchange: function (pageNum){
+						//그리드 페이징 처리
+						//console.log("page.onchange", pageNum);
+						whenSubmit(pageNum);
+					}
+				}
+				, body: {
+					//이벤트 핸들러 정의
+					onclick: function(e) {
+						//console.log("onclick!", e);
+					},
+					ondblclick: function(e){
+						//console.log("ondblclick!", e);
+                    }
+				}
+			};
+			
+			//그리드 생성
+			var grid = createGrid(axConfig);
+			return grid;
+		}
+
+	function thisVal(){
+		return '';
+	}
+		//조회
+		function whenSubmit(pageNum){
+			
+			/* alert(FormParam($("#form1")));
+			
+			//페이지지정 (페이지 미사용시 생략가능)
+			_GRID1.page.pageNo = pageNum; 	//생략가능 (Default : 1) 
+			_GRID1.page.pageSize = 20;		//생략가능 (Default : 20) 
+			$("#pageNum").val(pageNum); */
+			
+			if(!$("#rpt_Ym").val()){
+				alert("보고년월을 선택하세요!");
+				$("#rpt_Ym").focus();
+				return;
+			}	
+			
+			/* if(!$("#s_rpt_trty_dscd").val()){
+				alert("보고조약구분을 선택하세요!");
+				$("#s_rpt_trty_dscd").focus();
+				return;
+			} */
+			
+			//그리드 데이타 로드			
+			//개인
+			if ($("#custKnd").val() == '1') {
+				_GRID1.setList({        		
+					ajaxUrl:"/report/exp/corp/psnrList.do", 
+					ajaxPars: FormParam($("#form1")), 
+					onLoad:function(){
+						//console.log("Data Load");
+					}
+				});
+			}
+			
+			//법인
+			if ($("#custKnd").val() == '2') {
+				_GRID2.setList({        		
+					ajaxUrl:"/report/exp/corp/corpList.do", 
+					ajaxPars: FormParam($("#form1")), 
+					onLoad:function(){
+						//console.log("Data Load");
+					}
+				});
+			}
+			
+		}
+		
+		//grid저장
+		function myGridSave(){
+			
+		if(gridEdit1()){
+			//개인
+			if ($("#custKnd").val() == '1') {
+				$.ajax({
+	        		url: "/report/exp/corp/psnrUpdate.do",
+	    			type : "post",
+	    			dataType : "json",
+	    			data : "update_data="+Object.toJSON(_GRID1.list).enc(),
+	    			timeout : 10000,
+	    			success : function(result){				
+	
+	    				if(result.resultCode == "true"){
+	    					alert(result.resultMsg);
+	    				}else{
+	    					alert(result.resultMsg);
+	    				} 
+	    				
+	    			},
+	    			error:function(request, status, error){
+	    				//alert("code:"+request.status+"\n"+"message:"+request.responseText+"\n"+"error:"+error);				
+	    			} 
+	    		});
+			}
+			
+			//법인
+			if ($("#custKnd").val() == '2') {
+				$.ajax({
+	        		url: "/report/exp/corp/corpUpdate.do",
+	    			type : "post",
+	    			dataType : "json",
+	    			data : "update_data="+Object.toJSON(_GRID2.list).enc(),
+	    			timeout : 10000,
+	    			success : function(result){				
+	
+	    				if(result.resultCode == "true"){
+	    					alert(result.resultMsg);
+	    				}else{
+	    					alert(result.resultMsg);
+	    				} 
+	    				
+	    			},
+	    			error:function(request, status, error){
+	    				//alert("code:"+request.status+"\n"+"message:"+request.responseText+"\n"+"error:"+error);				
+	    			} 
+	    		});
+			}
+		}
+	}
+		
+		
+		 /**
+	     * 엑셀파일 다운로드
+	     */
+	    function fncExcelDownLoad(){
+	        
+	       // $("#rptYm").val($("#rpt_Ym").val());
+	        
+            //개인
+            if ($("#custKnd").val() == '1') {
+                $("#form1").attr({
+                    action  : "/report/exp/psnrList_edata.do",
+                    target  : "_self",
+                    method  : "post"
+                }).submit();
+            }
+            
+            //법인
+            if ($("#custKnd").val() == '2') {
+                $("#form1").attr({
+                    action  : "/report/exp/corpList_edata.do",
+                    target  : "_self",
+                    method  : "post"
+                }).submit();
+            }
+            
+        }
+		
+	</script>
+</head>
+<body>
+	<!-- GNB 영역 -->			
+	
+
+
+
+    <div id="header">
+        <div class="tnb">
+            <ul>
+                <li><a href="/mng/main/main.do">홈으로</a></li>
+                <!-- <li class="line"></li>
+                <li><a href="/logout.do">로그아웃</a></li> -->
+            </ul>    	
+        </div>
+        <div class="gnb">
+            <h1 style="padding-left:44px;"><a href="/mng/main/main.do"><img src="/images/aml_lg_logo.gif" alt="현대차증권 FATCA" style="margin-top:-4px;"/></a></h1>
+            <div class="menu" style="margin-left: 230px;">
+                <div class="inner"></div>
+                <ul>
+                
+                
+                
+                	
+                	
+                		
+							
+							
+							
+                		
+							
+								<li><a href="/menu/due.do?menuCd=MENU_01" >고객 실사</a></li>
+							
+							
+							
+                		
+							
+								<li><a href="/menu/ready.do?menuCd=MENU_02" >실사준비 관리</a></li>
+							
+								<!-- 실사관리 메뉴 권한이 있을 경우만 메인의 [실사모니터링조회] 버튼을 보여준다. -->
+								
+							
+							
+                		
+							
+								<li><a href="/menu/target.do?menuCd=MENU_03" >실사대상 관리</a></li>
+							
+							
+								<!-- 모니터링 메뉴 권한이 있을 경우만 메인의 [실사모니터링조회] 버튼을 보여준다. -->
+								
+							
+                		
+							
+								<li><a href="/menu/result.do?menuCd=MENU_04" >실사결과 관리</a></li>
+							
+							
+							
+                		
+							
+								<li><a href="/menu/report.do?menuCd=MENU_05" >보고 관리</a></li>
+							
+							
+							
+                		
+							
+								<li><a href="/menu/monitor.do?menuCd=MENU_06" >현황 관리</a></li>
+							
+							
+							
+                		
+							
+								<li><a href="/menu/system.do?menuCd=MENU_07" >시스템 관리</a></li>
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+							
+							
+							
+                		
+                	
+                                  
+                </ul>
+            </div>
+        </div>
+    </div>
+<script type="text/javascript">
+//<![CDATA[
+	$(document).ready(function(){
+		if ( "Y" != "Y" ) {
+			$(".btnWr").hide();
+		}
+	});
+//]]>
+</script>				
+	
+	<!-- LNB 영역 -->
+	
+
+
+
+
+
+<script type="text/javascript">
+//<![CDATA[
+$(document).ready(function() {
+	$(document).on('click', '.menuLvl1', function() {
+		var menuCd = $(this).data('menu-cd');
+		$('.menuLvl2').hide();
+		$('.menuLvl2[data-upper-cd="' + menuCd + '"]').show(500);
+	});
+	var menuCd0 = '';
+	if (!!menuCd0) {
+		$('.menuLvl2[data-upper-cd="' + menuCd0 + '"]').show(500);
+	}
+});
+//]]>
+</script>
+<style type="text/css">
+.lnb div.list ul li.menuLvl1Li {
+	border-bottom: 1px dotted #d4dce0;
+	font-size: 12px;
+	color: #666;
+	margin-left: 20px;
+	width: 96%;
+}
+.lnb div.list ul li .menuLvl1 {
+	font-size: 12px;
+	font-weight: bold;
+	color: #777;
+	line-height: 32px;
+	cursor: pointer;
+}
+
+.lnb div.list ul li .menuLvl2 {
+	background-color: #ebf2f8;
+	padding: 5px 0px 0px;
+}
+
+.lnb div.list ul li .menuLvl2 li {
+	margin-left: 10px;
+	padding: 0px 0px 5px;
+}
+
+
+</style>
+		<!-- /Menu -->
+		<div class="lnbWrap" style="width:230px;">
+			<div class="lnbcont">
+				<div class="private">
+					<p></p>
+					<ul>
+						<li><strong>관리자</strong>님
+						<!-- / <small>admin</small> -->
+						</li>
+						<li class="mt7"></li>
+					</ul>
+				</div>
+				<div class="lnbMenu" style="width:200px; min-height: 200px;">
+					<div class="title">
+						<div class="inner"></div> 
+						<h2>
+						
+						현황 관리
+						</h2>
+					</div>
+					<ul class="lnb">
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						<li><a href="/report/eng/list.do" title="" class=""><span></span>영문 주소 변환 현황</a></li>
+						
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						<li><a href="/report/exp/corp/list.do" title="" class="on"><span></span>해외주소 가공 현황</a></li>
+						
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+					</ul>            
+				</div>
+			</div>
+			<div class="btn_fold"></div>
+		</div>
+		<!-- //LNB Menu -->
+		
+
+	<!-- Content 영역 -->
+	<div class="content">
+		<!-- 타이틀 영역 -->
+		
+
+
+		<div class="topTitle">
+			<h3>해외주소 가공 현황</h3>
+			<ul>
+				
+				
+				<li class="home">HOME</li><li>현황 관리</li><li>해외주소 가공 현황</li>
+				
+				
+			</ul>                
+		</div>
+
+		<!-- ############################################################ -->
+		<!-- Coding Area Start -->
+
+
+
+
+		<!-- 검색영역 -->
+		<form name="form1" id="form1" method="post" action="/samples/list.do">
+			<input type="hidden" name="pageNum" id="pageNum" value="" />
+			<input type="hidden" name="id" id="id" value="" />
+			<input type="hidden" name="custKnd" id="custKnd" value="" />			
+			
+			<div class="searchWrap">
+				<table class="w100">
+					<tr>
+						<td>
+							<table>
+								<colgroup>
+									<col width="80px" /><col/>
+									<col width="100px" /><col/>
+									<col width="70px" /><col/>
+								</colgroup>
+								<tr>
+									<th class="condition">보고년월</th>
+									<td>
+										<select id="rpt_Ym" name="rpt_Ym" class="AXSelect" style="width:100px;" >
+<option value=''>:: 선택 ::</option><option value="202805" >2028-05</option>
+<option value="202705" >2027-05</option>
+<option value="202605" >2026-05</option>
+</select>
+
+									</td>
+									<th class="condition">보고조약구분</th>
+									<td>
+										<select id="s_rpt_trty_dscd" name="s_rpt_trty_dscd" class="AXSelect" style="width:100px;" >
+<option value=''>:: ALL ::</option></select>
+
+									</td>
+									<th>국가</th>
+									<td>
+										<input type="text" name="s_cntry_cd" id="s_cntry_cd" value="" class="AXInput W30" readonly/>&nbsp;
+										<input type="text" name="s_cntry_nm" id="s_cntry_nm" value="" class="AXInput W70" />&nbsp;
+										<a href="#" onclick="searchComCntry();return false;"><img src="/images/common/btn_search.gif"></a>&nbsp;
+										<button class="AXButtonSmall Gray" type="button" onclick="deleteComCntry();">삭제</button>
+									</td>
+								</tr>
+							</table>
+					 	</td>
+					 	<td class="middleRight"></td>
+					</tr>
+					<tr>
+						<td>
+							<table>
+								<colgroup>
+									<col width="80px" /><col/>
+									<col width="100px" /><col/>
+									<col width="70px" /><col/>
+								</colgroup>
+								<tr>
+									<th>할당지점</th>
+								    <td>
+									    <select id="s_ddlg_brch_cd" name="s_ddlg_brch_cd" class="AXSelect" style="width:100px;" >
+<option value=''>:: ALL ::</option><option value="000" >(000)본점</option>
+<option value="001" >(001)강남지점</option>
+<option value="002" >(002)여의도지점</option>
+</select>
+
+								    </td>
+									<th>제외여부</th>
+									<td>
+										<select name="s_rpt_xcn_yn" id="s_rpt_xcn_yn" Class="AXSelect" style="width:100px;">			
+										<option value="">전체</option>
+										<option value="Y">Y</option>
+										<option value="N">N</option>
+										</select>
+									</td>
+									<th>고객명</th>
+									<td>
+										<input type="text" name="s_cust_nm" id="s_cust_nm" value="" class="AXInput W120 search" />
+									</td>
+								</tr>
+							</table>
+					 	</td>
+					 	<td class="middleRight">
+					 		<button class="AXButton Blue" type="button" onclick="whenSubmit(1);return false;">
+						 		<!-- 검색 -->
+						 		검색
+					 		</button>
+					 		<button class="AXButton Blue" type="button" onclick="myGridSave();return false;">
+					 			<!-- 저장 -->
+					 			저장
+					 		</button>
+					 	</td>
+					</tr>
+				 </table>
+			</div>
+		 </form>
+		<!-- //검색영역 -->
+		<div>
+            <div style="float:right; margin:10px;">
+                <button class="AXButton Green" type="button" id="btnExcel" onclick="fncExcelDownLoad()">엑셀다운로드</button>
+            </div>
+        </div>
+		<!-- 단락 간격 -->
+		<div class="mt40"></div>
+		
+		<div class="subTab" style="position:relative;">
+			<ul class="tabMenu">
+				<li id="tab1" style="min-width:80px; text-align:center;" class="selected"><a href="#" onclick="return false;">개인</a></li>
+				<li id="tab2" style="min-width:80px; text-align:center;"><a href="#" onclick="return false;">기업</a></li>				
+			</ul>			
+		</div>
+		<!-- 그리드 영역 -->
+		<div id="_GRID1" class="gridWrap" style="clear:both;"></div>
+		<div id="_GRID2" class="gridWrap" style="clear:both;display:none"></div>
+		
+		
+		<!-- //Coding Area End -->
+		<!-- ############################################################ -->
+	</div>
+	<!-- //Content 영역 -->
+
+	<!-- Footer 영역-->
+	
+<script type="text/JavaScript">
+$(function(){
+	$(".btn_fold").bind("click",function(){
+		$(".lnbcont").toggle();
+		if($(".lnbcont").css("display")=="none"){
+			$(".content").css("margin-left","30px");
+			$(".lnbWrap").css("margin-left","0");
+			$(".lnbWrap").css("background","transparent");
+			$(".lnbWrap").css("z-index","0");
+			$(".lnbcont").css("width","13px");
+			$(this).removeClass("btn_fold");
+			$(this).addClass("btn_fold_on");
+		}else{
+			$(".content").css("margin-left","");
+			$(".lnbWrap").css("margin-left","");
+			$(".lnbWrap").css("background","#fff");
+			$(".lnbWrap").css("z-index","");
+			$(".lnbcont").css("width","");
+			$(this).removeClass("btn_fold_on");
+			$(this).addClass("btn_fold");
+		};
+		
+		$(window).trigger('resize');
+	});
+});
+</script>
+
+   <!-- Footer -->
+    <div id="footer">
+        <div class="line"></div>
+            
+        <div class="copy" style="text-align:center;display:none;">
+        	
+        	
+          	
+        </div>
+    </div><!-- //Footer-->  
+	
+	<form id="hiddenForm0" name="hiddenForm0" method="post" target="hiddenFrame0"></form>
+	<iframe id="hiddenFrame0" name="hiddenFrame0" style="display:none;"></iframe>
+	
+	
+	<div id="loadingUi" class="loding">
+		<div class="bg"></div>
+		<span></span>
+	</div>			
+
+<script>
+(function(){
+  function pick(el, props){
+    if(!el) return null;
+    var cs = getComputedStyle(el);
+    var o = {};
+    props.forEach(function(p){ o[p] = cs.getPropertyValue(p); });
+    var r = el.getBoundingClientRect();
+    o._rect = Math.round(r.x)+','+Math.round(r.y)+','+Math.round(r.width)+','+Math.round(r.height);
+    return o;
+  }
+  var P = ['background-color','background-image','border-top','border-right','border-bottom','border-radius','color','font-size','font-weight','height','padding','text-align'];
+  function findByText(sel, txt){
+    var found = null;
+    document.querySelectorAll(sel).forEach(function(e){
+      if(!found && e.textContent.trim() === txt) found = e;
+    });
+    return found;
+  }
+  var out = {};
+  out.vw = window.innerWidth;
+  out.searchWrap = pick(document.querySelector('.searchWrap'), P.concat(['width']));
+  out.searchWrapInner = pick(document.querySelector('.searchWrap > table'), P.concat(['width','float']));
+  out.searchInnerTable = pick(document.querySelector('.searchWrap > table > tbody > tr > td > table'), P.concat(['width']));
+  out.btnSearch = pick(findByText('button','검색'), P.concat(['width','min-width']));
+  out.btnSave = pick(findByText('button','저장'), P.concat(['width','min-width']));
+  out.btnExcel = pick(findByText('button','엑셀다운로드'), P);
+  out.excelWrap = (function(){ var b=findByText('button','엑셀다운로드'); return b? pick(b.parentElement, P.concat(['width','cssFloat','float'])):null; })();
+  out.tabUl = pick(document.querySelector('.tabMenu'), P.concat(['width']));
+  out.gridWrap = pick(document.querySelector('.gridWrap'), P.concat(['width']));
+  out.gridWrapRect = (function(){var g=document.querySelector('.gridWrap'); if(!g) return 'none'; var r=g.getBoundingClientRect(); return Math.round(r.x)+','+Math.round(r.y)+','+Math.round(r.width)+','+Math.round(r.height)+' html='+g.innerHTML.length;})();
+  var th = findByText('.gridWrap th','순번') || findByText('th','순번');
+  out.gridTh = pick(th, P.concat(['line-height','letter-spacing']));
+  out.gridHeadRow = th ? pick(th.parentElement, P) : null;
+  out.gridTable = th ? pick(th.closest('table'), P.concat(['width','table-layout','border-collapse'])) : null;
+  var th2 = findByText('.gridWrap th','할당지점명') || findByText('th','할당지점명');
+  out.gridTh2 = pick(th2, P);
+  out.emptyText = (function(){ var e=findByText('td','해당 데이터가 없습니다.')||findByText('div','해당 데이터가 없습니다.'); return e? pick(e,P):null; })();
+  out.emptyTextTag = (function(){ var e=findByText('td','해당 데이터가 없습니다.')||findByText('div','해당 데이터가 없습니다.'); return e? e.tagName+'.'+e.className : 'none'; })();
+  var pre = document.createElement('pre');
+  pre.id = '__r2';
+  pre.textContent = '###' + JSON.stringify(out, null, 1) + '###';
+  document.body.appendChild(pre);
+})();
+</script>
+</body>
+</html>

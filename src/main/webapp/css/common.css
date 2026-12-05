@@ -1,0 +1,94 @@
+@charset "utf-8";
+
+@import url("base.css");
+@import url("layout.css");
+@import url("main.css");
+@import url("contents.css");
+@import url("button.css");
+@import url("dashboard.css");	 /* 2016.07.21 추가 */
+
+
+/* jQuery-ui의 dialog 커스터마이징 */
+.ui-dialog { margin:0; padding:0; border:1px solid #217ec5; border-radius:0;} /* 다이얼로그 컨테이너 */
+.ui-dialog .ui-dialog-titlebar { padding:6px 0 7px 20px; background:#217ec5; border:0; border-radius:0;} /* 다이얼로그 타이틀바, 타이틀과 닫기버튼을 포함한다. */
+.ui-dialog .ui-dialog-titlebar .ui-dialog-title { font-family:"Nanum Gothic",dotum,sans-serif; font-size:17px; color:#fff; font-weight:bold;} /* 다이얼로그 타이틀 */ 
+.ui-dialog .ui-dialog-titlebar .ui-dialog-titlebar-close {  /* 다이얼로그 타이틀바 닫기버튼 */
+  position:absolute; right:0; top:.7em; 
+  width:42px; height:41px;
+  background:#78828f url("../../../images/common/btn_close.gif") no-repeat center center;
+  border:0; border-radius:0;
+}
+.ui-state-default .ui-icon { display:none;}
+
+
+/* jQuery-ui의 datepicker 커스터마이징 */
+.ui-datepicker table { font-size:12px; font-family: Dotum; }
+.ui-widget {
+    font-family: Dotum;
+    font-size: 14px;	
+}
+
+
+/* 부트스트랩 커스터마이징 */
+.form-control {
+  display: block;
+  width: 96%;
+  height: 14px;
+  padding: 6px 12px;
+  font-size: 12px;
+  line-height: 1.42857143;
+  color: #555555;
+  background-color: #ffffff;
+  background-image: none;
+  border: 1px solid #cccccc;
+  border-radius: 0px;
+  -webkit-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+  -webkit-transition: border-color ease-in-out .15s, -webkit-box-shadow ease-in-out .15s;
+  -o-transition: border-color ease-in-out .15s, box-shadow ease-in-out .15s;
+  transition: border-color ease-in-out .15s, box-shadow ease-in-out .15s;
+}
+
+/* js grid 커스터마이징 */
+/*
+.jsgrid-table { width:100%; table-layout:fixed; border-collapse:collapse; border-spacing:0; border-left:1px solid #b8c1cc;}
+.jsgrid-table td { font-size:12px; color:#555; padding:5px 4px 5px 4px;}
+.jsgrid-header-row > th { font-size:12px; color:#333; font-weight:bold !important; text-align:center !important; padding:7px 4px 5px 4px;}
+.jsgrid, .jsgrid *, .jsgrid *:before, .jsgrid *:after {
+    box-sizing: content-box !important;
+}
+.jsgrid-filter-row input,
+.jsgrid-filter-row textarea,
+.jsgrid-filter-row select,
+.jsgrid-edit-row input,
+.jsgrid-edit-row textarea,
+.jsgrid-edit-row select,
+.jsgrid-insert-row input,
+.jsgrid-insert-row textarea,
+.jsgrid-insert-row select {
+    width: 90%;
+    padding: 1px 1px !important;
+}
+*/
+
+/* js grid theme 커스터마이징 */
+/*
+.jsgrid-edit-row > td {
+    border: 1px solid #e9e9e9;
+}
+.jsgrid-header-sortable:hover {
+    cursor: pointer;
+    background: #e2e8f0;
+}
+.jsgrid-grid-body td { border:1px solid #b8c1cc;}
+.jsgrid-header-row > th { background:#e2e8f0; border:1px solid #b8c1cc;}
+.jsgrid-selected-row > td {
+    background: #d3e9cf;
+    border-color: #b8c1cc;
+}
+*/
+
+select:disabled {
+	background-color: #d7d7d7;
+}
+}

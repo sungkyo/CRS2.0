@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<crs:CRS_OECD 
+xsi:schemaLocation="urn:oecd:ties:crs:v2 CrsXML_v2.0.xsd" 
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xmlns:crs="urn:oecd:ties:crs:v2" 
+xmlns:stf="urn:oecd:ties:stf:v5" 
+xmlns="urn:oecd:ties:commontypesfatcacrs:v2" 
+xmlns:ftc="urn:oecd:ties:fatca:v2"
+version="2.0">
+	<crs:MessageSpec>
+		<crs:SendingCompanyIN>01PBK4.99999.SL.410</crs:SendingCompanyIN>
+		<crs:TransmittingCountry>KR</crs:TransmittingCountry>
+		<crs:ReceivingCountry></crs:ReceivingCountry><!--수취국가 코드-->
+		<crs:MessageType>CRS</crs:MessageType>
+		<crs:Warning></crs:Warning>
+		<crs:Contact></crs:Contact>
+		<crs:MessageRefId></crs:MessageRefId><!-- ex 01PBK4.99999.SL.410_0001 -->
+		<crs:MessageTypeIndic>CRS701</crs:MessageTypeIndic>
+		<crs:CorrMessageRefId></crs:CorrMessageRefId>
+		<crs:ReportingPeriod></crs:ReportingPeriod><!-- YYYY-MM-DD -->
+		<crs:Timestamp></crs:Timestamp><!-- YYYY-MM-DD'T'hh:mm:ss -->
+	</crs:MessageSpec>
+	<crs:CrsBody>
+		<crs:ReportingFI>
+			<crs:ResCountryCode>KR</crs:ResCountryCode>
+			<crs:IN INType="GIIN" issuedBy="US"></crs:IN>
+			<crs:Name nameType="OECD207"></crs:Name>
+			<crs:Address legalAddressType="OECD301">
+				<CountryCode>KR</CountryCode>
+				<AddressFree></AddressFree>
+			</crs:Address>
+			<crs:DocSpec>
+				<stf:DocTypeIndic>OECD1</stf:DocTypeIndic>
+				<stf:DocRefId></stf:DocRefId><!-- MessageRefId_xx16 / ex 01PBK4.99999.SL.410_0001_FIDoc001 -->
+				<stf:CorrMessageRefId></stf:CorrMessageRefId>
+				<stf:CorrDocRefId></stf:CorrDocRefId>
+			</crs:DocSpec>
+		</crs:ReportingFI>
+		 
+		<crs:ReportingGroup>
+			<!-- 
+			<crs:AccountReport></crs:AccountReport>
+			 -->
+		</crs:ReportingGroup>
+	</crs:CrsBody>
+	
+</crs:CRS_OECD>

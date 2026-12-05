@@ -1,0 +1,1347 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="target">
+	
+
+	<select id="selectDual" parameterType="map" resultType="map">
+		/**target.selectDual*/
+		SELECT 'TEST' AS TEST FROM DUAL
+	</select>
+
+	<select id="selectBrchList" parameterType="map" resultType="map">
+		/**target.selectBrchList*/
+		<include refid="base.pagingHeader" />
+		SELECT A.RPT_YM,
+		       A.RPT_TRTY_DSCD,
+		       A.CUST_NO,
+		       A.CNTRY_CD,
+		       A.LST_ACC_NO,
+		       A.DDLG_BRCH_CD,
+		       A.PRV_DDLG_BRCH_CD,
+		       A.DDLG_BRCH_CHG_YN,
+		       A.CUST_KIND,
+		       A.NW_PRX_YN,
+		       A.RMND_BS_DT,
+		       B.CUST_NM,
+		       A.CLSN_YN,
+		       DATE_FORMAT(STR_TO_DATE(A.RPT_YM, '%Y%m'), '%Y-%m')          AS RPT_YM_NM,
+		       FN_FC_CODE('GD_M_DDLG.RPT_TRTY_DSCD', A.RPT_TRTY_DSCD) AS RPT_TRTY_DSCD_NM,
+		       FN_FC_CODE('700', TRIM(A.CNTRY_CD))                    AS CNTRY_CD_NM,
+		       FN_FC_CODE('701', A.CUST_KIND)                         AS CUST_KIND_NM,
+		       DATE_FORMAT(STR_TO_DATE(A.RMND_BS_DT, '%Y%m%d'), '%Y-%m-%d') AS RMND_BS_DT_NM,
+		       (SELECT S1.DPT_NM FROM CZ035C00 S1 WHERE S1.ENDT >= NOW()  AND  S1.DPT_CD = A.DDLG_BRCH_CD) AS DDLG_BRCH_NM, 		
+		       (SELECT S1.DPT_NM FROM CZ035C00 S1 WHERE S1.ENDT >= NOW()  AND  S1.DPT_CD = A.PRV_DDLG_BRCH_CD) AS PRV_DDLG_BRCH_NM,
+		       A.DDLG_MG_EMP,
+		       C.EMP_NM                                               AS DDLG_MG_EMP_NM,
+		       A.PRV_DDLG_MG_EMP,
+		       D.EMP_NM                                               AS PRV_DDLG_MG_EMP_NM
+		FROM   TB_GD_M_DDLG A
+           ,   TB_GD_M_CUST B
+           ,   TB_COAM_USER C
+           ,   TB_COAM_USER D
+		WHERE  A.CUST_NO          = B.CUST_NO
+		AND    A.DDLG_MG_EMP      = C.EMP_NO
+		AND    A.PRV_DDLG_MG_EMP  = D.EMP_NO
+		AND    A.RPT_YM           = #{s_rpt_ym}
+		
+		<if test="s_rpt_trty_dscd != null and s_rpt_trty_dscd != ''">
+		AND A.RPT_TRTY_DSCD = #{s_rpt_trty_dscd}
+		</if>
+		
+		<if test="s_cntry_cd != null and s_cntry_cd != ''">
+		AND A.CNTRY_CD = #{s_cntry_cd}
+		</if>
+		
+		<if test="s_ddlg_brch_cd != null and s_ddlg_brch_cd != ''">
+		AND A.DDLG_BRCH_CD = #{s_ddlg_brch_cd}
+		</if>
+		
+		<if test="s_ddlg_brch_chg_yn != null and s_ddlg_brch_chg_yn != ''">
+		AND A.DDLG_BRCH_CHG_YN = #{s_ddlg_brch_chg_yn}
+		</if>
+		
+		<if test="s_cust_kind != null and s_cust_kind != ''">
+		AND A.CUST_KIND = #{s_cust_kind}
+		</if>
+		
+		<if test="s_cust_no != null and s_cust_no != ''">
+		AND A.CUST_NO = #{s_cust_no}
+		</if>
+		
+		<if test="s_cust_nm != null and s_cust_nm != ''">
+		AND B.CUST_NM LIKE CONCAT('%', #{s_cust_nm}, '%')
+		</if>
+
+		<if test="s_ac_no != null and s_ac_no != ''">
+		AND A.LST_ACC_NO = #{s_ac_no}
+		</if>
+				
+		ORDER BY B.CUST_NM ASC
+		
+		<include refid="base.pagingFooter" />
+	</select>
+	
+	
+	<select id="selectBrchListE" parameterType="map" resultType="map">
+		/**target.selectBrchListE*/
+		SELECT 1 AS TNO     , T1.*                                                                                  
+		FROM   ( 
+		SELECT A.RPT_YM,
+		       A.RPT_TRTY_DSCD,
+		       A.CUST_NO,
+		       A.CNTRY_CD,
+		       A.LST_ACC_NO,
+		       A.DDLG_BRCH_CD,
+		       A.PRV_DDLG_BRCH_CD,
+		       A.DDLG_BRCH_CHG_YN,
+		       A.CUST_KIND,
+		       A.NW_PRX_YN,
+		       A.RMND_BS_DT,
+		       B.CUST_NM,
+		       A.CLSN_YN,
+		       DATE_FORMAT(STR_TO_DATE(A.RPT_YM, '%Y%m'), '%Y-%m')          AS RPT_YM_NM,
+		       FN_FC_CODE('GD_M_DDLG.RPT_TRTY_DSCD', A.RPT_TRTY_DSCD) AS RPT_TRTY_DSCD_NM,
+		       FN_FC_CODE('700', TRIM(A.CNTRY_CD))                    AS CNTRY_CD_NM,
+		       FN_FC_CODE('701', A.CUST_KIND)                         AS CUST_KIND_NM,
+		       DATE_FORMAT(STR_TO_DATE(A.RMND_BS_DT, '%Y%m%d'), '%Y-%m-%d') AS RMND_BS_DT_NM,
+		       (SELECT S1.DPT_NM FROM CZ035C00 S1 WHERE S1.ENDT >= NOW()  AND  S1.DPT_CD = A.DDLG_BRCH_CD) AS DDLG_BRCH_NM, 		
+		       (SELECT S1.DPT_NM FROM CZ035C00 S1 WHERE S1.ENDT >= NOW()  AND  S1.DPT_CD = A.PRV_DDLG_BRCH_CD) AS PRV_DDLG_BRCH_NM,
+		       A.DDLG_MG_EMP,
+		       C.EMP_NM                                               AS DDLG_MG_EMP_NM,
+		       A.PRV_DDLG_MG_EMP,
+		       D.EMP_NM                                               AS PRV_DDLG_MG_EMP_NM
+		FROM   TB_GD_M_DDLG A
+           ,   TB_GD_M_CUST B
+           ,   TB_COAM_USER C
+           ,   TB_COAM_USER D
+		WHERE  A.CUST_NO          = B.CUST_NO
+		AND    A.DDLG_MG_EMP      = C.EMP_NO
+		AND    A.PRV_DDLG_MG_EMP  = D.EMP_NO
+		AND    A.RPT_YM           = #{s_rpt_ym}
+		
+		<if test="s_rpt_trty_dscd != null and s_rpt_trty_dscd != ''">
+		AND A.RPT_TRTY_DSCD = #{s_rpt_trty_dscd}
+		</if>
+		
+		<if test="s_cntry_cd != null and s_cntry_cd != ''">
+		AND A.CNTRY_CD = #{s_cntry_cd}
+		</if>
+		
+		<if test="s_ddlg_brch_cd != null and s_ddlg_brch_cd != ''">
+		AND A.DDLG_BRCH_CD = #{s_ddlg_brch_cd}
+		</if>
+		
+		<if test="s_ddlg_brch_chg_yn != null and s_ddlg_brch_chg_yn != ''">
+		AND A.DDLG_BRCH_CHG_YN = #{s_ddlg_brch_chg_yn}
+		</if>
+		
+		<if test="s_cust_kind != null and s_cust_kind != ''">
+		AND A.CUST_KIND = #{s_cust_kind}
+		</if>
+		
+		<if test="s_cust_no != null and s_cust_no != ''">
+		AND A.CUST_NO = #{s_cust_no}
+		</if>
+		
+		<if test="s_cust_nm != null and s_cust_nm != ''">
+		AND B.CUST_NM LIKE CONCAT('%', #{s_cust_nm}, '%')
+		</if>
+
+		<if test="s_ac_no != null and s_ac_no != ''">
+		AND A.LST_ACC_NO = #{s_ac_no}
+		</if>
+				
+		ORDER BY B.CUST_NM ASC
+		)
+		       T1
+	</select>
+	
+	<update id="updateBrch" parameterType="map">
+		/**ready.updateCntry*/
+		UPDATE TB_GD_M_DDLG
+		SET    DDLG_BRCH_CD     = #{s_brch_cd},
+			   PRV_DDLG_BRCH_CD = #{prv_ddlg_brch_cd},
+		       DDLG_BRCH_CHG_YN = #{ddlg_brch_chg_yn},
+			   DDLG_MG_EMP      = #{s_emp_no},
+			   PRV_DDLG_MG_EMP  = #{prv_ddlg_mg_emp},
+		       LT_ID         	= #{in_all_empno},
+		       LT_DT         	= DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+		WHERE  CUST_NO          = #{cust_no}
+		AND    RPT_YM           = #{rpt_ym} 
+	</update>
+
+
+	<select id="selectTargetList" parameterType="map" resultType="map">
+		/**target.selectTargetList*/
+		
+		<include refid="base.pagingHeader" />
+		SELECT 	A.RPT_YM,
+		       	A.CUST_NO,
+		       	A.RPT_TRTY_DSCD,
+		       	A.CNTRY_CD,
+		       	A.LST_ACC_NO,
+		       	A.CUST_KIND,
+		       	A.DDLG_BRCH_CD,
+		       	A.DDLG_XCN_RQS_STCD,
+		       	A.ACT_AMT_DSCD,
+		        A.CLSN_YN,
+		       	B.CUST_NM,
+		       	B.MBL_NO,
+		       	B.TEL_NO,
+		       	B.EMAIL,
+		       	B.HOME_POST,
+		       	C.DDLG_XCN_RQS_RSN,
+		       	D.SNDG_MDCD,
+		       	D.CNTC_RGS_DT,
+		       	IFNULL(D.CNCT_CNT, 0) AS CNCT_CNT,
+		       	B.HOME_ADDR,
+		       	B.HOME_DTL_ADDR,
+		       	F.PRCH_TLNM,
+		       	DATE_FORMAT(STR_TO_DATE(A.RPT_YM, '%Y%m'), '%Y-%m') AS RPT_YM_NM,
+		       	DATE_FORMAT(STR_TO_DATE(D.CNTC_RGS_DT, '%Y%m%d'), '%Y-%m-%d') AS CNTC_RGS_DT_NM,
+		       	FN_FC_CODE('700', A.CNTRY_CD) AS CNTRY_CD_NM, 									
+				FN_FC_CODE('701', A.CUST_KIND) AS CUST_KIND_NM, 								
+		       	FN_FC_CODE('GD_M_DDLG.RPT_TRTY_DSCD', A.RPT_TRTY_DSCD) AS RPT_TRTY_DSCD_NM, 	
+				FN_FC_CODE('707', TRIM(B.NW_PRX_YN)) AS NW_PRX_YN_NM, 							
+				FN_FC_CODE('GD_M_DDLG.ACT_AMT_DSCD', A.ACT_AMT_DSCD) AS ACT_AMT_DSCD_NM, 		
+				FN_FC_CODE('GD_M_DDLG.CBC_CNFM_DSCD', A.CBC_CNFM_DSCD) AS CBC_CNFM_DSCD_NM, 	
+				FN_FC_CODE('GD_M_DDLG.DCM_CNFM_DSCD', A.DCM_CNFM_DSCD) AS DCM_CNFM_DSCD_NM, 	
+				FN_FC_CODE('GD_M_DDLG.CUST_RTL_OPNN_DSCD', A.CUST_RTL_OPNN_DSCD) AS CUST_RTL_OPNN_DSCD_NM, 
+				FN_FC_CODE('GD_M_DDLG.CNWR_PSN_DSCD', A.CNWR_PSN_DSCD) AS CNWR_PSN_DSCD_NM, 	
+				FN_FC_CODE('GD_M_DDLG.DDLG_CPLT_DSCD', A.DDLG_CPLT_DSCD) AS DDLG_CPLT_DSCD_NM, 	
+				FN_FC_CODE('GD_M_DDLG.DDLG_CPLT_YN', A.DDLG_CPLT_YN) AS DDLG_CPLT_YN_NM, 		
+				FN_FC_CODE('GD_M_DDLG.DDLG_RSL_DSCD', A.DDLG_RSL_DSCD) AS DDLG_RSL_DSCD_NM, 	
+				FN_FC_CODE('GD_M_DDLG.CLSN_YN', A.CLSN_YN) AS CLSN_YN_NM, 						
+				FN_FC_CODE('GD_M_DDLG.DDLG_XCN_RQS_STCD', A.DDLG_XCN_RQS_STCD) AS DDLG_XCN_RQS_STCD_NM, 
+				FN_FC_CODE('GD_L_DDLG_CUST_CNCT.SNDG_MDCD', D.SNDG_MDCD) AS SNDG_MDCD_NM, 		
+				E.EMP_NM                                                 AS DDLG_MG_EMP_NM, 	
+		        (SELECT S1.DPT_NM FROM CZ035C00 S1 WHERE S1.ENDT >= NOW()  AND  S1.DPT_CD = A.DDLG_BRCH_CD) AS DDLG_BRCH_NM, 
+		        (SELECT TO_CHAR(STR_TO_DATE(MIN(CNTC_RGS_DT),'YYYYMMDD'),'YYYY-MM-DD') FROM TB_GD_L_DDLG_CUST_CNCT S1 WHERE S1.RPT_YM = A.RPT_YM AND S1.CUST_NO = A.CUST_NO) AS MIN_CNTC_RGS_DT_NM 	
+		FROM   TB_GD_M_DDLG A LEFT OUTER JOIN TB_GD_M_CUST B
+		ON A.CUST_NO = B.CUST_NO
+		LEFT OUTER JOIN TB_COAM_USER E
+		ON A.DDLG_MG_EMP      = E.EMP_NO
+		LEFT OUTER JOIN TB_GD_M_XCN_RQS C
+		ON A.RPT_YM = C.RPT_YM
+		AND A.CUST_NO = C.CUST_NO
+		LEFT OUTER JOIN ( SELECT T1.SNDG_MDCD,
+		                         T1.CNTC_RGS_DT,
+		                         T1.RPT_YM,
+		                         T1.CUST_NO,
+		                         T2.CNCT_CNT
+		                    FROM TB_GD_L_DDLG_CUST_CNCT T1 INNER JOIN (SELECT 
+		                                                                  TS1.RPT_YM,
+		                                                                  TS1.CUST_NO,
+		                                                                  MAX(TS1.SNO) AS SNO,
+		                                                                  COUNT(TS1.SNO) AS CNCT_CNT
+		                                                              FROM TB_GD_L_DDLG_CUST_CNCT TS1
+		                                                              GROUP BY  TS1.RPT_YM,TS1.CUST_NO) T2
+		                  ON T1.RPT_YM = T2.RPT_YM
+		                  AND T1.CUST_NO = T2.CUST_NO  
+		                  AND T1.SNO = T2.SNO  ) D
+		ON A.RPT_YM = D.RPT_YM
+		AND A.CUST_NO = D.CUST_NO
+		LEFT OUTER JOIN TB_GD_M_DDLG_BS F
+		ON A.RPT_TRTY_DSCD = F.RPT_TRTY_DSCD
+        AND A.RPT_YM = F.RPT_YM
+		WHERE A.RPT_YM = #{s_rpt_ym}
+		
+		<if test="s_rpt_trty_dscd != null and s_rpt_trty_dscd != ''">
+		AND A.RPT_TRTY_DSCD = #{s_rpt_trty_dscd}
+		</if>
+		
+		<if test="s_cntry_cd != null and s_cntry_cd != ''">
+		AND A.CNTRY_CD = #{s_cntry_cd}
+		</if>
+		
+		<if test="s_ddlg_brch_cd != null and s_ddlg_brch_cd != ''">
+		AND A.DDLG_BRCH_CD = #{s_ddlg_brch_cd}
+		</if>
+
+		<if test="s_cust_kind != null and s_cust_kind != ''">
+		AND A.CUST_KIND = #{s_cust_kind}
+		</if>
+
+		<if test="s_nw_prx_yn != null and s_nw_prx_yn != ''">
+		AND A.NW_PRX_YN = #{s_nw_prx_yn}
+		</if>
+
+		<if test="s_ddlg_cplt_yn != null and s_ddlg_cplt_yn != ''">
+		AND A.DDLG_CPLT_YN = #{s_ddlg_cplt_yn}
+		</if>
+
+		<if test="s_ddlg_rsl_dscd != null and s_ddlg_rsl_dscd != ''">
+		AND A.DDLG_RSL_DSCD = #{s_ddlg_rsl_dscd}
+		</if>
+
+		<if test="s_ddlg_obj_yn != null and s_ddlg_obj_yn != ''">
+		AND A.DDLG_OBJ_YN = #{s_ddlg_obj_yn}
+		</if>
+
+		<if test="s_clsn_yn != null and s_clsn_yn != ''">
+		AND A.CLSN_YN = #{s_clsn_yn}
+		</if>
+		
+		<if test="s_cust_no != null and s_cust_no != ''">
+		AND A.CUST_NO = #{s_cust_no}
+		</if>
+		
+		<if test="s_cust_nm != null and s_cust_nm != ''">
+		AND B.CUST_NM LIKE CONCAT('%', #{s_cust_nm}, '%')
+		</if>
+
+		<if test="s_ac_no != null and s_ac_no != ''">
+		AND A.LST_ACC_NO = #{s_ac_no}
+		</if>
+				
+		<if test="s_ddlg_mg_emp != null and s_ddlg_mg_emp != ''">
+		AND A.DDLG_MG_EMP = #{s_ddlg_mg_emp}
+		</if>
+		
+		<if test="s_act_amt_dscd != null and s_act_amt_dscd != ''">
+		AND A.ACT_AMT_DSCD = #{s_act_amt_dscd}
+		</if>
+		
+		ORDER BY B.CUST_NM ASC 
+		<include refid="base.pagingFooter" />
+	</select>
+	
+	<select id="selectTargetExcelList" parameterType="map" resultType="map">
+		/**target.selectTargetExcelList*/
+		SELECT 1 AS TNO     , T1.*                                                                                  
+		FROM   ( 
+		SELECT 	A.RPT_YM,
+		       	A.CUST_NO,
+		       	A.RPT_TRTY_DSCD,
+		       	A.CNTRY_CD,
+		       	A.LST_ACC_NO,
+		       	A.CUST_KIND,
+		       	A.DDLG_BRCH_CD,
+		       	A.DDLG_XCN_RQS_STCD,
+		       	A.ACT_AMT_DSCD,
+		        A.CLSN_YN,
+		       	B.CUST_NM,
+		       	B.MBL_NO,
+		       	B.EMAIL,
+		       	B.HOME_POST,
+		       	C.DDLG_XCN_RQS_RSN,
+		       	D.SNDG_MDCD,
+		       	D.CNTC_RGS_DT,
+		       	IFNULL(D.CNCT_CNT, 0) AS CNCT_CNT,
+		       	B.HOME_ADDR,
+		       	B.HOME_DTL_ADDR,
+		       	DATE_FORMAT(STR_TO_DATE(A.RPT_YM, '%Y%m'), '%Y-%m') AS RPT_YM_NM,
+		       	DATE_FORMAT(STR_TO_DATE(D.CNTC_RGS_DT, '%Y%m%d'), '%Y-%m-%d') AS CNTC_RGS_DT_NM,
+		       	FN_FC_CODE('700', A.CNTRY_CD) AS CNTRY_CD_NM, 									
+				FN_FC_CODE('701', A.CUST_KIND) AS CUST_KIND_NM, 								
+		       	FN_FC_CODE('GD_M_DDLG.RPT_TRTY_DSCD', A.RPT_TRTY_DSCD) AS RPT_TRTY_DSCD_NM, 	
+				FN_FC_CODE('707', TRIM(B.NW_PRX_YN)) AS NW_PRX_YN_NM, 							
+				FN_FC_CODE('GD_M_DDLG.ACT_AMT_DSCD', A.ACT_AMT_DSCD) AS ACT_AMT_DSCD_NM, 		
+				FN_FC_CODE('GD_M_DDLG.CBC_CNFM_DSCD', A.CBC_CNFM_DSCD) AS CBC_CNFM_DSCD_NM, 
+				FN_FC_CODE('GD_M_DDLG.DCM_CNFM_DSCD', A.DCM_CNFM_DSCD) AS DCM_CNFM_DSCD_NM, 
+				FN_FC_CODE('GD_M_DDLG.CUST_RTL_OPNN_DSCD', A.CUST_RTL_OPNN_DSCD) AS CUST_RTL_OPNN_DSCD_NM, 
+				FN_FC_CODE('GD_M_DDLG.CNWR_PSN_DSCD', A.CNWR_PSN_DSCD) AS CNWR_PSN_DSCD_NM, 
+				FN_FC_CODE('GD_M_DDLG.DDLG_CPLT_DSCD', A.DDLG_CPLT_DSCD) AS DDLG_CPLT_DSCD_NM, 
+				FN_FC_CODE('GD_M_DDLG.DDLG_CPLT_YN', A.DDLG_CPLT_YN) AS DDLG_CPLT_YN_NM, 
+				FN_FC_CODE('GD_M_DDLG.DDLG_RSL_DSCD', A.DDLG_RSL_DSCD) AS DDLG_RSL_DSCD_NM, 
+				FN_FC_CODE('GD_M_DDLG.CLSN_YN', A.CLSN_YN) AS CLSN_YN_NM, 
+				FN_FC_CODE('GD_M_DDLG.DDLG_XCN_RQS_STCD', A.DDLG_XCN_RQS_STCD) AS DDLG_XCN_RQS_STCD_NM, 
+				FN_FC_CODE('GD_L_DDLG_CUST_CNCT.SNDG_MDCD', D.SNDG_MDCD) AS SNDG_MDCD_NM, 
+				E.EMP_NM                                                 AS DDLG_MG_EMP_NM, 
+		        (SELECT S1.DPT_NM FROM CZ035C00 S1 WHERE S1.ENDT >= NOW()  AND  S1.DPT_CD = A.DDLG_BRCH_CD) AS DDLG_BRCH_NM, 
+		        (SELECT TO_CHAR(STR_TO_DATE(MIN(CNTC_RGS_DT),'YYYYMMDD'),'YYYY-MM-DD') FROM TB_GD_L_DDLG_CUST_CNCT S1 WHERE S1.RPT_YM = A.RPT_YM AND S1.CUST_NO = A.CUST_NO) AS MIN_CNTC_RGS_DT_NM 	
+		FROM   TB_GD_M_DDLG A INNER JOIN TB_GD_M_CUST B
+		ON A.CUST_NO = B.CUST_NO
+		LEFT OUTER JOIN TB_COAM_USER E
+		ON A.DDLG_MG_EMP      = E.EMP_NO
+		LEFT OUTER JOIN TB_GD_M_XCN_RQS C
+		ON A.RPT_YM = C.RPT_YM
+		AND A.CUST_NO = C.CUST_NO
+		LEFT OUTER JOIN ( SELECT T1.SNDG_MDCD,
+		                         T1.CNTC_RGS_DT,
+		                         T1.RPT_YM,
+		                         T1.CUST_NO,
+		                         T2.CNCT_CNT
+		                    FROM TB_GD_L_DDLG_CUST_CNCT T1 INNER JOIN (SELECT 
+		                                                                  TS1.RPT_YM,
+		                                                                  TS1.CUST_NO,
+		                                                                  MAX(TS1.SNO) AS SNO,
+		                                                                  COUNT(TS1.SNO) AS CNCT_CNT
+		                                                              FROM TB_GD_L_DDLG_CUST_CNCT TS1
+		                                                              GROUP BY  TS1.RPT_YM,TS1.CUST_NO) T2
+		                  ON T1.RPT_YM = T2.RPT_YM
+		                  AND T1.CUST_NO = T2.CUST_NO  
+		                  AND T1.SNO = T2.SNO  ) D
+		ON A.RPT_YM = D.RPT_YM
+		AND A.CUST_NO = D.CUST_NO
+		WHERE A.RPT_YM = #{s_rpt_ym}
+		
+		<if test="s_rpt_trty_dscd != null and s_rpt_trty_dscd != ''">
+		AND A.RPT_TRTY_DSCD = #{s_rpt_trty_dscd}
+		</if>
+		
+		<if test="s_cntry_cd != null and s_cntry_cd != ''">
+		AND A.CNTRY_CD = #{s_cntry_cd}
+		</if>
+		
+		<if test="s_ddlg_brch_cd != null and s_ddlg_brch_cd != ''">
+		AND A.DDLG_BRCH_CD = #{s_ddlg_brch_cd}
+		</if>
+
+		<if test="s_cust_kind != null and s_cust_kind != ''">
+		AND A.CUST_KIND = #{s_cust_kind}
+		</if>
+
+		<if test="s_nw_prx_yn != null and s_nw_prx_yn != ''">
+		AND A.NW_PRX_YN = #{s_nw_prx_yn}
+		</if>
+
+		<if test="s_ddlg_cplt_yn != null and s_ddlg_cplt_yn != ''">
+		AND A.DDLG_CPLT_YN = #{s_ddlg_cplt_yn}
+		</if>
+
+		<if test="s_ddlg_rsl_dscd != null and s_ddlg_rsl_dscd != ''">
+		AND A.DDLG_RSL_DSCD = #{s_ddlg_rsl_dscd}
+		</if>
+
+		<if test="s_ddlg_obj_yn != null and s_ddlg_obj_yn != ''">
+		AND A.DDLG_OBJ_YN = #{s_ddlg_obj_yn}
+		</if>
+
+		<if test="s_clsn_yn != null and s_clsn_yn != ''">
+		AND A.CLSN_YN = #{s_clsn_yn}
+		</if>
+		
+		<if test="s_cust_no != null and s_cust_no != ''">
+		AND A.CUST_NO = #{s_cust_no}
+		</if>
+		
+		<if test="s_cust_nm != null and s_cust_nm != ''">
+		AND B.CUST_NM LIKE CONCAT('%', #{s_cust_nm}, '%')
+		</if>
+
+		<if test="s_ac_no != null and s_ac_no != ''">
+		AND A.LST_ACC_NO = #{s_ac_no}
+		</if>
+				
+		<if test="s_ddlg_mg_emp != null and s_ddlg_mg_emp != ''">
+		AND A.DDLG_MG_EMP = #{s_ddlg_mg_emp}
+		</if>
+		
+		<if test="s_act_amt_dscd != null and s_act_amt_dscd != ''">
+		AND A.ACT_AMT_DSCD = #{s_act_amt_dscd}
+		</if>
+		
+		ORDER BY B.CUST_NM ASC 
+		 )
+		       T1
+	</select>
+	
+	<insert id="insertCnct" parameterType="map">
+		/**target.insertCnct*/
+		INSERT
+		INTO   TB_GD_L_DDLG_CUST_CNCT
+		       (
+		              SNO,
+		              RPT_YM,
+		              CUST_NO,
+		              SNDG_MDCD,
+		              CNTC_RGS_DT,
+		              FST_ID,
+		              FST_DT,
+		              LT_ID,
+		              LT_DT
+		       )
+		       VALUES
+		       (
+		              (SELECT  IFNULL(MAX(SNO), 0) + 1 FROM  TB_GD_L_DDLG_CUST_CNCT WHERE CUST_NO = #{cust_no} AND RPT_YM = #{rpt_ym}) ,
+		              #{rpt_ym},
+		              #{cust_no},
+		              #{sndg_mdcd},
+		              REPLACE(#{cntc_rgs_dt}, '-', ''),
+		              #{in_all_empno},
+		              DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'),
+		              #{in_all_empno},
+		              DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+		       )
+			       
+	</insert>
+	
+	
+	<insert id="insertXcnRqs" parameterType="map">
+		/**target.insertXcnRqs*/
+		INSERT
+		INTO   TB_GD_M_XCN_RQS
+		       (
+		              RPT_YM,
+		              CUST_NO,
+		              CNTRY_CD,
+		              RPT_TRTY_DSCD,
+		              DDLG_XCN_RQS_RSN,
+		              FST_ID,
+		              FST_DT,
+		              LT_ID,
+		              LT_DT
+		       )
+		       VALUES
+		       (
+		       		  #{rpt_ym},
+		              #{cust_no},
+		              #{cntry_cd},
+		              #{rpt_trty_dscd},
+		              #{ddlg_xcn_rqs_rsn},
+		              #{in_all_empno},
+		              DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'),
+		              #{in_all_empno},
+		              DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+		       )
+	</insert>
+	
+	<delete id="deleteXcnRqs" parameterType="map">
+		/**target.deleteXcnRqs*/
+		DELETE FROM TB_GD_M_XCN_RQS
+		WHERE  RPT_YM = #{rpt_ym}
+		AND    CUST_NO = #{cust_no}
+	</delete>
+	
+	
+	<select id="selectCustInfo" parameterType="map" resultType="map">
+		/**target.selectCustInfo*/
+		SELECT A.RPT_YM,																				  
+		       A.RPT_TRTY_DSCD,																			  
+		       A.CUST_NO,																				  
+		       A.CNTRY_CD,																				  
+		       B.BIRTH_DT,							
+		       B.MBL_NO,
+		       B.EMAIL,
+		       B.HOME_POST,
+		       B.HOME_ADDR,
+		       B.HOME_DTL_ADDR,
+		       B.OFFICE_POST,
+			   B.OFFICE_ADDR,
+			   B.OFFICE_DTL_ADDR,
+		       B.ADDR_CNTRY_CD,
+		       B.BZR_NO,
+		       B.CP_NO,
+		       FN_FC_CODE('700', A.CNTRY_CD)                                    AS CNTRY_CD_NM,           
+		       FN_FC_CODE('700', B.ADDR_CNTRY_CD)                               AS ADDR_CNTRY_CD_NM,      
+		       FN_FC_CODE('701', A.CUST_KIND)                                   AS CUST_KIND_NM,          
+		       FN_FC_CODE('GD_M_DDLG.RPT_TRTY_DSCD', A.RPT_TRTY_DSCD)           AS RPT_TRTY_DSCD_NM,      
+		       FN_FC_CODE('707', TRIM(B.NW_PRX_YN))                             AS NW_PRX_YN_NM,          
+		       FN_FC_CODE('GD_M_DDLG.ACT_AMT_DSCD', A.ACT_AMT_DSCD)             AS ACT_AMT_DSCD_NM,       
+		       FN_FC_CODE('GD_M_DDLG.CBC_CNFM_DSCD', A.CBC_CNFM_DSCD)           AS CBC_CNFM_DSCD_NM,      
+		       FN_FC_CODE('GD_M_DDLG.DCM_CNFM_DSCD', A.DCM_CNFM_DSCD)           AS DCM_CNFM_DSCD_NM,      
+		       FN_FC_CODE('GD_M_DDLG.CUST_RTL_OPNN_DSCD', A.CUST_RTL_OPNN_DSCD) AS CUST_RTL_OPNN_DSCD_NM, 
+		       FN_FC_CODE('GD_M_DDLG.CNWR_PSN_DSCD', A.CNWR_PSN_DSCD)           AS CNWR_PSN_DSCD_NM,      
+		       FN_FC_CODE('GD_M_DDLG.DDLG_CPLT_DSCD', A.DDLG_CPLT_DSCD)         AS DDLG_CPLT_DSCD_NM,     
+		       FN_FC_CODE('GD_M_DDLG.DDLG_CPLT_YN', A.DDLG_CPLT_YN)             AS DDLG_CPLT_YN_NM,       
+		       FN_FC_CODE('GD_M_DDLG.DDLG_RSL_DSCD', A.DDLG_RSL_DSCD)           AS DDLG_RSL_DSCD_NM,      
+		       FN_FC_CODE('GD_M_DDLG.CLSN_YN', A.CLSN_YN)                       AS CLSN_YN_NM,            
+		       FN_FC_CODE('GD_M_DDLG.DDLG_XCN_RQS_STCD', A.DDLG_XCN_RQS_STCD)   AS DDLG_XCN_RQS_STCD_NM,  
+		       (SELECT S1.DPT_NM
+		       FROM    CZ035C00 S1
+		       WHERE   S1.ENDT  >= NOW()
+		       AND     S1.DPT_CD = A.DDLG_BRCH_CD
+		       )
+		       AS DDLG_BRCH_NM 
+		FROM   TB_GD_M_DDLG A
+		       INNER JOIN TB_GD_M_CUST B
+		       ON     A.CUST_NO = B.CUST_NO
+        <if test="s_ac_no != null and s_ac_no != ''">
+               INNER JOIN (
+                    SELECT  AA.CUST_ID, AB.AC_NO
+                    FROM  BA001M00 AA
+                        ,BA002M00 AB
+                    WHERE  
+                    AB.AC_NO = #{s_ac_no}
+                    AND  AA.ENC_RNMN = AB.ENC_RNMN
+                    <choose>
+                        <when test="s_cust_kind == 'PERSON'">
+                            AND  AB.AC_TP IN ('1', '3')   
+                        </when>
+                        <otherwise>
+                            AND  AB.AC_TP IN ('2', '4')   
+                        </otherwise>
+                    </choose>
+                ) C
+                ON A.CUST_NO = C.CUST_ID
+        </if>
+		WHERE  A.RPT_YM         = #{s_rpt_ym}
+		<if test="s_cust_no != null and s_cust_no != ''">
+		AND    A.CUST_NO        = #{s_cust_no}
+		</if>
+		<if test="s_cust_nm != null and s_cust_nm != ''">
+		AND    B.CUST_NM        = #{s_cust_nm}
+		</if>
+		<if test="s_ddlg_brch_cd != null and s_ddlg_brch_cd != ''">
+		AND    A.DDLG_BRCH_CD   = #{s_ddlg_brch_cd}
+		</if>
+		
+       <choose>
+	   		<when test="s_cust_kind == 'PERSON'">
+		    	AND A.CUST_KIND IN ('1', '3')	
+	   		</when>
+	   		<otherwise>
+		    	AND A.CUST_KIND IN ('2', '4')	
+	   		</otherwise>
+	   </choose>
+		
+		LIMIT 1
+	</select>
+
+	<select id="selectDdlgList" parameterType="map" resultType="map">
+		/**target.selectDdlgList*/
+		  SELECT T1.*,
+		         1 AS TNO,                                                                                       
+					  (
+					  	CASE WHEN (T1.CUST_KIND IN ('1', '3') AND T1.ACT_AMT_DSCD = '2')	
+					  			 THEN  DCM_CNFM_DSCD_NM || ',' || CUST_RTL_OPNN_DSCD_NM || ',' || CNWR_PSN_DSCD_NM
+					         ELSE DCM_CNFM_DSCD_NM 
+					    END
+					  ) AS DDLG_TXT																																												 
+		  FROM   ( SELECT  A.RPT_YM,                                                                                 
+		                  A.RPT_TRTY_DSCD,                                                                           
+		                  A.CUST_NO,                                                                                 
+		                  A.RMND_BS_DT,                                                                              
+		                  A.DDLG_CPLT_DT,                                                                            
+		                  A.DDLG_RSL_DSCD,                                                                           
+		                  A.CUST_KIND,                                                                               
+		                  A.ACT_AMT_DSCD,                                                                            
+		                  DATE_FORMAT(STR_TO_DATE(A.RMND_BS_DT, '%Y%m%d'), '%Y-%m-%d')           AS RMND_BS_DT_NM,         
+		                  DATE_FORMAT(STR_TO_DATE(A.DDLG_CPLT_DT, '%Y%m%d'), '%Y-%m-%d')         AS DDLG_CPLT_DT_NM,       
+		                  FN_FC_CODE('GD_M_DDLG.DDLG_RSL_DSCD', A.DDLG_RSL_DSCD)           AS DDLG_RSL_DSCD_NM,      
+		                  FN_FC_CODE('GD_M_DDLG.DCM_CNFM_DSCD', A.DCM_CNFM_DSCD)           AS DCM_CNFM_DSCD_NM,      
+		                  FN_FC_CODE('GD_M_DDLG.CUST_RTL_OPNN_DSCD', A.CUST_RTL_OPNN_DSCD) AS CUST_RTL_OPNN_DSCD_NM, 
+		                  FN_FC_CODE('GD_M_DDLG.CNWR_PSN_DSCD', A.CNWR_PSN_DSCD)           AS CNWR_PSN_DSCD_NM,      
+		                  (SELECT S1.DPT_NM
+		                  FROM    CZ035C00 S1
+		                  WHERE   S1.ENDT  >= NOW()
+		                  AND     S1.DPT_CD = A.DDLG_BRCH_CD
+		                  )
+		                  AS DDLG_BRCH_NM 
+		         FROM     TB_GD_M_DDLG A
+		         WHERE    A.CUST_NO = #{s_cust_no}
+		         AND      A.RPT_YM NOT LIKE '99%'
+		         ORDER BY A.RPT_YM ASC
+		         )
+		         T1
+	</select>
+
+	<select id="selectRptList" parameterType="map" resultType="map">
+		/**target.selectRptList*/
+		SELECT T1.*,
+		       '' AS RPT_TXT,                                                                    
+		       1 AS TNO                                                                     
+		FROM   ( SELECT  A.RPT_YM,                                                               
+		                A.RPT_TRTY_DSCD,                                                         
+		                A.CUST_NO,                                                               
+		                A.RPT_OBJ_YN,                                                            
+		                A.RMND_BS_DT,                                                            
+		                DATE_FORMAT(STR_TO_DATE(A.RMND_BS_DT, '%Y%m%d'), '%Y-%m-%d')                  AS RMND_BS_DT_NM, 
+		                DATE_FORMAT(STR_TO_DATE(C.MSG_DTTM, '%Y%m%d%H%i%s'), '%Y-%m-%d %H:%i:%s') AS MSG_DTTM_NM    
+		       FROM     TB_GD_M_DDLG A
+		                INNER JOIN TB_GD_M_RPT_RSL_CUST B
+		                ON       A.CUST_NO       = B.CUST_NO
+		                AND      A.RPT_YM        = B.RPT_YM
+		                AND      A.RPT_TRTY_DSCD = B.RPT_TRTY_DSCD
+		                AND      A.CNTRY_CD      = B.CNTRY_CD
+		                INNER JOIN TB_GD_M_RPT_RSL C
+		                ON       B.RPT_YM        = C.RPT_YM
+		                AND      B.RPT_TRTY_DSCD = C.RPT_TRTY_DSCD
+		                AND      B.CNTRY_CD      = C.CNTRY_CD
+		                AND      B.MSG_NO        = C.MSG_NO
+		                AND      B.AMN_MSG_NO    = C.AMN_MSG_NO
+		       WHERE    A.CUST_NO                = #{s_cust_no}
+		       AND      A.RPT_OBJ_YN             = 'Y' 
+		       ORDER BY A.RPT_YM ASC
+		       )
+		       T1
+	</select>
+
+	<select id="selectCbcList" parameterType="map" resultType="map">
+		/**target.selectCbcList*/
+		SELECT T1.*,
+		       1 AS TNO                                                                                        
+		FROM   ( SELECT  A.RPT_YM,                                                                                  
+		                A.RPT_TRTY_DSCD,                                                                            
+		                A.CUST_NO,                                                                                  
+		                A.RMND_BS_DT,                                                                               
+		                B.DDLG_CBC_ASM_DSCD,																		
+		                B.DDLG_CBC_ASM_CTS,                                                                         
+		                DATE_FORMAT(STR_TO_DATE(A.RMND_BS_DT, '%Y%m%d'), '%Y-%m-%d')             AS RMND_BS_DT_NM,        
+		                FN_FC_CODE('701', A.CUST_KIND)                                     AS CUST_KIND_NM          
+		       FROM     TB_GD_M_DDLG A
+		                INNER JOIN TB_GD_L_DDLG_CBC B
+		                ON       A.CUST_NO = B.CUST_NO
+		                AND      A.RPT_YM  = B.RPT_YM
+		       WHERE    A.CUST_NO          = #{s_cust_no}
+		       ORDER BY B.RPT_YM,
+		                B.SNO ASC
+		       )
+		       T1
+	</select>
+
+	<select id="selectAccList" parameterType="map" resultType="map">
+		/**target.selectAccList*/
+		SELECT 
+		 	T1.*,
+		 	1 AS TNO
+		FROM (
+				SELECT A.ACC_NO,
+				       A.CUST_NO,
+				       A.RPT_YM,
+				       A.OPN_DT,
+				       A.CNCL_DT,
+				       A.REG_BRCH_CD,
+				       A.ACC_STAT,
+				       A.MG_BRCH_CD,
+				       A.ACC_OPDT,
+				       A.ACT_EVL_RMND,
+				       A.INT_ERN_AMT,
+				       A.DVD_ERN_AMT,
+				       A.ETC_ERN_AMT,
+				       A.ASST_SLN_RDP_AMT,
+				       A.CRCD,					
+				       A.ACT_EVL_FRCR_RMND,		
+				       A.INT_ERN_FRCR_AMT,		
+				       A.DVD_ERN_FRCR_AMT,		
+				       A.ETC_ERN_FRCR_AMT,		
+				       A.ASST_SLN_RDP_FRCR_AMT,	
+				       B.GD_CD,					
+				       B.GD_NAM,				
+				       DATE_FORMAT(STR_TO_DATE(A.ACC_OPDT, '%Y%m%d'), '%Y-%m-%d') AS ACC_OPDT_NM,		
+				       DATE_FORMAT(STR_TO_DATE(A.RMND_BS_DT, '%Y%m%d'), '%Y-%m-%d') AS RMND_BS_DT_NM	
+				FROM   TB_GD_D_ACT A
+				       INNER JOIN TB_GD_MAT_PRD B
+				       ON     A.RPT_YM        = B.RPT_YM
+				       AND    A.RPT_TRTY_DSCD = B.RPT_TRTY_DSCD
+				       AND    A.LGRTP_CD      = B.LGRTP_CD
+				       AND    A.MIDTP_CD      = B.MIDTP_CD
+				       AND    A.SMTP_CD       = B.SMTP_CD
+				       AND    A.DETL_TP_CD    = B.DETL_TP_CD
+				       AND    A.PRD_DSCD      = B.PRD_DSCD
+				WHERE A.RPT_YM           = #{s_rpt_ym}
+				  AND A.RPT_TRTY_DSCD    = '01'
+				  AND A.CUST_NO          = #{s_cust_no}
+				  AND B.RPT_YN           = 'Y'
+				ORDER BY A.RPT_YM ASC
+		)T1
+	</select>
+
+	<select id="selectXcnRqsList" parameterType="map" resultType="map">
+		/**target.selectXcnRqsList*/
+		  SELECT T1.*,
+		         1 AS TNO
+		  FROM   ( SELECT  A.RPT_YM,           
+		                  A.RPT_TRTY_DSCD,     
+		                  A.CUST_NO,           
+		                  A.RMND_BS_DT,        
+		                  A.DDLG_XCN_RQS_STCD, 
+		                  B.DDLG_XCN_RQS_RSN,  
+		                  A.DDLG_XCN_RQS_DT,
+		                  A.DDLG_XCN_PRCS_DT,
+		                  DATE_FORMAT(STR_TO_DATE(A.DDLG_XCN_RQS_DT, '%Y%m%d'), '%Y-%m-%d')    AS DDLG_XCN_RQS_DT_NM,  
+		                  DATE_FORMAT(STR_TO_DATE(A.DDLG_XCN_PRCS_DT, '%Y%m%d'), '%Y-%m-%d')   AS DDLG_XCN_PRCS_DT_NM, 
+		                  DATE_FORMAT(STR_TO_DATE(A.RMND_BS_DT, '%Y%m%d'), '%Y-%m-%d')         AS RMND_BS_DT_NM,       
+		                  FN_FC_CODE('GD_M_DDLG.DDLG_XCN_RQS_STCD', A.DDLG_XCN_RQS_STCD) AS DDLG_XCN_RQS_STCD_NM 
+		         FROM     TB_GD_M_DDLG A
+		                  INNER JOIN TB_GD_M_XCN_RQS B
+		                  ON       A.RPT_YM  = B.RPT_YM
+		                  AND      A.CUST_NO = B.CUST_NO
+		         WHERE    A.CUST_NO          = #{s_cust_no}
+		         ORDER BY A.RPT_YM ASC
+		         )
+		         T1
+	</select>
+
+	<select id="selectDcmList" parameterType="map" resultType="map">
+		/**target.selectDcmList*/
+		<include refid="base.pagingHeader" />
+		SELECT SNO,                                                                                                                 
+		       CNFM_ST,                                                                                                             
+		       (SELECT S1.DPT_NM FROM CZ035C00 S1 WHERE S1.ENDT >= NOW()  AND  S1.DPT_CD = CNFM_BRCH_CD) AS CNFM_BRCH_NM,     
+		       (SELECT EMP_NM FROM TB_COAM_USER WHERE EMP_NO = CNFM_EMPNO) AS CNFM_EMPNM,                                           
+		       FN_FC_CODE('GD_L_DDLG_DCM.DDLG_DCM_ASM_DSCD', DDLG_DCM_ASM_DSCD) AS DDLG_DCM_ASM,                                    
+		       DOC_NM,                                                                                                              
+		       (SELECT EMP_NM FROM TB_COAM_USER WHERE EMP_NO = A1.LT_ID) AS LT_ID                                                   
+		FROM   TB_GD_L_DDLG_DCM A1
+		WHERE  RPT_YM             = #{s_rpt_ym}
+		AND    CUST_NO            = #{s_cust_no}
+        AND    DEL_YN             = 'N'
+		
+		ORDER BY SNO ASC
+		
+		<include refid="base.pagingFooter" />
+	</select>
+
+    <select id="selectDcmData" parameterType="map" resultType="map">
+        /**target.selectDcmData*/
+        SELECT SNO,                                                                                                                 
+               CNFM_ST,                                                                                                             
+               CNFM_BRCH_CD,                                                                                                        
+               (SELECT S1.DPT_NM FROM CZ035C00 S1 WHERE S1.ENDT >= NOW()  AND  S1.DPT_CD = CNFM_BRCH_CD) AS CNFM_BRCH_NM,     
+               CNFM_EMPNO,                                                                                                          
+               (SELECT EMP_NM FROM TB_COAM_USER WHERE EMP_NO = CNFM_EMPNO) AS CNFM_EMPNM,                                           
+               DDLG_DCM_ASM_DSCD,                                                                                                   
+               DOC_NM,                                                                                                              
+               CNFM_CTS,                                                                                                            
+               (SELECT EMP_NM FROM TB_COAM_USER WHERE EMP_NO = A1.LT_ID) AS LT_ID                                                   
+        FROM   TB_GD_L_DDLG_DCM A1
+        WHERE  RPT_YM             = #{s_rpt_ym}
+        AND    CUST_NO            = #{s_cust_no}
+        AND    SNO                = #{s_sno}
+        AND    DEL_YN             = 'N'
+    </select>
+    
+    
+    <insert id="insertDcmListData" parameterType="map">
+        /**target.insertDcmListData*/
+            INSERT
+            INTO   TB_GD_L_DDLG_DCM
+                   (
+                          RPT_YM,
+                          CUST_NO,
+                          SNO,
+                          CNFM_ST,
+                          CNFM_BRCH_CD,
+                          CNFM_EMPNO,
+                          FST_ID,
+                          FST_DT,
+                          LT_ID,
+                          LT_DT,
+                          CNFM_CTS,
+                          DEL_YN,
+                          DDLG_DCM_ASM_DSCD,
+                          DOC_NM
+                   )
+                   VALUES
+                   (
+                          #{s_rpt_ym},
+                          #{s_cust_no},
+                          (SELECT IFNULL(MAX(SNO), 0) + 1
+                          FROM TB_GD_L_DDLG_DCM
+                          WHERE RPT_YM = #{s_rpt_ym}
+                          AND CUST_NO = #{s_cust_no}
+                          ),
+                          #{cnfm_st},
+                          #{s_brch_cd},
+                          #{s_emp_no},
+                          #{in_all_empno},
+                          DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'),
+                          #{in_all_empno},
+                          DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'),
+                          #{cnfm_cts},
+                          'N',
+                          #{ddlg_dcm_asm_dscd},
+                          #{doc_nm}
+                   )
+    </insert>
+    
+    <update id="updateDcmListData" parameterType="map">
+        /**target.updateDcmListData*/
+        UPDATE TB_GD_L_DDLG_DCM
+        SET    CNFM_ST              = #{cnfm_st},
+               CNFM_BRCH_CD         = #{s_brch_cd},
+               CNFM_EMPNO           = #{s_emp_no},
+               CNFM_CTS             = #{cnfm_cts},
+               DDLG_DCM_ASM_DSCD    = #{ddlg_dcm_asm_dscd},
+               DOC_NM               = #{doc_nm},
+               LT_ID                = #{in_all_empno},
+               LT_DT                = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+        WHERE  CUST_NO              = #{s_cust_no}
+        AND    RPT_YM               = #{s_rpt_ym}
+        AND    SNO                  = #{s_sno}
+    </update>
+    
+    <update id="deleteDcmListData" parameterType="map">
+        /**target.deleteDcmListData*/
+        UPDATE TB_GD_L_DDLG_DCM
+        SET    DEL_YN           = 'Y',
+               LT_ID            = #{in_all_empno},
+               LT_DT            = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+        WHERE  RPT_YM           = #{s_rpt_ym}
+        AND    CUST_NO          = #{s_cust_no}
+        AND    SNO              = #{s_sno}
+    </update>
+
+    <select id="selectOpnmList" parameterType="map" resultType="map">
+        /**target.selectOpnmList*/
+        <include refid="base.pagingHeader" />
+        SELECT SNO,                                                                                                                 
+               CNFM_DT,                                                                                                             
+               (SELECT S1.DPT_NM FROM CZ035C00 S1 WHERE S1.ENDT >= NOW()  AND  S1.DPT_CD = CNFM_BRCH_CD) AS CNFM_BRCH_NM,     
+               (SELECT EMP_NM FROM TB_COAM_USER WHERE EMP_NO = CNFM_EMPNO) AS CNFM_EMPNM,                                           
+               FN_FC_CODE('GD_L_DDLG_OPNM.DDLG_OPNN_DSCD', DDLG_OPNN_DSCD) AS DDLG_OPNN,                                            
+               (SELECT EMP_NM FROM TB_COAM_USER WHERE EMP_NO = A1.LT_ID) AS LT_ID                                                      
+        FROM   TB_GD_L_DDLG_OPNM A1
+        WHERE  RPT_YM           = #{s_rpt_ym}
+        AND    CUST_NO          = #{s_cust_no}
+        AND    DEL_YN           = 'N'
+        
+        ORDER BY SNO ASC
+        
+        <include refid="base.pagingFooter" />
+    </select>
+
+    <select id="selectOpnmData" parameterType="map" resultType="map">
+        /**target.selectOpnmData*/
+        SELECT SNO,                                                                                                                 
+               CNFM_DT,                                                                                                             
+               CNFM_BRCH_CD,                                                                                                        
+               (SELECT S1.DPT_NM FROM CZ035C00 S1 WHERE S1.ENDT >= NOW()  AND  S1.DPT_CD = CNFM_BRCH_CD) AS CNFM_BRCH_NM,     
+               CNFM_EMPNO,                                                                                                          
+               (SELECT EMP_NM FROM TB_COAM_USER WHERE EMP_NO = CNFM_EMPNO) AS CNFM_EMPNM,                                           
+               DDLG_OPNN_DSCD,                                                                                                      
+               CNFM_CTS,                                                                                                            
+               (SELECT EMP_NM FROM TB_COAM_USER WHERE EMP_NO = A1.LT_ID) AS LT_ID                                                      
+        FROM   TB_GD_L_DDLG_OPNM A1
+        WHERE  RPT_YM             = #{s_rpt_ym}
+        AND    CUST_NO            = #{s_cust_no}
+        AND    SNO                = #{s_sno}
+        AND    DEL_YN             = 'N'
+    </select>
+    
+    
+    <insert id="insertOpnmListData" parameterType="map">
+        /**target.insertOpnmListData*/
+            INSERT
+            INTO   TB_GD_L_DDLG_OPNM
+                   (      RPT_YM,
+                          CUST_NO,
+                          SNO,
+                          CNFM_DT,
+                          CNFM_BRCH_CD,
+                          CNFM_EMPNO,
+                          FST_ID,
+                          FST_DT,
+                          LT_ID,
+                          LT_DT,
+                          CNFM_CTS,
+                          DEL_YN,
+                          DDLG_OPNN_DSCD
+                   )
+                   VALUES
+                   (
+                          #{s_rpt_ym},
+                          #{s_cust_no},
+                          (SELECT IFNULL(MAX(SNO), 0) + 1
+                          FROM TB_GD_L_DDLG_OPNM
+                          WHERE RPT_YM = #{s_rpt_ym}
+                          AND CUST_NO = #{s_cust_no}
+                          ),
+                          #{cnfm_dt},
+                          #{s_brch_cd},
+                          #{s_emp_no},
+                          #{in_all_empno},
+                          DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'),
+                          #{in_all_empno},
+                          DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'),
+                          #{cnfm_cts},
+                          'N',
+                          #{ddlg_opnn_dscd}
+                   )
+    </insert>
+    
+    <update id="updateOpnmListData" parameterType="map">
+        /**target.updateOpnmListData*/
+        UPDATE TB_GD_L_DDLG_OPNM
+        SET    CNFM_DT              = #{cnfm_dt},
+               CNFM_BRCH_CD         = #{s_brch_cd},
+               CNFM_EMPNO           = #{s_emp_no},
+               CNFM_CTS             = #{cnfm_cts},
+               DDLG_OPNN_DSCD       = #{ddlg_opnn_dscd},
+               LT_ID                = #{in_all_empno},
+               LT_DT                = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+        WHERE  CUST_NO              = #{s_cust_no}
+        AND    RPT_YM               = #{s_rpt_ym}
+        AND    SNO                  = #{s_sno}
+    </update>
+    
+    <update id="deleteOpnmListData" parameterType="map">
+        /**target.deleteOpnmListData*/
+        UPDATE TB_GD_L_DDLG_OPNM
+        SET    DEL_YN           = 'Y',
+               LT_ID            = #{in_all_empno},
+               LT_DT            = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+        WHERE  CUST_NO          = #{s_cust_no}
+        AND    RPT_YM           = #{s_rpt_ym}
+        AND    SNO              = #{s_sno}
+    </update>
+
+
+
+
+
+
+    <select id="selectCloseChkData" parameterType="map" resultType="map">
+        /**target.selectCloseChkData*/
+		SELECT 
+			   T1.RPT_YM, 	
+			   (CASE WHEN (TODAY BETWEEN DDLG_ST_DT AND DDLG_ND_DT) THEN 'Y' ELSE 'N' END) AS IS_DDLG_DT, 
+		       (SELECT COUNT(*) FROM TB_GD_M_DDLG S1 WHERE RPT_YM = T1.RPT_YM 
+               <if test="ddlg_brch_cd != null and ddlg_brch_cd != ''">
+		       AND S1.DDLG_BRCH_CD = #{ddlg_brch_cd} 
+		       </if>		       
+		       AND CLSN_YN != #{close_yn}) AS DDLG_CNT 
+		FROM   ( SELECT  S1.RPT_YM,
+		                DATE_FORMAT(NOW(), '%Y%m%d') AS TODAY,
+		                MAX(S1.DDLG_ND_DT)           AS DDLG_ND_DT,
+		                MIN(S1.DDLG_ST_DT)           AS DDLG_ST_DT
+		       FROM     TB_GD_M_DDLG_BS S1
+		       WHERE    S1.RPT_YM = #{rpt_ym}
+		       GROUP BY S1.RPT_YM
+		       )T1
+    </select>
+
+
+
+
+	<update id="updateClose" parameterType="map">
+		/**target.updateClose*/
+		UPDATE TB_GD_M_DDLG A
+		SET 
+			A.CLSN_YN = #{close_yn},
+		    A.CLSN_PRCS_EMPNO = #{in_all_empno},
+		    A.CLSN_DT = DATE_FORMAT(NOW(), '%Y%m%d'),
+		    A.RPT_OBJ_YN = IF(A.DDLG_RSL_DSCD = '0', 'N', 'Y'),
+		    A.RPT_OBJ_DSCD = '0' || A.DDLG_RSL_DSCD,
+		    A.LT_ID = #{in_all_empno},
+		    A.LT_DT = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+		WHERE  A.RPT_YM       = #{rpt_ym}
+		<if test="ddlg_brch_cd != null and ddlg_brch_cd != ''">
+		AND    A.DDLG_BRCH_CD = #{ddlg_brch_cd}	
+		</if>
+	</update>
+
+	<update id="updateCplt" parameterType="map">
+		/**target.updateCplt*/
+		UPDATE TB_GD_M_DDLG A
+		SET 
+			A.DDLG_RSL_DSCD = '2',	
+			A.DDLG_CPLT_DSCD = '2',	
+			A.DDLG_CPLT_YN = 'Y',	
+			A.DDLG_CPLT_DT = DATE_FORMAT(NOW(), '%Y%m%d'),
+		  	A.LT_ID = #{in_all_empno},
+		  	A.LT_DT = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+		WHERE A.RPT_YM = #{rpt_ym}
+		AND A.DDLG_BRCH_CD = #{ddlg_brch_cd}	
+		AND A.DDLG_CPLT_DSCD IN ('0', '1') 		
+		AND EXISTS (SELECT 1
+		            FROM   ( SELECT  S1.CUST_NO,
+		                            S1.RPT_YM,
+		                            STR_TO_DATE(DATE_FORMAT(NOW(), '%Y%m%d'), 'YYYYMMDD') - 
+		                            STR_TO_DATE(MIN(S1.CNTC_RGS_DT), 'YYYYMMDD') AS REM_DAY
+		                   FROM     TB_GD_L_DDLG_CUST_CNCT S1
+		                   WHERE    S1.RPT_YM = #{rpt_ym}
+		                   GROUP BY S1.CUST_NO,
+		                            S1.RPT_YM
+		                   )
+		                   T1
+		            WHERE  T1.REM_DAY  <![CDATA[>]]> 60		
+		            AND    T1.CUST_NO  = A.CUST_NO
+		            AND    T1.RPT_YM   = A.RPT_YM) 	
+	</update>
+
+	
+    <select id="selectDdlgBackUpList" parameterType="map" resultType="map">
+        /**target.selectDdlgBackUpList*/
+        SELECT A.RPT_YM,
+		       A.RPT_TRTY_DSCD,
+		       A.CUST_NO,
+		       A.CNTRY_CD,
+		       A.DDLG_BRCH_CD,
+		       A.PRV_DDLG_BRCH_CD,
+		       A.DDLG_MG_EMP,
+               A.PRV_DDLG_MG_EMP,
+		       A.DDLG_BRCH_CHG_YN,
+		       A.CUST_KIND,
+		       A.NW_PRX_YN,
+		       A.RMND_BS_DT,
+		       A.ACT_EVL_RMND,
+		       A.INT_ERN_AMT,
+		       A.DVD_ERN_AMT,
+		       A.ETC_ERN_AMT,
+		       A.ASST_SLN_RDP_AMT,
+		       A.CRCD,
+		       A.ACT_EVL_FRCR_RMND,
+		       A.INT_ERN_FRCR_AMT,
+		       A.DVD_ERN_FRCR_AMT,
+		       A.ETC_ERN_FRCR_AMT,
+		       A.ASST_SLN_RDP_FRCR_AMT,
+		       A.CLSN_DT,
+		       A.CLSN_PRCS_EMPNO,
+		       A.CLSN_YN,
+		       A.DDLG_OBJ_YN,
+		       A.ACT_AMT_DSCD,
+		       A.CBC_CNFM_DSCD,
+		       A.DCM_CNFM_DSCD,
+		       A.CUST_RTL_OPNN_DSCD,
+		       A.CNWR_PSN_DSCD,
+		       A.DDLG_CPLT_DSCD,
+		       A.DDLG_RSL_DSCD,
+		       A.DDLG_CPLT_DT,
+		       A.DDLG_CPLT_YN,
+		       A.DCM_CNFM_XST_YN,
+		       A.CUST_RLT_OPNN_XST_YN,
+		       A.RPT_OBJ_YN,
+		       A.RPT_OBJ_DSCD,
+		       A.DDLG_XCN_RQS_STCD,
+		       A.DDLG_XCN_RQS_DT,
+		       A.DDLG_XCN_PRCS_DT,
+		       A.FST_ID,
+		       A.FST_DT,
+		       A.LT_ID,
+		       A.LT_DT
+		FROM   TB_GD_M_DDLG A
+		WHERE  A.RPT_YM = '99' || SUBSTR(#{rpt_ym}, 3, 4)
+		AND    A.DDLG_BRCH_CD = #{ddlg_brch_cd}
+	</select>
+
+	<update id="updateDdlg" parameterType="map">
+		/**target.updateDdlg*/
+		UPDATE TB_GD_M_DDLG
+		SET    
+		       RPT_TRTY_DSCD         = #{rpt_trty_dscd},
+		       CNTRY_CD              = #{cntry_cd},
+		       DDLG_BRCH_CD          = #{ddlg_brch_cd},
+		       PRV_DDLG_BRCH_CD      = #{prv_ddlg_brch_cd},
+		       
+		       DDLG_MG_EMP          = #{ddlg_mg_emp},
+		       PRV_DDLG_MG_EMP      = #{prv_ddlg_mg_emp},
+		       
+		       DDLG_BRCH_CHG_YN      = #{ddlg_brch_chg_yn},
+		       CUST_KIND             = #{cust_kind},
+		       NW_PRX_YN             = #{nw_prx_yn},
+		       RMND_BS_DT            = #{rmnd_bs_dt},
+		       ACT_EVL_RMND          = #{act_evl_rmnd},
+		       INT_ERN_AMT           = #{int_ern_amt},
+		       DVD_ERN_AMT           = #{dvd_ern_amt},
+		       ETC_ERN_AMT           = #{etc_ern_amt},
+		       ASST_SLN_RDP_AMT      = #{asst_sln_rdp_amt},
+		       CRCD                  = #{crcd},
+		       ACT_EVL_FRCR_RMND     = #{act_evl_frcr_rmnd},
+		       INT_ERN_FRCR_AMT      = #{int_ern_frcr_amt},
+		       DVD_ERN_FRCR_AMT      = #{dvd_ern_frcr_amt},
+		       ETC_ERN_FRCR_AMT      = #{etc_ern_frcr_amt},
+		       ASST_SLN_RDP_FRCR_AMT = #{asst_sln_rdp_frcr_amt},
+		       CLSN_DT               = #{clsn_dt},
+		       CLSN_PRCS_EMPNO       = #{clsn_prcs_empno},
+		       CLSN_YN               = #{clsn_yn},
+		       DDLG_OBJ_YN           = #{ddlg_obj_yn},
+		       ACT_AMT_DSCD          = #{act_amt_dscd},
+		       CBC_CNFM_DSCD         = #{cbc_cnfm_dscd},
+		       DCM_CNFM_DSCD         = #{dcm_cnfm_dscd},
+		       CUST_RTL_OPNN_DSCD    = #{cust_rtl_opnn_dscd},
+		       CNWR_PSN_DSCD         = #{cnwr_psn_dscd},
+		       DDLG_CPLT_DSCD        = #{ddlg_cplt_dscd},
+		       DDLG_RSL_DSCD         = #{ddlg_rsl_dscd},
+		       DDLG_CPLT_DT          = #{ddlg_cplt_dt},
+		       DDLG_CPLT_YN          = #{ddlg_cplt_yn},
+		       DCM_CNFM_XST_YN       = #{dcm_cnfm_xst_yn},
+		       CUST_RLT_OPNN_XST_YN  = #{cust_rlt_opnn_xst_yn},
+		       RPT_OBJ_YN            = #{rpt_obj_yn},
+		       RPT_OBJ_DSCD          = #{rpt_obj_dscd},
+		       DDLG_XCN_RQS_STCD     = #{ddlg_xcn_rqs_stcd},
+		       DDLG_XCN_RQS_DT       = #{ddlg_xcn_rqs_dt},
+		       DDLG_XCN_PRCS_DT      = #{ddlg_xcn_prcs_dt},
+		       FST_ID                = #{fst_id},
+		       FST_DT                = #{fst_dt},
+		       LT_ID                 = #{lt_id},
+		       LT_DT                 = #{lt_dt}
+		WHERE  CUST_NO 				 = #{cust_no}
+		AND    DDLG_BRCH_CD		 	 = #{ddlg_brch_cd}
+		AND    RPT_YM				 = '20'|| SUBSTR(#{rpt_ym}, 3, 4) 
+	</update>
+
+	<delete id="deletetDdlgBackup" parameterType="map">
+		/**target.deleteDdlgBackup*/
+		DELETE TB_GD_M_DDLG 
+		WHERE RPT_YM = '99'|| SUBSTR(#{rpt_ym}, 3, 4) 
+		AND DDLG_BRCH_CD = #{ddlg_brch_cd}
+	</delete>
+
+
+	<insert id="insertDdlgBackup" parameterType="map">
+		/**target.insertDdlgBackup*/
+		 INSERT
+		 INTO   TB_GD_M_DDLG
+		        (
+		               RPT_YM,
+		               RPT_TRTY_DSCD,
+		               CUST_NO,
+		               CNTRY_CD,
+		               DDLG_BRCH_CD,
+		               PRV_DDLG_BRCH_CD,
+		               DDLG_BRCH_CHG_YN,
+		               CUST_KIND,
+		               NW_PRX_YN,
+		               RMND_BS_DT,
+		               ACT_EVL_RMND,
+		               INT_ERN_AMT,
+		               DVD_ERN_AMT,
+		               ETC_ERN_AMT,
+		               ASST_SLN_RDP_AMT,
+		               CRCD,
+		               ACT_EVL_FRCR_RMND,
+		               INT_ERN_FRCR_AMT,
+		               DVD_ERN_FRCR_AMT,
+		               ETC_ERN_FRCR_AMT,
+		               ASST_SLN_RDP_FRCR_AMT,
+		               CLSN_DT,
+		               CLSN_PRCS_EMPNO,
+		               CLSN_YN,
+		               DDLG_OBJ_YN,
+		               ACT_AMT_DSCD,
+		               CBC_CNFM_DSCD,
+		               DCM_CNFM_DSCD,
+		               CUST_RTL_OPNN_DSCD,
+		               CNWR_PSN_DSCD,
+		               DDLG_CPLT_DSCD,
+		               DDLG_RSL_DSCD,
+		               DDLG_CPLT_DT,
+		               DDLG_CPLT_YN,
+		               DCM_CNFM_XST_YN,
+		               CUST_RLT_OPNN_XST_YN,
+		               RPT_OBJ_YN,
+		               RPT_OBJ_DSCD,
+		               DDLG_XCN_RQS_STCD,
+		               DDLG_XCN_RQS_DT,
+		               DDLG_XCN_PRCS_DT,
+		               FST_ID,
+		               FST_DT,
+		               LT_ID,
+		               LT_DT
+		        )
+		 SELECT '99'|| SUBSTR(A.RPT_YM, 3, 4) AS RPT_YM,
+		        A.RPT_TRTY_DSCD,
+		        A.CUST_NO,
+		        A.CNTRY_CD,
+		        A.DDLG_BRCH_CD,
+		        A.PRV_DDLG_BRCH_CD,
+		        A.DDLG_BRCH_CHG_YN,
+		        A.CUST_KIND,
+		        A.NW_PRX_YN,
+		        A.RMND_BS_DT,
+		        A.ACT_EVL_RMND,
+		        A.INT_ERN_AMT,
+		        A.DVD_ERN_AMT,
+		        A.ETC_ERN_AMT,
+		        A.ASST_SLN_RDP_AMT,
+		        A.CRCD,
+		        A.ACT_EVL_FRCR_RMND,
+		        A.INT_ERN_FRCR_AMT,
+		        A.DVD_ERN_FRCR_AMT,
+		        A.ETC_ERN_FRCR_AMT,
+		        A.ASST_SLN_RDP_FRCR_AMT,
+		        A.CLSN_DT,
+		        A.CLSN_PRCS_EMPNO,
+		        A.CLSN_YN,
+		        A.DDLG_OBJ_YN,
+		        A.ACT_AMT_DSCD,
+		        A.CBC_CNFM_DSCD,
+		        A.DCM_CNFM_DSCD,
+		        A.CUST_RTL_OPNN_DSCD,
+		        A.CNWR_PSN_DSCD,
+		        A.DDLG_CPLT_DSCD,
+		        A.DDLG_RSL_DSCD,
+		        A.DDLG_CPLT_DT,
+		        A.DDLG_CPLT_YN,
+		        A.DCM_CNFM_XST_YN,
+		        A.CUST_RLT_OPNN_XST_YN,
+		        A.RPT_OBJ_YN,
+		        A.RPT_OBJ_DSCD,
+		        A.DDLG_XCN_RQS_STCD,
+		        A.DDLG_XCN_RQS_DT,
+		        A.DDLG_XCN_PRCS_DT,
+		        A.FST_ID,
+		        A.FST_DT,
+		        A.LT_ID,
+		        A.LT_DT
+		 FROM   TB_GD_M_DDLG A
+		 WHERE  A.RPT_YM       = #{rpt_ym}
+		 AND    A.DDLG_BRCH_CD = #{ddlg_brch_cd}	
+	</insert>
+
+
+    <select id="selectInspList" parameterType="map" resultType="map">
+        /**target.selectInspList*/
+        SELECT  MAX(B.DPT_NM) AS DDLG_BRCH_NM,
+                MAX(B.DPT_CD) AS DDLG_BRCH_CD,
+		        IFNULL(MAX(A.CNT),0) AS TARGET_CNT,
+		        IFNULL(MAX(CNWR_PSN_DSCD),0) AS CNWR_PSN_DSCD,
+		        IFNULL(MAX(DCM_CNFM_XST_YN),0) AS DCM_CNFM_XST_YN,
+		        IFNULL(MAX(CUST_RLT_OPNN_XST_YN),0) AS CUST_RLT_OPNN_XST_YN,
+		        IFNULL(MAX(DDLG_CPLT_INCOMPLETE),0) AS DDLG_CPLT_INCOMPLETE,
+		        IFNULL(MAX(DDLG_CPLT_ONGOING),0) AS DDLG_CPLT_ONGOING,
+		        IFNULL(MAX(DDLG_CPLT_COMPLETE),0) AS DDLG_CPLT_COMPLETE,
+		        MAX(A.CLSN_YN) AS CLSN_YN,
+		        MAX(A.RPT_YM) AS RPT_YM
+        FROM  CZ035C00 B 
+           LEFT JOIN (
+                SELECT COUNT(*) CNT, DDLG_BRCH_CD ,
+                        SUM(IF(CNWR_PSN_DSCD = '1', 1, 0)) AS CNWR_PSN_DSCD,
+                        SUM(IF(DCM_CNFM_XST_YN = 'Y', 1, 0)) AS DCM_CNFM_XST_YN,
+                        SUM(IF(DCM_CNFM_XST_YN = 'Y', 1, 0)) AS CUST_RLT_OPNN_XST_YN,
+                        SUM(IF(DDLG_CPLT_DSCD = '0', 1, 0)) AS DDLG_CPLT_INCOMPLETE,
+                        SUM(IF(DDLG_CPLT_DSCD = '1', 1, 0)) AS DDLG_CPLT_ONGOING,
+                        SUM(IF(DDLG_CPLT_DSCD = '2', 1, 0)) AS DDLG_CPLT_COMPLETE ,
+                        MAX(A.CLSN_YN) AS CLSN_YN, 
+                        MAX(A.RPT_YM) RPT_YM
+                  FROM TB_GD_M_DDLG A 
+          WHERE A.RPT_YM =  #{s_rpt_ym}
+          <if test="s_clsn_yn != null and s_clsn_yn != ''">
+          AND A.CLSN_YN = #{s_clsn_yn}
+          </if>  
+		  <if test="s_ddlg_brch_cd != null and s_ddlg_brch_cd != ''">
+		  AND A.DDLG_BRCH_CD = #{s_ddlg_brch_cd}
+		  </if>
+        GROUP BY DDLG_BRCH_CD
+               ) A
+           ON B.DPT_CD = A.DDLG_BRCH_CD
+           <![CDATA[
+        WHERE B.ENDT >= NOW()
+          AND B.ESTBDT <= NOW()
+            ]]>
+          AND B.AGNT_CNV_YN = 'N'
+          AND SUBSTR(B.DPT_CD,1,1) IN ('0','5') 
+          AND (B.DPT_TP = '1' OR B.DPT_TP IS NULL)
+          AND DPT_NM NOT LIKE '%폐쇄%' AND DPT_NM NOT LIKE '%패쇄%'
+          AND MANG_EMP IS NOT NULL 
+        GROUP BY B.DPT_CD 
+        ORDER BY B.DPT_CD
+    </select>
+	
+	<select id="selectChangeBrch" parameterType="map" resultType="map">
+	SELECT A.RPT_YM
+	     , A.CUST_NO
+	     , A.DDLG_BRCH_CD
+         , A.PRV_DDLG_BRCH_CD
+         , A.DDLG_MG_EMP
+         , A.PRV_DDLG_MG_EMP
+         , A.CLSN_YN
+	FROM TB_GD_M_DDLG A
+	WHERE RPT_YM = #{rpt_ym}
+	AND CUST_NO = #{cust_no}
+	</select>
+	
+	<select id="selectExecutePstList" parameterType="map" resultType="map">
+	SELECT  A.RPT_YM
+	      , A.CUST_NO
+          , B.CUST_NM
+          , B.TEL_NO
+          , B.MBL_NO
+	      , A.SNO
+	      , A.SNDG_MDCD
+	      , A.CNTC_RGS_DT
+	      , A.FST_ID
+	      , A.FST_DT
+	      , A.LT_ID
+	      , A.LT_DT
+	      , FN_FC_CODE('GD_L_DDLG_CUST_CNCT.SNDG_MDCD', A.SNDG_MDCD) AS SNDG_MDCD_NM
+	FROM TB_GD_L_DDLG_CUST_CNCT A
+    LEFT OUTER JOIN TB_GD_M_CUST B
+    ON A.CUST_NO = B.CUST_NO
+	WHERE A.CUST_NO = #{s_cust_no}
+	</select>
+	
+</mapper>

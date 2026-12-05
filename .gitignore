@@ -1,0 +1,45 @@
+# ---- local env / secrets ----
+.env
+.env.local
+*.pem
+*.key
+
+# ---- build output ----
+target/
+build/
+out/
+*.class
+
+# ---- frontend ----
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# ---- logs ----
+src/main/webapp/log/
+logs/
+*.log
+
+# ---- github modernize artifacts (분석 산출물) ----
+.github/modernize/
+
+# ---- IDE ----
+.idea/
+.vscode/
+.settings/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.factorypath
+
+# ---- OS ----
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ---- temp ----
+tmp/
+*.tmp
+*.bak

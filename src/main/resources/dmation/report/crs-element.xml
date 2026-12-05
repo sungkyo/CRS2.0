@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root
+xsi:schemaLocation="urn:oecd:ties:crs:v2 CrsXML_v2.0.xsd" 
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xmlns:crs="urn:oecd:ties:crs:v2"
+xmlns:stf="urn:oecd:ties:stf:v5"
+xmlns:ftc="urn:oecd:ties:fatca:v2"
+xmlns:cfc="urn:oecd:ties:commontypesfatcacrs:v2"
+>
+	<AccountReportIndividual>
+			<crs:AccountReport>
+				<crs:DocSpec>
+					<stf:DocTypeIndic>OECD1</stf:DocTypeIndic><!-- OECD1:NewData -->
+					<stf:DocRefId></stf:DocRefId><!-- Unique 문서 ID / ex 01PBK4.99999.SL.410_0001_FIDoc001_일련번호 -->
+					<stf:CorrMessageRefId></stf:CorrMessageRefId>
+					<stf:CorrDocRefId></stf:CorrDocRefId>
+				</crs:DocSpec>
+				<crs:AccountNumber AcctNumberType="OECD604" ClosedAccount="" DormantAccount=""></crs:AccountNumber>
+				<crs:AccountHolder>
+					<crs:Individual>
+						<crs:ResCountryCode></crs:ResCountryCode>
+						<crs:TIN issuedBy=""></crs:TIN>
+						<crs:Name nameType="">
+							<crs:FirstName></crs:FirstName>
+							<crs:LastName></crs:LastName>
+						</crs:Name>
+						<crs:Address legalAddressType="">
+							<CountryCode></CountryCode>
+							<AddressFree></AddressFree>
+						</crs:Address>
+						<crs:BirthInfo>
+							<crs:BirthDate></crs:BirthDate>
+						</crs:BirthInfo>
+					</crs:Individual>
+				</crs:AccountHolder>
+				<crs:AccountBalance currCode="USD"></crs:AccountBalance>
+				<crs:Payment>
+					<crs:Type></crs:Type><!-- CRS501~504 -->
+					<crs:PaymentAmnt currCode="USD"></crs:PaymentAmnt>
+				</crs:Payment>
+			</crs:AccountReport>
+	</AccountReportIndividual>
+	<AccountReportOrganisation>
+			<crs:AccountReport>
+				<crs:DocSpec>
+					<stf:DocTypeIndic>OECD1</stf:DocTypeIndic><!-- OECD1:NewData -->
+					<stf:DocRefId></stf:DocRefId><!-- Unique 문서 ID / ex 01PBK4.99999.SL.410_0001_FIDoc001_일련번호 -->
+					<stf:CorrMessageRefId></stf:CorrMessageRefId>
+					<stf:CorrDocRefId></stf:CorrDocRefId>
+				</crs:DocSpec>
+				<crs:AccountNumber AcctNumberType="OECD604" ClosedAccount="" DormantAccount=""></crs:AccountNumber>
+				<crs:AccountHolder>
+					<crs:Organisation>
+						<crs:ResCountryCode></crs:ResCountryCode>
+						<crs:IN issuedBy=""></crs:IN>
+						<crs:Name nameType=""></crs:Name>
+						<crs:Address legalAddressType="">
+							<CountryCode></CountryCode>
+							<AddressFree></AddressFree>
+						</crs:Address>
+					</crs:Organisation>
+					<crs:AcctHolderType></crs:AcctHolderType><!-- CRS101~103 -->
+				</crs:AccountHolder>
+				<crs:ControllingPerson>
+					<crs:Individual>
+						<crs:ResCountryCode></crs:ResCountryCode>
+						<crs:TIN issuedBy=""></crs:TIN>
+						<crs:Name nameType="">
+							<crs:FirstName></crs:FirstName>
+							<crs:LastName></crs:LastName>
+						</crs:Name>
+						<crs:Address legalAddressType="">
+							<CountryCode></CountryCode>
+							<AddressFree></AddressFree>
+						</crs:Address>
+						<crs:BirthInfo>
+							<crs:BirthDate></crs:BirthDate>
+						</crs:BirthInfo>
+					</crs:Individual>
+					<crs:CtrlgPersonType>CRS801</crs:CtrlgPersonType>
+				</crs:ControllingPerson>
+				<crs:AccountBalance currCode="USD"></crs:AccountBalance>
+				<crs:Payment>
+					<crs:Type></crs:Type><!-- CRS501~504 -->
+					<crs:PaymentAmnt currCode="USD"></crs:PaymentAmnt>
+				</crs:Payment>
+			</crs:AccountReport>
+	</AccountReportOrganisation>
+	<!-- <AccountReportOrganisationOwner><![CDATA[
+				<crs:ControllingPerson>
+					<crs:Individual>
+						<crs:ResCountryCode></crs:ResCountryCode>
+						<crs:TIN issuedBy=""></crs:TIN>
+						<crs:Name nameType="">
+							<crs:FirstName></crs:FirstName>
+							<crs:LastName></crs:LastName>
+						</crs:Name>
+						<crs:Address legalAddressType="">
+							<CountryCode></CountryCode>
+							<AddressFree></AddressFree>
+						</crs:Address>
+						<crs:BirthInfo>
+							<crs:BirthDate></crs:BirthDate>
+						</crs:BirthInfo>
+					</crs:Individual>
+					<crs:CtrlgPersonType></crs:CtrlgPersonType>
+				</crs:ControllingPerson>
+	]]></AccountReportOrganisationOwner> -->
+	
+</root>

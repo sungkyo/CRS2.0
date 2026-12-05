@@ -1,0 +1,59 @@
+CREATE OR REPLACE PACKAGE FATCA_DATA_EXE AS
+
+    v_btch_prgm_id                                      TB_SYS_BTCH_LOG.BTCH_PRGM_ID%TYPE;
+    v_btch_prgm_nm                                      TB_SYS_BTCH_LOG.BTCH_PRGM_NM%TYPE;
+    v_btch_prgm_step                                    TB_SYS_BTCH_LOG.BTCH_PRGM_STEP%TYPE;
+    v_btch_step_nm                                      TB_SYS_BTCH_LOG.BTCH_STEP_NM%TYPE;
+    v_btch_cnt                                          TB_SYS_BTCH_LOG.BTCH_CNT%TYPE;
+    v_stts_cod                                          TB_SYS_BTCH_LOG.STTS_COD%TYPE;
+    v_strt_dtm                                          TB_SYS_BTCH_LOG.STRT_DTM%TYPE;
+    v_end_dtm                                           TB_SYS_BTCH_LOG.END_DTM%TYPE;
+    v_rmks                                              TB_SYS_BTCH_LOG.RMKS%TYPE;
+    v_sno                                               TB_SYS_BTCH_LOG.SNO%TYPE;
+    out_sno                                             TB_SYS_BTCH_LOG.SNO%TYPE;
+
+    /**
+    * 배치로그
+    */
+    PROCEDURE CREATE_BATCH_LOG(  in_rpt_ym               IN  VARCHAR2
+                               , in_rpt_trty_dscd        IN VARCHAR2
+                               , in_btch_prgm_id         IN  VARCHAR2   
+                               , in_sno                  IN  NUMBER DEFAULT NULL                          
+                               , in_btch_prgm_nm         IN  VARCHAR2
+                               , in_btch_prgm_step       IN  VARCHAR2
+                               , in_btch_step_nm         IN  VARCHAR2 
+                               , in_btch_cnt             IN  VARCHAR2
+                               , in_stts_cod             IN  VARCHAR2
+                               , in_strt_dtm             IN  VARCHAR2
+                               , in_end_dtm              IN  VARCHAR2
+                               , in_rmks                 IN  VARCHAR2
+                              );
+    
+    /**
+    * 계좌원장데이터 마이그레이션
+    */
+    PROCEDURE ACT_DATA_EXE(  in_rpt_ym         IN VARCHAR2
+                          , in_rpt_trty_dscd   IN VARCHAR2 
+                          , out_msg_cd         OUT VARCHAR2
+                          , out_msg            OUT VARCHAR2			  
+                          );
+    
+    /**
+    * 실사대상자 마이그레이션
+    */
+    PROCEDURE DDLG_DATA_EXE( in_rpt_ym         IN VARCHAR2
+                           , in_rpt_trty_dscd  IN VARCHAR2
+                           , out_msg_cd         OUT VARCHAR2
+                           , out_msg            OUT VARCHAR2			   
+                           );
+    
+    /**
+    * 보고대상자 마이그레이션
+    */
+    PROCEDURE RPT_DATA_EXE(  in_rpt_ym         IN VARCHAR2
+                           , in_rpt_trty_dscd  IN VARCHAR2
+                           , out_msg_cd         OUT VARCHAR2
+                           , out_msg            OUT VARCHAR2			  
+                          );
+
+END FATCA_DATA_EXE;

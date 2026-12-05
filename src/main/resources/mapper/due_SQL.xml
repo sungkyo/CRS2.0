@@ -1,0 +1,812 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="due">
+
+
+	<select id="selectCustNo" parameterType="map" resultType="map">
+		/**due.selectCustNo*/
+		SELECT A.CUST_ID AS CUST_NO
+		FROM   BA001M00 A
+		     , BA002M00 B
+		WHERE B.ENC_RNMN = A.ENC_RNMN
+		AND B.AC_NO = #{s_ac_no} 
+	</select>
+
+
+		
+
+	<select id="selectCustInfo" parameterType="map" resultType="map">
+		/**due.selectCustInfo*/
+		SELECT A.CUST_NO,
+		       A.CUST_NM,
+		       A.CUST_ENG_NM,
+		       A.CUST_KND,
+		       A.CNTRY_CD,
+		       A.BIRTH_DT,
+		       A.TEL_NO,
+		       A.MBL_NO,
+		       A.EMAIL,
+		       A.BZR_NO,
+		       A.CP_NO,
+		       A.HOME_POST,
+		       A.HOME_ADDR,
+		       A.HOME_DTL_ADDR,
+		       FN_FC_CODE('700', TRIM(A.CNTRY_CD)) AS CNTRY_CD_NM,
+           	   (SELECT COUNT(*) FROM TB_MAT_CUST_DUE WHERE CUST_NO = A.CUST_NO) AS CUST_DUE_CNT,
+               (SELECT COUNT(*) FROM TB_MAT_REPRS_DUE WHERE CUST_NO = A.CUST_NO) AS REPRS_DUE_CNT
+		FROM   TB_GD_M_CUST A
+        <if test="s_ac_no != null and s_ac_no != ''">
+               INNER JOIN (
+                    SELECT  AA.CUST_ID, AB.AC_NO
+                    FROM  BA001M00 AA
+                        ,BA002M00 AB
+                    WHERE  
+                    AB.AC_NO = #{s_ac_no}
+                    AND  AA.ENC_RNMN = AB.ENC_RNMN
+                    <choose>
+                        <when test="s_cust_kind == 'PERSON'">
+                            AND  AB.AC_TP IN ('1', '3')  
+                        </when>
+                        <otherwise>
+                            AND  AB.AC_TP IN ('2', '4') 
+                        </otherwise>
+                    </choose>
+                ) B
+                ON A.CUST_NO = B.CUST_ID
+        </if>
+		WHERE  A.CUST_NO = #{s_cust_no}
+	</select>	
+	
+	
+	
+	<select id="selectPsnrDue" parameterType="map" resultType="map">
+		/**due.selectPsnrDue*/
+		SELECT A.CUST_NO,
+		       A.RPT_YM,
+		       A.CUST_NM,
+               B.CNTRY_CD,
+               B.CNTRY_CD_NM,		       
+		       A.BIRTH_DT,
+		       A.POST,
+		       A.BASE_ADDR,
+		       A.DTL_ADDR,
+               IFNULL(B.HOM_ZIP,B.OFCE_ZIP) AS ZIP,
+               IFNULL(B.HOM_ROAD_CD,B.OFCE_ROAD_CD) ROAD_CD, 
+		       CASE WHEN A.POST=B.HOM_ZIP OR A.POST=B.OFCE_ZIP THEN 
+                            CASE WHEN (SELECT COUNT(*) FROM CZ012C00 S 
+                                        WHERE S.ROAD_NM_CD=SUBSTR(IFNULL(B.HOM_ROAD_CD,B.OFCE_ROAD_CD),1,12)  ) =1  THEN
+                                          (
+                                           SELECT ENG_ROAD_NM FROM CZ012C00 S 
+                                            WHERE S.ROAD_NM_CD=SUBSTR(IFNULL(B.HOM_ROAD_CD,B.OFCE_ROAD_CD),1,12) 
+                                          )
+                                  WHEN (    SELECT COUNT(*) FROM CZ012C00 S 
+                                                 WHERE S.ROAD_NM_CD=SUBSTR(IFNULL(B.HOM_ROAD_CD,B.OFCE_ROAD_CD),1,12)
+                                                   AND S.DONG_SEQ=SUBSTR(IFNULL(B.HOM_ROAD_CD,B.OFCE_ROAD_CD),13,2)  ) =1 THEN
+                                    (   SELECT ENG_ROAD_NM FROM CZ012C00 S 
+                                         WHERE S.ROAD_NM_CD=SUBSTR(IFNULL(B.HOM_ROAD_CD,B.OFCE_ROAD_CD),1,12)
+                                           AND S.DONG_SEQ=SUBSTR(IFNULL(B.HOM_ROAD_CD,B.OFCE_ROAD_CD),13,2) )
+                                END
+                    ELSE 
+                        CASE WHEN (SELECT COUNT(*) FROM CZ012C00 S WHERE S.ZIP=A.POST)=1 THEN 
+                                (SELECT ENG_ROAD_NM FROM CZ012C00 S WHERE S.ZIP=A.POST) 
+                             WHEN (SELECT COUNT(*) FROM CZ012C00 S WHERE S.ZIP=A.POST)=2 THEN 
+                                (SELECT MAX(ENG_ROAD_NM) FROM CZ012C00 S WHERE S.ZIP=A.POST)
+                             ELSE
+                                (SELECT MAX(ENG_ROAD_NM) FROM CZ012C00 S WHERE S.ZIP=A.POST)
+                         END
+                END ENG_ADRS,
+		       A.TEL_NO,
+		       A.US_LIVE_KND,
+		       A.OTHER_LIVE_YN,
+		       A.NOT_LIVE_YN,
+		       A.CUST_ENG_NM,
+		       A.CUST_FS_NM,
+		       A.CUST_MD_NM,
+		       A.CUST_LS_NM,
+		       A.RES_CNTRY_CD,
+		       A.RES_BASE_ADDR,
+		       A.RES_DTL_ADDR,
+		       A.REPRSNT_NM,
+		       A.REPRSNT_ENG_NM,
+		       A.REPRSNT_FS_NM,
+		       A.REPRSNT_MD_NM,
+		       A.REPRSNT_LS_NM,
+		       A.REG_BIGO,
+		       A.MNG_BIGO,
+		       A.DUE_STS,
+		       A.DUE_MNG_EMP,
+		       A.PROCS_BRCH,
+		       A.FST_SYS,
+		       A.FST_EMPNO,
+		       A.BATCH_YN,
+		       A.LST_SYS,
+		       A.LST_EMPNO,
+		       A.FST_DT,
+		       A.LST_DT,
+		       FN_FC_CODE('700', TRIM(A.RES_CNTRY_CD)) AS RES_CNTRY_CD_NM,
+		       (SELECT COUNT(*) FROM TB_MAT_CNTRY_DUE WHERE CUST_NO = A.CUST_NO) AS CNTRY_CNT
+		FROM   TB_MAT_CUST_DUE A ,
+        (
+            SELECT
+                  A.CUST_ID
+                 , B.HOM_ZIP01||B.HOM_ZIP02 HOM_ZIP,B.HOM_ADR01,B.HOM_ADR02,HOM_ROAD_CD
+                 , B.OFCE_ZIP01||B.OFCE_ZIP02 OFCE_ZIP,B.OFCE_ADR01,B.OFCE_ADR02,OFCE_ROAD_CD
+                 , (SELECT IFNULL(ENG_ABBR, '')
+                      FROM CZ016C00
+                     WHERE CASE WHEN   DATE_FORMAT(B.WRK_DTM           , '%Y%m%d%H%i%s')
+                                     > DATE_FORMAT(IFNULL(E.REGDT, '19000101'), '%Y%m%d%H%i%s') THEN NAT_CD
+                                ELSE ISO_NAT_CD
+                           END
+                         = CASE WHEN   DATE_FORMAT(B.WRK_DTM           , '%Y%m%d%H%i%s')
+                                     > DATE_FORMAT(IFNULL(E.REGDT, '19000101'), '%Y%m%d%H%i%s') THEN B.NAT_CD
+                                ELSE E.NAT_CD
+                           END
+                       LIMIT 1
+                   )                         AS CNTRY_CD
+                 , FN_FC_CODE('700', (SELECT IFNULL(ENG_ABBR, '')
+                                            FROM CZ016C00
+                                           WHERE CASE WHEN   DATE_FORMAT(B.WRK_DTM           , '%Y%m%d%H%i%s')
+                                                           > DATE_FORMAT(IFNULL(E.REGDT, '19000101'), '%Y%m%d%H%i%s') THEN NAT_CD
+                                                      ELSE ISO_NAT_CD
+                                                 END
+                                               = CASE WHEN   DATE_FORMAT(B.WRK_DTM           , '%Y%m%d%H%i%s')
+                                                           > DATE_FORMAT(IFNULL(E.REGDT, '19000101'), '%Y%m%d%H%i%s') THEN B.NAT_CD
+                                                      ELSE E.NAT_CD
+                                                 END
+                                             LIMIT 1
+                                         )) AS CNTRY_CD_NM
+                 , ROW_NUMBER() OVER(ORDER BY IFNULL(E.REGDT, B.ESTBDT) DESC) RNUM
+            FROM   BA001M00 A
+                 , BA002M00 B
+                 , ED801M00 E
+            WHERE  A.ENC_RNMN = B.ENC_RNMN
+            AND  A.ENC_RNMN = E.ENC_RNMN
+            AND  E.OWN_AGNTER_TP = '1'
+            AND  A.CUST_ID = ${s_cust_no} 
+        ) B		
+		WHERE  A.RPT_YM  = '000000'
+		AND    A.CUST_NO = B.CUST_ID
+		  AND B.RNUM = 1
+		AND    A.CUST_NO = ${s_cust_no}
+ 
+	</select>
+	
+	
+	<insert id="insertPsnrDue" parameterType="map">
+		/**due.insertPsnrDue*/
+		INSERT
+		INTO   TB_MAT_CUST_DUE
+		       (
+		              RPT_YM,
+		              CUST_NO,
+		              CUST_NM,
+		              BIRTH_DT,
+		              POST,
+		              BASE_ADDR,
+		              DTL_ADDR,
+		              TEL_NO,
+		              US_LIVE_KND,
+		              OTHER_LIVE_YN,
+		              NOT_LIVE_YN,
+		              CUST_ENG_NM,
+		              CUST_FS_NM,
+		              CUST_MD_NM,
+		              CUST_LS_NM,
+		              RES_CNTRY_CD,
+		              RES_BASE_ADDR,
+		              RES_DTL_ADDR,
+		              REPRSNT_NM,
+		              REPRSNT_ENG_NM,
+		              REPRSNT_FS_NM,
+		              REPRSNT_MD_NM,
+		              REPRSNT_LS_NM,
+		              REG_BIGO,
+		              MNG_BIGO,
+		              DUE_STS,
+		              DUE_MNG_EMP,
+		              PROCS_BRCH,
+		              FST_SYS,
+		              FST_EMPNO,
+		              BATCH_YN,
+		              LST_SYS,
+		              LST_EMPNO,
+		              FST_DT,
+		              LST_DT
+		       )
+		       VALUES
+		       (
+		              '000000',			
+		              #{cust_no},
+		              #{cust_nm},
+		              #{birth_dt},
+		              #{post},
+		              #{base_addr},
+		              #{dtl_addr},
+		              #{tel_no},
+		              #{us_live_knd},
+		              #{other_live_yn},
+		              #{not_live_yn},
+		              #{cust_eng_nm},
+		              #{cust_fs_nm},
+		              #{cust_md_nm},
+		              #{cust_ls_nm},
+		              #{res_cntry_cd},
+		              #{res_base_addr},
+		              #{res_dtl_addr},
+		              #{reprsnt_nm},
+		              #{reprsnt_eng_nm},
+		              #{reprsnt_fs_nm},
+		              #{reprsnt_md_nm},
+		              #{reprsnt_ls_nm},
+		              '',
+		              '',
+		              '',
+		              #{in_all_empno},
+		              #{in_all_brchcd},
+		              'FC',
+		              #{in_all_empno},
+		              'N',
+		              'FC',
+		              #{in_all_empno},
+		              DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'),
+		              DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+		       )
+	</insert>
+	
+	
+	<update id="updatePsnrDue" parameterType="map">
+		/**due.updatePsnrDue*/
+		UPDATE TB_MAT_CUST_DUE
+		SET 
+            CUST_NM = #{cust_nm},
+            BIRTH_DT = #{birth_dt},
+            POST = #{post},
+            BASE_ADDR = #{base_addr},
+            DTL_ADDR = #{dtl_addr},
+            TEL_NO = #{tel_no},
+            US_LIVE_KND = #{us_live_knd},
+            OTHER_LIVE_YN = #{other_live_yn},
+            NOT_LIVE_YN = #{not_live_yn},
+            CUST_ENG_NM = #{cust_eng_nm},
+            CUST_FS_NM = #{cust_fs_nm},
+            CUST_MD_NM = #{cust_md_nm},
+            CUST_LS_NM = #{cust_ls_nm},
+            RES_CNTRY_CD = #{res_cntry_cd},
+            RES_BASE_ADDR = #{res_base_addr},
+            RES_DTL_ADDR = #{res_dtl_addr},
+            REPRSNT_NM = #{reprsnt_nm},
+            REPRSNT_ENG_NM = #{reprsnt_eng_nm},
+            REPRSNT_FS_NM = #{reprsnt_fs_nm},
+            REPRSNT_MD_NM = #{reprsnt_md_nm},
+            REPRSNT_LS_NM = #{reprsnt_ls_nm},
+            LST_SYS = 'FC',
+            LST_EMPNO = #{in_all_empno},
+            LST_DT = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+		WHERE  RPT_YM  = '000000'
+		AND    CUST_NO = #{cust_no}  
+	</update>
+
+	
+	<select id="selectCntryDueList" parameterType="map" resultType="map">
+		/**due.selectCntryDueList*/
+		SELECT A.CUST_NO,
+		       A.RPT_YM,
+		       A.RL_SEQ,
+		       A.TAX_CNTRY_CD,
+		       A.TAX_KND,
+               REPLACE(A.TIN_NO,'000000000','AAAAAAAAA') AS TIN_NO,
+		       A.UNRPT_KND,
+		       A.UNRPT_RSN,
+		       A.ORDER_NUM,
+		       A.RPT_STS,
+		       A.FST_SYS,
+		       A.FST_EMPNO,
+		       A.LST_SYS,
+		       A.LST_EMPNO,
+		       A.FST_DT,
+		       A.LST_DT,
+		       FN_FC_CODE('700', TRIM(A.TAX_CNTRY_CD)) AS TAX_CNTRY_CD_NM
+		FROM   TB_MAT_CNTRY_DUE A
+		WHERE  A.RPT_YM  = '000000'
+		AND    A.CUST_NO = #{s_cust_no}
+		<if test="s_rl_seq != null and s_rl_seq != ''">
+		AND A.RL_SEQ = #{s_rl_seq}
+		</if>
+		ORDER BY A.RL_SEQ ASC, A.ORDER_NUM ASC
+	</select>
+	
+	
+	<insert id="insertCntryDue" parameterType="map">
+		/**due.insertCntryDue*/
+		INSERT
+		INTO   TB_MAT_CNTRY_DUE
+		       (
+		              CUST_NO,
+		              RPT_YM,
+		              RL_SEQ,
+		              TAX_CNTRY_CD,
+		              TAX_KND,
+		              TIN_NO,
+		              UNRPT_KND,
+		              UNRPT_RSN,
+		              ORDER_NUM,
+		              RPT_STS,
+		              FST_SYS,
+		              FST_EMPNO,
+		              LST_SYS,
+		              LST_EMPNO,
+		              FST_DT,
+		              LST_DT
+		       )
+		       VALUES
+		       (
+		              #{cust_no},
+		              '000000',
+		              #{rl_seq},
+		              #{tax_cntry_cd},
+		              '00',
+		              #{tin_no},
+		              #{unrpt_knd},
+		              #{unrpt_rsn},
+		              #{order_num},
+		              '',
+		              'FC',
+		              #{in_all_empno},
+		              'FC',
+		              #{in_all_empno},
+		              DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'),
+		              DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+		       )
+	</insert>
+	
+	
+	<delete id="deleteCntryDue" parameterType="map">
+		/**due.deleteCntryDue*/
+		DELETE FROM TB_MAT_CNTRY_DUE
+		WHERE  RPT_YM  = '000000'
+		AND    CUST_NO = #{cust_no}  
+	</delete>
+	
+	
+	
+	<insert id="insertPsnrDueLog" parameterType="map">
+		/**due.insertPsnrDueLog*/
+		INSERT
+		INTO   TB_MAT_CUST_DUE_LOG
+		       (
+		              CUST_NO,
+		              RPT_YM,
+		              ACP_SEQ,
+		              ACP_DT,
+		              CUST_NM,
+		              BIRTH_DT,
+		              POST,
+		              BASE_ADDR,
+		              DTL_ADDR,
+		              TEL_NO,
+		              US_LIVE_KND,
+		              OTHER_LIVE_YN,
+		              NOT_LIVE_YN,
+		              CUST_ENG_NM,
+		              CUST_FS_NM,
+		              CUST_MD_NM,
+		              CUST_LS_NM,
+		              RES_CNTRY_CD,
+		              RES_BASE_ADDR,
+		              RES_DTL_ADDR,
+		              REPRSNT_NM,
+		              REPRSNT_ENG_NM,
+		              REPRSNT_FS_NM,
+		              REPRSNT_MD_NM,
+		              REPRSNT_LS_NM,
+		              REG_BIGO,
+		              MNG_BIGO,
+		              DUE_STS,
+		              DUE_MNG_EMP,
+		              PROCS_BRCH,
+		              FST_SYS,
+		              FST_EMPNO,
+		              LST_SYS,
+		              LST_EMPNO,
+		              FST_DT,
+		              LST_DT,
+		              BATCH_YN
+		       )
+		SELECT A.CUST_NO,
+		       A.RPT_YM,
+		       (SELECT IFNULL(MAX(ACP_SEQ), 0) + 1
+		       FROM    TB_MAT_CUST_DUE_LOG
+		       WHERE   CUST_NO = A.CUST_NO
+		       AND     RPT_YM  = A.RPT_YM
+		       )
+		                AS ACP_SEQ,
+		       '000000' AS ACP_DT,
+		       A.CUST_NM,
+		       A.BIRTH_DT,
+		       A.POST,
+		       A.BASE_ADDR,
+		       A.DTL_ADDR,
+		       A.TEL_NO,
+		       A.US_LIVE_KND,
+		       A.OTHER_LIVE_YN,
+		       A.NOT_LIVE_YN,
+		       A.CUST_ENG_NM,
+		       A.CUST_FS_NM,
+		       A.CUST_MD_NM,
+		       A.CUST_LS_NM,
+		       A.RES_CNTRY_CD,
+		       A.RES_BASE_ADDR,
+		       A.RES_DTL_ADDR,
+		       A.REPRSNT_NM,
+		       A.REPRSNT_ENG_NM,
+		       A.REPRSNT_FS_NM,
+		       A.REPRSNT_MD_NM,
+		       A.REPRSNT_LS_NM,
+		       A.REG_BIGO,
+		       A.MNG_BIGO,
+		       A.DUE_STS,
+		       A.DUE_MNG_EMP,
+		       A.PROCS_BRCH,
+		       A.FST_SYS,
+		       A.FST_EMPNO,
+		       A.LST_SYS,
+		       A.LST_EMPNO,
+		       A.FST_DT,
+		       A.LST_DT,
+		       A.BATCH_YN
+		FROM   TB_MAT_CUST_DUE A
+		WHERE  A.RPT_YM  = '000000'
+		AND    A.CUST_NO = #{cust_no}
+	</insert>
+	
+	<insert id="insertPsnrCntryDueLog" parameterType="map">
+		/**due.insertPsnrCntryDueLog*/
+		INSERT
+		INTO   TB_MAT_CNTRY_DUE_LOG
+		       (
+		              CUST_NO,
+		              RPT_YM,
+		              ACP_SEQ,
+		              RL_SEQ,
+		              TAX_CNTRY_CD,
+		              TAX_KND,
+		              TIN_NO,
+		              UNRPT_KND,
+		              UNRPT_RSN,
+		       		  ORDER_NUM,
+		              RPT_STS,
+		              FST_SYS,
+		              FST_EMPNO,
+		              LST_SYS,
+		              LST_EMPNO,
+		              FST_DT,
+		              LST_DT
+		       )
+		SELECT A.CUST_NO,
+		       A.RPT_YM,
+		       (SELECT MAX(ACP_SEQ)
+		       FROM    TB_MAT_CUST_DUE_LOG
+		       WHERE   CUST_NO = A.CUST_NO
+		       AND     RPT_YM  = A.RPT_YM
+		       ) AS ACP_SEQ,
+		       A.RL_SEQ,
+		       A.TAX_CNTRY_CD,
+		       A.TAX_KND,
+		       A.TIN_NO,
+		       A.UNRPT_KND,
+		       A.UNRPT_RSN,
+		       A.ORDER_NUM,
+		       A.RPT_STS,
+		       A.FST_SYS,
+		       A.FST_EMPNO,
+		       A.LST_SYS,
+		       A.LST_EMPNO,
+		       A.FST_DT,
+		       A.LST_DT
+		FROM   TB_MAT_CNTRY_DUE A
+		WHERE  A.RPT_YM  = '000000'
+		AND    A.CUST_NO = #{cust_no}
+	</insert>
+	
+	
+		
+	
+	
+	<select id="selectCropDue" parameterType="map" resultType="map">
+		/**due.selectCropDue*/
+		SELECT A.CUST_NO,
+		       A.RPT_YM,
+		       A.CNTRY_CD,
+		       A.CUST_NM,
+		       A.CUST_ENG_NM,
+		       A.RNM_NO,
+		       A.POST,
+		       A.BASE_ADDR,
+		       A.DTL_ADDR,
+		       A.TEL_NO,
+		       A.RES_US_YN,
+		       A.CO_FIN_YN,
+		       A.RES_REPRS_RPT_YN,
+		       A.RES_REPRS_RPT_KND,
+		       A.ATV_UNFIN_YN,
+		       A.ATV_UNFIN_KND,
+		       A.PSV_UNFIN_YN,
+		       A.RPT_UNSUB_YN,
+		       A.RPT_UNSUB_KND,
+		       A.RES_FIN_KND,
+		       A.RL_RLR_YN,
+		       A.IRS_RGS_YN,
+		       A.IRS_GIIN_NO,
+		       A.FATCA_IRS_UNRPT_YN,
+		       A.CRS_IRS_UNRPT_YN,
+		       A.CRS_IRS_UNRPT_CD,
+		       A.FATCA_IRS_UNRPT_CD,
+		       A.FATCA_ACC_HOLD,
+		       A.CRS_ACC_HOLD,
+		       A.DUE_STS,
+		       A.DUE_MNG_EMP,
+		       A.MNG_BIGO,
+		       A.REG_BIGO,
+		       A.PROCS_BRCH,
+		       A.FST_SYS,
+		       A.FST_EMPNO,
+		       A.LST_SYS,
+		       A.LST_EMPNO,
+		       A.FST_DT,
+		       A.LST_DT,
+		       A.BATCH_YN,
+		       FN_FC_CODE('700', TRIM(A.CNTRY_CD)) AS CNTRY_CD_NM,
+		       (SELECT COUNT(*) FROM TB_MAT_CNTRY_DUE WHERE CUST_NO = A.CUST_NO AND RL_SEQ > 0) AS CNTRY_CNT,
+		       A.INTN_FTC_YN,
+		       A.CPR_NO
+		FROM   TB_MAT_REPRS_DUE A
+		WHERE  A.RPT_YM  = '000000'
+		AND    A.CUST_NO = #{s_cust_no}
+	</select>
+	
+	<insert id="insertCropDue" parameterType="map">
+		/**due.insertCropDue*/
+		INSERT
+		INTO   TB_MAT_REPRS_DUE
+		       (
+		              RPT_YM,
+		              CUST_NO,
+		              CUST_NM,
+		              CUST_ENG_NM,
+		              CNTRY_CD,
+		              RNM_NO,
+		              POST,
+		              BASE_ADDR,
+		              DTL_ADDR,
+		              TEL_NO,
+		              RES_US_YN,
+		              CO_FIN_YN,
+		              RES_REPRS_RPT_YN,
+		              RES_REPRS_RPT_KND,
+		              ATV_UNFIN_YN,
+		              ATV_UNFIN_KND,
+		              PSV_UNFIN_YN,
+		              RPT_UNSUB_YN,
+		              RPT_UNSUB_KND,
+		              RES_FIN_KND,
+		              RL_RLR_YN,
+		              IRS_RGS_YN,
+		              IRS_GIIN_NO,
+		              FATCA_IRS_UNRPT_YN,
+		              CRS_IRS_UNRPT_YN,
+		              CRS_IRS_UNRPT_CD,
+		              FATCA_IRS_UNRPT_CD,
+		              FATCA_ACC_HOLD,
+		              CRS_ACC_HOLD,
+		              MNG_BIGO,
+		              REG_BIGO,
+		              DUE_STS,
+		              DUE_MNG_EMP,
+		              PROCS_BRCH,
+		              FST_SYS,
+		              FST_EMPNO,
+		              BATCH_YN,
+		              LST_SYS,
+		              LST_EMPNO,
+		              FST_DT,
+		              LST_DT,
+		              INTN_FTC_YN,
+		              CPR_NO
+		       )
+		       VALUES
+		       (
+		              '000000',			
+		              #{cust_no},
+		              #{cust_nm},
+		              #{cust_eng_nm},
+		              #{cntry_cd},
+		              #{rnm_no},
+		              #{post},
+		              #{base_addr},
+		              #{dtl_addr},
+		              #{tel_no},
+		              #{res_us_yn},
+		              #{co_fin_yn},
+		              #{res_reprs_rpt_yn},
+		              #{res_reprs_rpt_knd},
+		              #{atv_unfin_yn},
+		              #{atv_unfin_knd},
+		              #{psv_unfin_yn},
+		              #{rpt_unsub_yn},
+		              #{rpt_unsub_knd},
+		              #{res_fin_knd},
+		              #{rl_rlr_yn},
+		              #{irs_rgs_yn},
+		              #{irs_giin_no},
+		              #{fatca_irs_unrpt_yn},
+		              #{crs_irs_unrpt_yn},
+		              #{crs_irs_unrpt_cd},
+		              #{fatca_irs_unrpt_cd},
+		              #{fatca_acc_hold},
+		              #{crs_acc_hold},
+		              '',
+		              '',
+		              '',
+		              #{in_all_empno},
+		              #{in_all_brchcd},
+		              'FC',
+		              #{in_all_empno},
+		              'N',
+		              'FC',
+		              #{in_all_empno},
+		              DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'),
+		              DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'),
+		              #{intn_ftc_yn},
+		              #{cpr_no}
+		       )
+	</insert>
+	
+	
+	<update id="updateCropDue" parameterType="map">
+		/**due.updateCropDue*/
+		UPDATE TB_MAT_REPRS_DUE
+		SET    
+		       CUST_NM            = #{cust_nm},
+		       CUST_ENG_NM        = #{cust_eng_nm},
+		       CNTRY_CD           = #{cntry_cd},
+		       RNM_NO             = #{rnm_no},
+		       POST               = #{post},
+		       BASE_ADDR          = #{base_addr},
+		       DTL_ADDR           = #{dtl_addr},
+		       TEL_NO             = #{tel_no},
+		       RES_US_YN          = #{res_us_yn},
+		       CO_FIN_YN          = #{co_fin_yn},
+		       RES_REPRS_RPT_YN   = #{res_reprs_rpt_yn},
+		       RES_REPRS_RPT_KND  = #{res_reprs_rpt_knd},
+		       ATV_UNFIN_YN       = #{atv_unfin_yn},
+		       ATV_UNFIN_KND      = #{atv_unfin_knd},
+		       PSV_UNFIN_YN       = #{psv_unfin_yn},
+		       RPT_UNSUB_YN       = #{rpt_unsub_yn},
+		       RPT_UNSUB_KND      = #{rpt_unsub_knd},
+		       RES_FIN_KND        = #{res_fin_knd},
+		       RL_RLR_YN          = #{rl_rlr_yn},
+		       IRS_RGS_YN         = #{irs_rgs_yn},
+		       IRS_GIIN_NO        = #{irs_giin_no},
+		       FATCA_IRS_UNRPT_YN = #{fatca_irs_unrpt_yn},
+		       CRS_IRS_UNRPT_YN   = #{crs_irs_unrpt_yn},
+		       CRS_IRS_UNRPT_CD   = #{crs_irs_unrpt_cd},
+		       FATCA_IRS_UNRPT_CD = #{fatca_irs_unrpt_cd},
+		       FATCA_ACC_HOLD     = #{fatca_acc_hold},
+		       CRS_ACC_HOLD       = #{crs_acc_hold},
+		       LST_SYS 			  = 'FC',
+               LST_EMPNO 		  = #{in_all_empno},
+               LST_DT 			  = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'),
+               INTN_FTC_YN		  = #{intn_ftc_yn},
+               CPR_NO			  = #{cpr_no}
+		WHERE  RPT_YM  			  = '000000'
+		AND    CUST_NO 			  = #{cust_no}  
+		
+	</update>
+	
+	
+	<select id="selectCropDueList" parameterType="map" resultType="map">
+		/**due.selectCropDueList*/
+		SELECT A.CUST_NO,
+		       A.RPT_YM,
+		       A.RL_SEQ,
+		       A.CUST_NM,
+		       A.BIRTH_DT,
+		       A.CUST_ENG_NM,
+		       A.CUST_FS_NM,
+		       A.CUST_MD_NM,
+		       A.CUST_LS_NM,
+		       A.RL_OWNER_KND,
+		       A.CNTRY_CD,
+		       A.BIRTH_CNTRY,
+		       A.BASE_ADDR,
+		       A.DTL_ADDR,
+		       A.DUE_STS,
+		       A.MNG_BIGO,
+		       A.REG_BIGO,
+		       A.PROCS_BRCH,
+		       A.CUST_KND,
+		       A.FST_SYS,
+		       A.FST_EMPNO,
+		       A.LST_SYS,
+		       A.LST_EMPNO,
+		       A.FST_DT,
+		       A.LST_DT,
+		       FN_FC_CODE('700', TRIM(A.CNTRY_CD)) AS CNTRY_CD_NM,
+		       FN_FC_CODE('700', TRIM(A.BIRTH_CNTRY)) AS BIRTH_CNTRY_NM
+		FROM   TB_MAT_REPRS_RL_DUE A
+		WHERE  A.RPT_YM  = '000000'
+		AND    A.CUST_NO = #{s_cust_no}
+		ORDER BY A.RL_SEQ ASC
+	</select>	
+	
+	
+	<insert id="insertCropRlDue" parameterType="map">
+		/**due.insertCropRlDue*/
+		INSERT
+		INTO   TB_MAT_REPRS_RL_DUE
+		       (
+		              RPT_YM,
+		              CUST_NO,
+		              RL_SEQ,
+		              CUST_NM,
+		              BIRTH_DT,
+		              CUST_ENG_NM,
+		              CUST_FS_NM,
+		              CUST_MD_NM,
+		              CUST_LS_NM,
+		              RL_OWNER_KND,
+		              CNTRY_CD,
+		              BASE_ADDR,
+		              DTL_ADDR,
+		              CUST_KND,
+		              DUE_STS,
+		              MNG_BIGO,
+		              REG_BIGO,
+		              PROCS_BRCH,
+		              FST_SYS,
+		              FST_EMPNO,
+		              LST_SYS,
+		              LST_EMPNO,
+		              FST_DT,
+		              LST_DT,
+		              BIRTH_CNTRY
+		       )
+		       VALUES
+		       (
+		              '000000',
+		              #{cust_no},
+		              #{rl_seq},
+		              #{cust_nm},
+		              #{birth_dt},
+		              #{cust_eng_nm},
+		              #{cust_fs_nm},
+		              #{cust_md_nm},
+		              #{cust_ls_nm},
+		              #{rl_owner_knd},
+		              #{cntry_cd},
+		              #{base_addr},
+		              #{dtl_addr},
+		              #{cust_knd},
+		           	  '',
+		           	  '',
+		           	  '',
+		              #{in_all_brchcd},
+		              'FC',
+		              #{in_all_empno},
+		              'FC',
+		              #{in_all_empno},
+		              DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'),
+		              DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'),
+		              #{birth_cntry}
+		       )
+	</insert>	
+	
+	
+	<delete id="deleteCropRlDue" parameterType="map">
+		/**due.deleteCropRlDue*/
+		DELETE FROM TB_MAT_REPRS_RL_DUE
+		WHERE  RPT_YM  = '000000'
+		AND    CUST_NO = #{cust_no}  
+	</delete>
+	
+</mapper>

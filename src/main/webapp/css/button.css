@@ -1,0 +1,59 @@
+@charset "utf-8";
+
+/* btn */
+a.btn { border:none; display:inline-block; line-height:normal; cursor:pointer; vertical-align:middle; text-align:center; overflow:visible; font-family:"Nanum Gothic"; font-weight:bold; color:#fff !important; font-size:12px; word-break:keep-all; text-decoration:none !important; border-radius:4px;}
+a:hover.btn { color:#fff !important; text-decoration:none;}
+input.btn, button.btn { border:none; display:inline-block; padding:0; line-height:normal; margin-right:.1em; cursor:pointer; vertical-align:middle; text-align:center; overflow:visible; font-family:"Nanum Gothic"; font-weight:bold; padding:5px 10px 2px 11px; height:23px; color:#fff !important; font-size:12px; word-break:keep-all;}
+
+a.btn, a.aqua, a.green, a.blue, a.pink {padding:3px 11px 4px;}
+:root a.btn, :root a.aqua, :root a.green, :root a.blue, :root a.pink {padding:3px 11px 4px;}
+
+/* basic */
+a.basic { color:#555 !important; border:1px solid #8c97a3; background:#e2e8f0 url(/images/common/btn_toplight.png) repeat-x top left;}
+a:hover.basic { color:#555 !important; border:1px solid #8c97a3; background:#cfd7e1 url(/images/common/btn_toplight.png) repeat-x top left;}
+a.basic.large { display:inline-block; line-height:normal; margin-right:.1em; cursor:pointer; vertical-align:middle; text-align:center; overflow:visible; /* removes extra width in IE */ font-weight:bold; color:#777; font-size:12px; border:1px solid #b8c6cc; word-break:keep-all;}
+a:hover.basic.large { color:#777;}
+
+/* large */
+.large {padding: 6px 16px 6px 16px !important; font-size:13px !important;}
+a.large {padding: 6px 16px 6px 16px !important;}
+:root a.large {padding: 6px 16px 7px 16px !important}
+
+/* small */
+.small { font-weight:normal; padding:3px 5px 1px 4px !important; font-family:dotum !important; font-size:11px !important; letter-spacing:-1px !important;}
+
+/* search */
+a.search { border:1px solid #50a83e; background:#50a83e url(/images/common/btn_toplight.png) repeat-x top left}
+a:hover.search { border:1px solid #358c23; background:#358c23 url(/images/common/btn_toplight.png) repeat-x top left}
+
+/* green */
+a.green { border:1px solid #50a83e; background:#50a83e url(/images/common/btn_toplight.png) repeat-x top left}
+a:hover.green { border:1px solid #358c23; background:#358c23 url(/images/common/btn_toplight.png) repeat-x top left}
+
+/* green */
+a.blue { border:1px solid #1F3E77; background:#1F3E77 url(/images/common/btn_toplight.png) repeat-x top left}
+a:hover.blue { border:1px solid #142653; background:#142653 url(/images/common/btn_toplight.png) repeat-x top left}
+
+/* gray */
+a.gray { border:1px solid #8c97a3; background:#8c97a3 url(/images/common/btn_toplight.png) repeat-x top left}
+a:hover.gray { border:1px solid #646e7a; background:#646e7a url(/images/common/btn_toplight.png) repeat-x top left}
+
+/* sky */
+a.sky { border:1px solid #5AA0D6; background:#5AA0D6 url(/images/common/btn_toplight.png) repeat-x top left}
+a:hover.sky { border:1px solid #3B7DC5; background:#3B7DC5 url(/images/common/btn_toplight.png) repeat-x top left}
+
+/* dgray */
+a.dgray { border:1px solid #8C97A3; background:#8C97A3 url(/images/common/btn_toplight.png) repeat-x top left}
+a:hover.dgray { border:1px solid #697482; background:#697482 url(/images/common/btn_toplight.png) repeat-x top left}
+
+/* pink */
+a.pink { border:1px solid #f383a8; background:#f383a8 url(/images/common/btn_toplight.png) repeat-x left -4px}
+a:hover.pink { border:1px solid #f34981; background:#f34981 url(/images/common/btn_toplight.png) repeat-x left -4px}
+
+.iEx { display:inline-block; width:16px; height:16px; background:url(/images/common/ico_excel.gif) no-repeat; vertical-align:-4px; margin:0 3px 0 -6px;}
+.iPrint { display:inline-block; width:14px; height:14px; background:url(/images/common/ico_print.gif) no-repeat; vertical-align:middle; margin:0 3px 0 -6px;}
+
+/*버튼추가*/
+a.graynew{background:#8ca97a3;}		/*닫기추가*/
+a.darkblue{background:#1f3e77;}		/*검색추가*/
+a.darkgray{background:#899ab9;}		/*삭제추가*/  

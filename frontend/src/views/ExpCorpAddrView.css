@@ -1,0 +1,464 @@
+/* ============================================================
+   해외주소 가공 현황  (레거시 exp_copr_list.jsp 화면 재현)
+   실측값 출처 : css/contents.css + css/base.css + 브라우저 계산값
+   - 라벨 : .condition { font-weight:bold; color:#217ec4 }
+   - 검색박스 : #f5f7fa / border #b8c1cc / padding 8px 10px 8px 60px
+   - 검색·저장 : #1f3e77, radius 4px 5px 5px, height 28
+   - 엑셀 : linear-gradient(#98c87b,#79aa5a), #dffebe
+   - 탭 : 활성 #5aa0d6, 비활성 #ebeef5
+   ============================================================ */
+
+.ea-wrap {
+  font-family: 'Malgun Gothic', '맑은 고딕', dotum, sans-serif;
+  font-size: 12px;
+  color: #333;
+  padding: 0;
+}
+.ea-wrap *,
+.ea-wrap *::before,
+.ea-wrap *::after {
+  box-sizing: border-box;
+}
+
+/* ── 타이틀 ───────────────────────────────────────────── */
+.ea-title-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 4px 6px 0;
+}
+.ea-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #333;
+  letter-spacing: -0.5px;
+}
+.ea-title-mark {
+  display: inline-block;
+  width: 4px;
+  height: 15px;
+  background: #2f6fa8;
+}
+.ea-crumb {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: #9aa1aa;
+  letter-spacing: -0.3px;
+}
+.ea-crumb b {
+  font-weight: 400;
+  color: #6b737d;
+}
+
+/* ── 검색 영역 ────────────────────────────────────────── */
+.ea-search {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  height: 90px;
+  border: 1px solid #b8c1cc;
+  background: #f5f7fa;
+  padding: 8px 10px 8px 60px;
+}
+.ea-search-icon {
+  position: absolute;
+  left: 16px;
+  top: 33px;
+  width: 24px;
+  height: 24px;
+  color: #bcc8d6;
+}
+.ea-form-table {
+  border-collapse: collapse;
+  border-spacing: 0;
+  width: auto;
+}
+.ea-form-table th {
+  height: 32px;
+  padding: 0 0 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #217ec4;
+  text-align: left;
+  white-space: nowrap;
+  letter-spacing: -0.3px;
+}
+.ea-form-table td {
+  height: 32px;
+  padding: 2px 10px 2px 0;
+  vertical-align: middle;
+}
+/* 레거시 셀 폭 실측값 : 80 / 112 / 100 / 112 / 70 / auto */
+.ea-form-table th:nth-child(1) {
+  width: 80px;
+}
+.ea-form-table td:nth-child(2) {
+  width: 112px;
+}
+.ea-form-table th:nth-child(3) {
+  width: 100px;
+}
+.ea-form-table td:nth-child(4) {
+  width: 112px;
+}
+.ea-form-table th:nth-child(5) {
+  width: 70px;
+}
+
+/* ── 입력 컨트롤 ──────────────────────────────────────── */
+.ea-ctrl {
+  height: 24px;
+  border: 1px solid #b6b6b6;
+  border-radius: 4px 5px 5px;
+  background: #fff;
+  color: #333;
+  font-family: inherit;
+  font-size: 12px;
+  padding: 0 3px;
+  outline: none;
+  vertical-align: middle;
+}
+.ea-ctrl:focus {
+  border-color: #7fa8cc;
+}
+select.ea-ctrl {
+  width: 102px;
+  padding: 0 2px;
+}
+.ea-ctrl-sm {
+  width: 41px;
+  text-align: center;
+  background: #eee;
+  border-color: #999;
+}
+.ea-ctrl-md {
+  width: 81px;
+}
+.ea-ctrl-xcn {
+  width: 108px;
+}
+.ea-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ea-icon-btn {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #b6b6b6;
+  border-radius: 3px;
+  background: #fff;
+  color: #7b8794;
+  cursor: pointer;
+  padding: 0;
+}
+.ea-icon-btn:hover {
+  border-color: #8fa6bd;
+}
+.ea-mini-btn {
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid #9a9a9a;
+  border-radius: 3px;
+  background: #efefef;
+  background: linear-gradient(to bottom, #fdfdfd 0%, #ececec 100%);
+  color: #444;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  letter-spacing: -0.3px;
+}
+.ea-mini-btn:hover {
+  background: #e2e2e2;
+}
+
+/* ── 검색 / 저장 ──────────────────────────────────────── */
+.ea-search-actions {
+  margin-left: auto;
+  align-self: flex-end;
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+  margin-bottom: 9px;
+}
+.ea-btn {
+  flex: 0 0 auto;
+  min-width: 40px;
+  height: 28px;
+  padding: 0 6px;
+  white-space: nowrap;
+  border: 1px solid #1f3e77;
+  border-radius: 4px 5px 5px;
+  background: #1f3e77;
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  cursor: pointer;
+  letter-spacing: -0.3px;
+}
+.ea-btn:hover {
+  background: #2a4f8f;
+}
+.ea-btn:disabled {
+  background: #8b94a3;
+  border-color: #7d8794;
+  cursor: default;
+}
+
+/* ── 엑셀 다운로드 ────────────────────────────────────── */
+.ea-excel-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 0 0 0;
+}
+.ea-btn-excel {
+  flex: 0 0 auto;
+  height: 28px;
+  min-width: 84px;
+  padding: 0 10px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #6a9751;
+  border-radius: 4px 5px 5px;
+  background: #98c87b;
+  background: linear-gradient(to bottom, #98c87b 0%, #79aa5a 100%);
+  color: #dffebe;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  letter-spacing: -0.3px;
+}
+.ea-btn-excel:hover {
+  background: #86bd66;
+}
+
+/* ── 탭 ───────────────────────────────────────────────── */
+.ea-tabbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 10px;
+  border-bottom: 1px solid #bcd6e8;
+}
+.ea-tabs {
+  display: flex;
+  margin: 0;
+  padding: 0 0 0 1px;
+  list-style: none;
+}
+.ea-tab {
+  min-width: 41px;
+  height: 27px;
+  margin-right: -1px;
+  padding: 0 9px;
+  border: 1px solid #b8b8b8;
+  border-bottom: 0;
+  background: #ebeef5;
+  color: #3d4752;
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: -0.3px;
+  cursor: pointer;
+}
+.ea-tab.is-active {
+  position: relative;
+  z-index: 2;
+  margin-bottom: -1px;
+  height: 29px;
+  border-color: #4a93c8;
+  background: #5aa0d6;
+  color: #fff;
+  font-weight: 700;
+}
+
+/* ── 그리드 ───────────────────────────────────────────── */
+.ea-grid-box {
+  border: 1px solid #b1b1b1;
+  border-top: 0;
+  background: #fff;
+  min-height: 420px;
+  overflow: auto;
+}
+.ea-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.ea-grid th {
+  height: 30px;
+  padding: 0 4px;
+  border-right: 1px solid #c9c9c9;
+  border-bottom: 1px solid #b1b1b1;
+  background: #ffffff;
+  background: linear-gradient(to bottom, #e3e6e8 0%, #ffffff 90%);
+  font-size: 12px;
+  font-weight: 400;
+  color: #666;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.3px;
+}
+.ea-grid th:last-child {
+  border-right: 0;
+}
+.ea-grid td {
+  height: 25px;
+  padding: 0 5px;
+  border-right: 1px solid #e4e4e4;
+  border-bottom: 1px solid #e4e4e4;
+  font-size: 12px;
+  color: #333;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.3px;
+}
+.ea-grid td:last-child {
+  border-right: 0;
+}
+.ea-grid tbody tr:hover td {
+  background: #f3f8fd;
+}
+.ea-grid .ea-center {
+  text-align: center;
+}
+.ea-grid .ea-empty {
+  height: 90px;
+  vertical-align: middle;
+  border: 0;
+  text-align: center;
+  color: #333;
+}
+.ea-grid .ea-empty:hover {
+  background: transparent;
+}
+.ea-row-input {
+  width: 100%;
+  height: 20px;
+  border: 1px solid #d3d8e0;
+  font-family: inherit;
+  font-size: 12px;
+  padding: 0 3px;
+  outline: none;
+}
+.ea-head-check {
+  margin: 0;
+  vertical-align: middle;
+}
+
+/* ── 국가 선택 팝업 ───────────────────────────────────── */
+.ea-modal-mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(0, 0, 0, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 900;
+}
+.ea-modal {
+  width: 420px;
+  max-height: 70vh;
+  background: #fff;
+  border: 1px solid #9aa6b4;
+  display: flex;
+  flex-direction: column;
+}
+.ea-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  padding: 0 10px;
+  background: #4b6a8b;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.ea-modal-head button {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+.ea-modal-search {
+  padding: 8px 10px;
+  border-bottom: 1px solid #dde2e9;
+}
+.ea-modal-search input {
+  width: 100%;
+  height: 26px;
+  border: 1px solid #c3c9d2;
+  padding: 0 6px;
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
+}
+.ea-modal-list {
+  overflow: auto;
+  flex: 1;
+}
+.ea-modal-item {
+  display: flex;
+  gap: 10px;
+  padding: 6px 12px;
+  border-bottom: 1px solid #eef1f5;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ea-modal-item:hover {
+  background: #f0f6fd;
+}
+.ea-modal-item span:first-child {
+  width: 56px;
+  color: #7b8794;
+}
+.ea-modal-empty {
+  padding: 30px 0;
+  text-align: center;
+  color: #8b95a1;
+}
+
+/* ============================================================
+   구조 보정 (색/치수는 상단 레거시 실측값을 그대로 사용)
+   ============================================================ */
+
+/* 검색 영역 : 좌측 2행 필드표 + 우측 검색/저장 버튼 */
+.ea-wrap .ea-search {
+  align-items: flex-end;
+  gap: 12px;
+}
+.ea-wrap .ea-search-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: flex-end;
+  gap: 16px;
+}
+.ea-wrap .ea-search-body > .ea-form-table {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.ea-wrap .ea-search-actions {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 5px;
+}
