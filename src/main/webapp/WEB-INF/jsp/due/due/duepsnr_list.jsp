@@ -138,6 +138,7 @@
 			<input type="hidden" name="s_orgparam" id="fw_s_orgparam" value="${rmap.param.s_orgparam }" />
 			<input type="hidden" name="s_page_nm" id="fw_s_page_nm" value="${rmap.param.s_page_nm }" />
 			
+			<input type="hidden" name="s_cust_kind" id="s_cust_kind" value="PERSON" />   <%-- 개인 본인확인서: 계좌번호 조회 시 개인(AC_TP 01/03) 분기 --%>
 			<input type="hidden" name="s_cust_no" id="s_cust_no" value="${rmap.param.s_cust_no }" />
 			<input type="hidden" name="s_cust_nm" id="s_cust_nm" value="${rmap.param.s_cust_nm }" />
 			<div class="dueSearchWrap">

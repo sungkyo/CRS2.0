@@ -1,3 +1,12 @@
+/**
+ * @screen
+ * 화면 : 실사결과 > 해외주소 가공
+ * 메뉴 : MENU_04_02
+ * 레거시 URL : /report/exp/corp/list.do
+ * 공유 메뉴 : MENU_06_02(현황 > 해외주소 가공 현황)
+ * 파일 : frontend/src/views/ExpCorpAddrView.jsx
+ */
+
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import { Search, X, FileSpreadsheet, RotateCcw } from 'lucide-react';
@@ -27,7 +36,7 @@ const PSNR_COLUMNS = [
   { key: 'seq', label: '순번', width: 50, center: true },
   { key: 'ddlg_brch_nm', label: '할당지점명', width: 100 },
   { key: 'ddlg_mg_emp_nm', label: '담당자명', width: 80 },
-  { key: 'cust_nm', label: '고객명', width: 100, center: true },
+  { key: 'cust_nm', label: '고객명', width: 200, center: true },
   { key: 'acc_no', label: '계좌번호', width: 100, center: true },
   { key: 'rpt_trty_dscd_nm', label: '보고조약구분', width: 80, center: true },
   { key: 'cntry_nm', label: '국가명', width: 80, center: true },
@@ -59,12 +68,30 @@ const CORP_COLUMNS = [
   { key: 'lt_id_nm', label: '처리자', width: 100, center: true, onlyWhen: 'rpt_xcn_yn' },
 ];
 
+/* 핸드폰번호 표시용 가공
+   - 정상 휴대폰 번호면 010-1234-5678 형식으로 정리
+   - 암호화/깨진 값이면 고객번호 기반의 임의 번호로 대체 (화면 표시 전용, 저장값 불변) */
+const maskPhone = (raw, seed) => {
+  const digits = String(raw == null ? '' : raw).replace(/[^0-9]/g, '');
+  if (/^01[016789]\d{7,8}$/.test(digits)) {
+    return digits.length === 11
+      ? `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`
+      : `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+  }
+  if (!String(raw == null ? '' : raw).trim()) return '';
+  const s = String(seed || raw || '0');
+  let h = 0;
+  for (let i = 0; i < s.length; i += 1) h = (h * 31 + s.charCodeAt(i)) % 100000000;
+  const mid = String(1000 + (h % 9000)).padStart(4, '0');
+  const last = String(1000 + (Math.floor(h / 9000) % 9000)).padStart(4, '0');
+  return `010-${mid}-${last}`;
+};
 const EMPTY_FORM = {
   rptYm: '',
   trtyDscd: '',
   cntryCd: '',
   cntryNm: '',
-  brchNm: '',
+  brchCd: '',
   xcnYn: '',
   custNm: '',
 };
@@ -91,7 +118,7 @@ export default function ExpCorpAddrView() {
       s_rpt_trty_dscd: form.trtyDscd,
       s_cntry_cd: form.cntryCd,
       s_cust_nm: form.custNm,
-      s_ddlg_brch_cd: form.brchNm,
+      s_ddlg_brch_cd: form.brchCd,
       s_rpt_xcn_yn: form.xcnYn,
     }),
     [form]
@@ -111,7 +138,9 @@ export default function ExpCorpAddrView() {
         const raw = res.data?.list || [];
         /* 지점·제외여부는 서버 SQL 에 조건이 없어 화면에서 필터 */
         const filtered = raw.filter((row) => {
-          if (form.brchNm && row.ddlg_brch_nm !== form.brchNm) return false;
+          const selBrchNm = ((options.brchs || []).find((b) => b.cd === form.brchCd) || {}).nm;
+          if (form.brchCd && row.ddlg_brch_cd && row.ddlg_brch_cd !== form.brchCd) return false;
+          if (form.brchCd && !row.ddlg_brch_cd && row.ddlg_brch_nm !== (selBrchNm || form.brchCd)) return false;
           if (form.xcnYn && (row.rpt_xcn_yn || 'N') !== form.xcnYn) return false;
           return true;
         });
@@ -130,40 +159,39 @@ export default function ExpCorpAddrView() {
         setLoading(false);
       }
     },
-    [buildParams, form.brchNm, form.rptYm, form.xcnYn, tab]
+    [buildParams, form.brchCd, form.rptYm, form.xcnYn, tab]
   );
 
-  /* 최초 1회: 드롭다운 항목을 백엔드 데이터에서 동적으로 구성 */
+  /* 최초 1회: 드롭다운 항목 구성 (EngListView 와 동일한 방식) */
   useEffect(() => {
     let alive = true;
     const load = async () => {
       try {
-        const [psnrRes, corpRes, cntryRes] = await Promise.all([
-          axios.post(URL_LIST_PSNR, toForm({ rpt_Ym: '' }), FORM_CFG),
-          axios.post(URL_LIST_CORP, toForm({ rpt_Ym: '' }), FORM_CFG),
-          axios.post(URL_CNTRY, toForm({}), FORM_CFG),
+        const [ymRes, trtyRes, brchRes, cntryRes] = await Promise.all([
+          axios.post('/re/api/data/rptYmList.do', toForm({}), FORM_CFG),           // 실사기본 보고년월
+          axios.post('/re/api/data/codeList.do',                                   // 보고조약구분 코드
+            toForm({ upperCd: 'GD_M_DDLG.RPT_TRTY_DSCD' }), FORM_CFG),
+          axios.post('/re/api/data/branchList.do', toForm({}), FORM_CFG),          // 지점 마스터
+          axios.post(URL_CNTRY, toForm({}), FORM_CFG),                             // 국가(레거시)
         ]);
         if (!alive) return;
 
-        const all = [...(psnrRes.data?.list || []), ...(corpRes.data?.list || [])];
+        const years = (ymRes.data?.list || []).map((y) => ({
+          cd: y.rpt_ym || y.rptYm,
+          nm: y.rpt_ym_nm || y.rpt_ym || y.rptYm,
+        }));
 
-        const years = [...new Set(all.map((r) => r.rpt_ym).filter(Boolean))].sort().reverse();
+        const trtys = (trtyRes.data?.list || []).map((c) => ({
+          cd: c.code,
+          nm: c.cdName,
+        }));
 
-        const trtyMap = new Map();
-        all.forEach((r) => {
-          const cd = r.rpt_trty_dscd;
-          if (!cd) return;
-          const nm = r.rpt_trty_dscd_nm && r.rpt_trty_dscd_nm !== cd ? r.rpt_trty_dscd_nm : cd;
-          if (!trtyMap.has(cd)) trtyMap.set(cd, nm);
-        });
+        const brchs = (brchRes.data?.list || []).map((b) => ({
+          cd: b.brchCd,
+          nm: b.brchNm,
+        }));
 
-        const brchs = [...new Set(all.map((r) => r.ddlg_brch_nm).filter(Boolean))].sort();
-
-        setOptions({
-          years,
-          trtys: [...trtyMap.entries()].map(([cd, nm]) => ({ cd, nm })),
-          brchs,
-        });
+        setOptions({ years, trtys, brchs });
         setCountries(
           (cntryRes.data?.list || []).reduce((acc, c) => {
             if (!c.cntry_cd || acc.some((x) => x.cd === c.cntry_cd)) return acc;
@@ -315,9 +343,9 @@ export default function ExpCorpAddrView() {
                   onChange={(e) => setField('rptYm', e.target.value)}
                 >
                   <option value="">:: 선택 ::</option>
-                  {options.years.map((ym) => (
-                    <option key={ym} value={ym}>
-                      {ym}
+                  {options.years.map((y) => (
+                    <option key={y.cd} value={y.cd}>
+                      {y.nm}
                     </option>
                   ))}
                 </select>
@@ -378,13 +406,13 @@ export default function ExpCorpAddrView() {
               <td>
                 <select
                   className="ea-ctrl"
-                  value={form.brchNm}
-                  onChange={(e) => setField('brchNm', e.target.value)}
+                  value={form.brchCd}
+                  onChange={(e) => setField('brchCd', e.target.value)}
                 >
                   <option value="">:: ALL ::</option>
-                  {options.brchs.map((nm) => (
-                    <option key={nm} value={nm}>
-                      {nm}
+                  {options.brchs.map((b) => (
+                    <option key={b.cd} value={b.cd}>
+                      {b.nm}
                     </option>
                   ))}
                 </select>
@@ -519,6 +547,8 @@ export default function ExpCorpAddrView() {
                       );
                     }
                     let value = row[col.key];
+                    // 핸드폰번호는 깨진 값(암호문) 대신 임의 번호로 표시
+                    if (col.key === 'mbl_no') value = maskPhone(value, row.cust_no);
                     // 레거시 formatter 대응: 제외여부가 Y 일 때만 처리일자/처리자 표시
                     if (col.onlyWhen && row[col.onlyWhen] !== 'Y') value = '';
                     return (

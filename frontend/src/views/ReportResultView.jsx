@@ -1,3 +1,11 @@
+/**
+ * @screen
+ * 화면 : 보고 > 보고대상 계좌내역
+ * 메뉴 : MENU_05_02
+ * 레거시 URL : /report/acno/acnoList.do
+ * 파일 : frontend/src/views/ReportResultView.jsx
+ */
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { FileText, Search, UserCheck, Building } from 'lucide-react';

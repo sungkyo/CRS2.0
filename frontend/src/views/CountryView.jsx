@@ -1,3 +1,11 @@
+/**
+ * @screen
+ * 화면 : 실사준비 > 참여국가
+ * 메뉴 : MENU_02_02
+ * 레거시 URL : /ready/cntry/list.do
+ * 파일 : frontend/src/views/CountryView.jsx
+ */
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Globe, Search, Filter } from 'lucide-react';

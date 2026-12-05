@@ -1,3 +1,9 @@
+/**
+ * @screen
+ * 화면 : 공통 — 루트 애플리케이션 (라우팅/레이아웃)
+ * 파일 : frontend/src/App.jsx
+ */
+
 import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import Navbar from './components/Navbar';
@@ -106,7 +112,7 @@ export default function App() {
     }
   };
 
-  // 로그인 화면으로 되돌리는 공통 처리 (세션 만료 / 10분 무입력 공용)
+  // 로그인 화면으로 되돌리는 공통 처리 (세션 만료 / 5분 무입력 공용)
   const handleExpired = useCallback(() => {
     setUser(null);
     setActiveGnb('DASHBOARD');
@@ -145,12 +151,12 @@ export default function App() {
     };
   }, [handleExpired]);
 
-  // 10분 무입력(화면이동·입력 없음) 시 자동 로그아웃 → 로그인 화면
-  // 마우스/키보드/스크롤/터치 + 메뉴 이동(클릭)을 모두 활동으로 간주하고, 마지막 활동 후 10분 경과 시 만료 처리.
+  // 5분 무입력(화면이동·입력 없음) 시 자동 로그아웃 → 로그인 화면
+  // 마우스/키보드/스크롤/터치 + 메뉴 이동(클릭)을 모두 활동으로 간주하고, 마지막 활동 후 5분 경과 시 만료 처리.
   useEffect(() => {
     if (!user) return undefined;
 
-    const IDLE_LIMIT_MS = 10 * 60 * 1000; // 10분
+    const IDLE_LIMIT_MS = 5 * 60 * 1000; // 5분
     const IDLE_CHECK_MS = 5 * 1000; // 5초마다 경과 확인 (탭 비활성으로 타이머가 지연돼도 시각 비교로 정확)
     const ACTIVITY_EVENTS = ['mousemove', 'mousedown', 'click', 'keydown', 'scroll', 'wheel', 'touchstart'];
 
@@ -285,9 +291,9 @@ export default function App() {
     return id;
   };
 
-  /* LNB 클릭: 인터페이스 본인확인서(개인)는 새 창으로 오픈 */
+  /* LNB 클릭: 인터페이스 본인확인서(개인/법인)는 같은 새 창으로 오픈 */
   const handleLnbClick = (id) => {
-    if (id === 'MENU_01_03') {
+    if (id === 'MENU_01_03' || id === 'MENU_01_04') {
       const w = 1400;
       const h = 900;
       const left = Math.max(0, (window.screen.width - w) / 2);

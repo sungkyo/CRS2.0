@@ -1,3 +1,11 @@
+/**
+ * @screen
+ * 화면 : 고객 실사 > 인터페이스 본인확인서(법인)
+ * 메뉴 : MENU_01_04
+ * 레거시 URL : /due/interface/croplist.do
+ * 파일 : frontend/src/views/DueCropView.jsx
+ */
+
 import React, { useState } from 'react';
 import axios from 'axios';
 import { Search, Building2, ShieldCheck, Save, Printer, RefreshCw, FileText, CheckCircle2, Globe, Users } from 'lucide-react';

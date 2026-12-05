@@ -162,7 +162,7 @@
 		     , A1.CNTRY_CD
 		     , A1.CUST_NO
 		     , A1.CUST_NM
-		     , '1' AS CUST_KND
+		     , '01' AS CUST_KND
 		     , A1.BIRTH_DT
 		     , A1.CUST_FS_NM
 		     , A1.CUST_LS_NM
@@ -215,7 +215,7 @@
 		     , A1.CNTRY_CD
 		     , A1.CUST_NO
 		     , A1.NW_PRX_YN
-		     , '2' AS CUST_KND
+		     , '02' AS CUST_KND
 		     , A1.OSA_ADR
 		     , A1.OSA_ADR_CNTRY_CD
 		     , A1.RPT_OBJ_DSCD
@@ -1632,7 +1632,7 @@
                SELECT S1.RPT_YM
                     , S1.RPT_TRTY_DSCD
                     , S1.CNTRY_CD
-                    , '1' AS CUST_KND
+                    , '01' AS CUST_KND
                     , '개인' CUST_KND_NM
                     , S1.CUST_NO
                     , S1.CUST_NM
@@ -1658,7 +1658,7 @@
                SELECT S1.RPT_YM
                     , S1.RPT_TRTY_DSCD
                     , S1.CNTRY_CD
-                    , '2' AS CUST_KND
+                    , '02' AS CUST_KND
                     , '법인' CUST_KND_NM
                     , S1.CUST_NO
                     , S1.CUST_NM
@@ -1752,7 +1752,7 @@
                SELECT S1.RPT_YM
                     , S1.RPT_TRTY_DSCD
                     , S1.CNTRY_CD
-                    , '1' AS CUST_KND
+                    , '01' AS CUST_KND
                     , '개인' CUST_KND_NM
                     , S1.CUST_NO
                     , S1.CUST_NM
@@ -1783,7 +1783,7 @@
                SELECT S1.RPT_YM
                     , S1.RPT_TRTY_DSCD
                     , S1.CNTRY_CD
-                    , '2' AS CUST_KND
+                    , '02' AS CUST_KND
                     , '법인' CUST_KND_NM
                     , S1.CUST_NO
                     , S1.CUST_NM

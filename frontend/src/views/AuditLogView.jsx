@@ -1,3 +1,11 @@
+/**
+ * @screen
+ * 화면 : 시스템 > 접속 감사 로그
+ * 메뉴 : MENU_07_06
+ * 레거시 URL : /system/listLoginLog/list.do
+ * 파일 : frontend/src/views/AuditLogView.jsx
+ */
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Search, Shield, X, FileText } from 'lucide-react';

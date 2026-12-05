@@ -1,3 +1,11 @@
+/**
+ * @screen
+ * 화면 : 실사준비 > 실사 기본설정
+ * 메뉴 : MENU_02_01
+ * 레거시 URL : /ready/base/list.do
+ * 파일 : frontend/src/views/BaseConfigView.jsx
+ */
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 

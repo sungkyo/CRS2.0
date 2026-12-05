@@ -1,3 +1,12 @@
+/**
+ * @screen
+ * 화면 : 시스템 > 사용자/관리자
+ * 메뉴 : MENU_07_01
+ * 레거시 URL : /system/listUsr/list.do
+ * 공유 메뉴 : MENU_07_02(시스템 > 사용자 권한)
+ * 파일 : frontend/src/views/UserMngView.jsx
+ */
+
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 

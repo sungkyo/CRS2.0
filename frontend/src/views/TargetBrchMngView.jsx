@@ -1,3 +1,11 @@
+/**
+ * @screen
+ * 화면 : 실사대상 > 영업점 할당
+ * 메뉴 : MENU_03_04
+ * 레거시 URL : /target/brch/list.do
+ * 파일 : frontend/src/views/TargetBrchMngView.jsx
+ */
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Globe, X } from 'lucide-react';

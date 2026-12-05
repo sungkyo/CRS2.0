@@ -1,3 +1,11 @@
+/**
+ * @screen
+ * 화면 : 시스템 > 메뉴
+ * 메뉴 : MENU_07_03
+ * 레거시 URL : /system/listMenu/list.do
+ * 파일 : frontend/src/views/MenuListView.jsx
+ */
+
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 

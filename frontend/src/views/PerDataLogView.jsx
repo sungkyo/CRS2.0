@@ -1,3 +1,11 @@
+/**
+ * @screen
+ * 화면 : 시스템 > 개인정보 조회 감사로그
+ * 메뉴 : MENU_07_08
+ * 레거시 URL : /system/listPerDataLog/list.do
+ * 파일 : frontend/src/views/PerDataLogView.jsx
+ */
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 

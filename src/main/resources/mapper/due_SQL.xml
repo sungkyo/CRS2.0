@@ -5,11 +5,20 @@
 
 	<select id="selectCustNo" parameterType="map" resultType="map">
 		/**due.selectCustNo*/
-		SELECT A.CUST_ID AS CUST_NO
-		FROM   BA001M00 A
-		     , BA002M00 B
-		WHERE B.ENC_RNMN = A.ENC_RNMN
-		AND B.AC_NO = #{s_ac_no} 
+		/* 1순위: 계좌마스터(BA002M00), 2순위: 보고계좌(TB_GD_M_RPT_ACNO) — 하이픈 무시 */
+		SELECT CUST_NO FROM (
+			SELECT A.CUST_ID AS CUST_NO, 1 AS ORD
+			FROM   BA001M00 A
+			     , BA002M00 B
+			WHERE B.ENC_RNMN = A.ENC_RNMN
+			AND (B.AC_NO = #{s_ac_no} OR REPLACE(B.AC_NO,'-','') = REPLACE(#{s_ac_no},'-',''))
+			UNION ALL
+			SELECT C.CUST_NO AS CUST_NO, 2 AS ORD
+			FROM   TB_GD_M_RPT_ACNO C
+			WHERE  (C.ACC_NO = #{s_ac_no} OR REPLACE(C.ACC_NO,'-','') = REPLACE(#{s_ac_no},'-',''))
+		) T
+		ORDER BY ORD
+		LIMIT 1
 	</select>
 
 
@@ -41,14 +50,14 @@
                     FROM  BA001M00 AA
                         ,BA002M00 AB
                     WHERE  
-                    AB.AC_NO = #{s_ac_no}
+                    (AB.AC_NO = #{s_ac_no} OR REPLACE(AB.AC_NO,'-','') = REPLACE(#{s_ac_no},'-',''))
                     AND  AA.ENC_RNMN = AB.ENC_RNMN
                     <choose>
                         <when test="s_cust_kind == 'PERSON'">
-                            AND  AB.AC_TP IN ('1', '3')  
+                            AND  AB.AC_TP IN ('01', '1', '03', '3')  
                         </when>
                         <otherwise>
-                            AND  AB.AC_TP IN ('2', '4') 
+                            AND  AB.AC_TP IN ('02', '2', '04', '4') 
                         </otherwise>
                     </choose>
                 ) B
@@ -162,12 +171,12 @@
             WHERE  A.ENC_RNMN = B.ENC_RNMN
             AND  A.ENC_RNMN = E.ENC_RNMN
             AND  E.OWN_AGNTER_TP = '1'
-            AND  A.CUST_ID = ${s_cust_no} 
+            AND  A.CUST_ID = #{s_cust_no} 
         ) B		
 		WHERE  A.RPT_YM  = '000000'
 		AND    A.CUST_NO = B.CUST_ID
 		  AND B.RNUM = 1
-		AND    A.CUST_NO = ${s_cust_no}
+		AND    A.CUST_NO = #{s_cust_no}
  
 	</select>
 	

@@ -259,7 +259,7 @@ public class ReDataApiController {
             return result;
         }
 
-        boolean isCorp = "2".equals(custKnd);
+        boolean isCorp = "02".equals(custKnd) || "2".equals(custKnd);
         String table = isCorp ? "TB_GD_M_RPT_CRP" : "TB_GD_M_RPT_PRV";
 
         StringBuilder sql = new StringBuilder();
@@ -321,17 +321,9 @@ public class ReDataApiController {
         result.put("success", true);
         result.put("list", new JSONArray());
 
-        // 계좌번호로 조회하는 경우 고객번호를 먼저 찾는다.
+        // 계좌번호로 조회하는 경우 고객번호를 먼저 찾는다. (계좌마스터 → 보고계좌)
         if (custNo.isEmpty() && !accNo.isEmpty()) {
-            try {
-                List<Map<String, Object>> rows = jdbcTemplate.queryForList(
-                        "SELECT CUST_NO FROM BA002M00 WHERE AC_NO = ? LIMIT 1", accNo);
-                if (!rows.isEmpty()) {
-                    custNo = str(rows.get(0).get("CUST_NO"));
-                }
-            } catch (Exception e) {
-                // 계좌 테이블 조회 실패 시 고객번호 조회로 진행
-            }
+            custNo = resolveCustNoByAccount(accNo);
         }
 
         if (custNo.isEmpty()) {
@@ -366,7 +358,7 @@ public class ReDataApiController {
         }
 
         Map<String, Object> cust = custRows.get(0);
-        boolean isPerson = "1".equals(str(cust.get("CUST_KND"))) || "3".equals(str(cust.get("CUST_KND")));
+        boolean isPerson = egovframework.ionsoft.co.kr.core.CustKnd.isPerson(str(cust.get("CUST_KND")));
         if (!isPerson) {
             result.put("message", "개인 고객이 아닙니다. (고객구분: " + str(cust.get("CUST_KND")) + ")");
             return result;
@@ -557,11 +549,7 @@ public class ReDataApiController {
         result.put("list", new JSONArray());
 
         if (custNo.isEmpty() && !accNo.isEmpty()) {
-            List<Map<String, Object>> rows = jdbcTemplate.queryForList(
-                    "SELECT CUST_NO FROM BA002M00 WHERE AC_NO = ? LIMIT 1", accNo);
-            if (!rows.isEmpty()) {
-                custNo = str(rows.get(0).get("CUST_NO"));
-            }
+            custNo = resolveCustNoByAccount(accNo);
         }
         if (custNo.isEmpty()) {
             result.put("message", "고객번호 또는 계좌번호를 입력하세요.");
@@ -575,7 +563,7 @@ public class ReDataApiController {
             return result;
         }
         Map<String, Object> cust = custRows.get(0);
-        if (!"2".equals(str(cust.get("CUST_KND")))) {
+        if (!egovframework.ionsoft.co.kr.core.CustKnd.isCorp(str(cust.get("CUST_KND")))) {
             result.put("message", "법인 고객이 아닙니다. (고객구분: " + str(cust.get("CUST_KND")) + ")");
             return result;
         }
@@ -1660,7 +1648,7 @@ public class ReDataApiController {
             item.put("cntry_cd", cd);
             item.put("cntry_cd_nm", cntryNames.containsKey(cd) ? cntryNames.get(cd) : cd);
             item.put("cust_kind", kind);
-            item.put("cust_kind_nm", "1".equals(kind) || "3".equals(kind) ? "개인" : "법인");
+            item.put("cust_kind_nm", egovframework.ionsoft.co.kr.core.CustKnd.isPerson(kind) ? "개인" : "법인");
             item.put("rmnd_bs_dt_nm", dateNm(str(row.get("RMND_BS_DT"))));
             item.put("ddlg_brch_nm", brchNames.containsKey(brch) ? brchNames.get(brch) : brch);
             item.put("ddlg_cplt_yn", str(row.get("DDLG_CPLT_YN")));
@@ -1875,6 +1863,9 @@ public class ReDataApiController {
         String cpltYn = trim(request.getParameter("ddlgCpltYn"));
         String cntryCd = trim(request.getParameter("cntryCd"));
         String objDscd = trim(request.getParameter("ddlgObjDscd"));
+        String nwPrxYn = trim(request.getParameter("nwPrxYn"));
+        String actAmtDscd = trim(request.getParameter("actAmtDscd"));
+        String rslDscd = trim(request.getParameter("ddlgRslDscd"));
 
         StringBuilder sql = new StringBuilder();
         sql.append("SELECT A.CUST_NO, A.ACNO, A.RPT_YM, A.RPT_TRTY_DSCD, A.CNTRY_CD, A.CUST_KIND, A.NW_PRX_YN, ");
@@ -1898,6 +1889,9 @@ public class ReDataApiController {
         if (!cpltYn.isEmpty()) { sql.append("AND A.DDLG_CPLT_YN = ? "); args.add(cpltYn); }
         if (!cntryCd.isEmpty()) { sql.append("AND A.CNTRY_CD = ? "); args.add(cntryCd); }
         if (!objDscd.isEmpty()) { sql.append("AND A.DDLG_OBJ_DSCD = ? "); args.add(objDscd); }
+        if (!nwPrxYn.isEmpty()) { sql.append("AND A.NW_PRX_YN = ? "); args.add(nwPrxYn); }
+        if (!actAmtDscd.isEmpty()) { sql.append("AND A.ACT_AMT_DSCD = ? "); args.add(actAmtDscd); }
+        if (!rslDscd.isEmpty()) { sql.append("AND A.DDLG_RSL_DSCD = ? "); args.add(rslDscd); }
         String scope = branchScope(request);
         if (!scope.isEmpty()) {
             sql.append("AND A.DDLG_BRCH_CD = ? ");
@@ -1941,7 +1935,7 @@ public class ReDataApiController {
             item.put("empNo", str(row.get("DDLG_MG_EMP")));
             item.put("empNm", str(row.get("EMP_NM")));
             item.put("cntryNm", cntryNames.containsKey(cd) ? cntryNames.get(cd) : cd);
-            item.put("custKindNm", ("1".equals(kind) || "3".equals(kind)) ? "개인" : "법인");
+            item.put("custKindNm", egovframework.ionsoft.co.kr.core.CustKnd.isPerson(kind) ? "개인" : "법인");
             item.put("nwPrxYnNm", prxNames.containsKey(prx) ? prxNames.get(prx) : prx);
             item.put("amtKindNm", amtNames.containsKey(amt) ? amtNames.get(amt) : amt);
             item.put("balAmt", str(row.get("BAL_AMT")));
@@ -2140,7 +2134,7 @@ public class ReDataApiController {
             item.put("custNm", str(row.get("CUST_NM")));
             item.put("acNo", str(row.get("ACNO")));
             item.put("trtyNm", trtyNames.containsKey(td) ? trtyNames.get(td) : td);
-            item.put("custKindNm", ("1".equals(kind) || "3".equals(kind)) ? "개인" : "법인");
+            item.put("custKindNm", egovframework.ionsoft.co.kr.core.CustKnd.isPerson(kind) ? "개인" : "법인");
             item.put("cntryCd", cd);
             item.put("cntryNm", cntryNames.containsKey(cd) ? cntryNames.get(cd) : cd);
             item.put("brchCd", brch);
@@ -2192,6 +2186,44 @@ public class ReDataApiController {
             }
         } catch (Exception e) {
             return "";
+        }
+        return "";
+    }
+    /**
+     * 계좌번호 → 고객번호 조회
+     *  - 계좌마스터(BA002M00) 우선
+     *  - 없으면 보고계좌(TB_GD_M_RPT_ACNO) 에서 조회 (하이픈 무시)
+     */
+    private String resolveCustNoByAccount(String accNo) {
+        if (accNo == null) {
+            return "";
+        }
+        String raw = accNo.trim();
+        if (raw.isEmpty()) {
+            return "";
+        }
+        String digits = raw.replaceAll("[^0-9]", "");
+
+        try {
+            List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                    "SELECT CUST_NO FROM BA002M00 WHERE AC_NO = ? OR REPLACE(AC_NO,'-','') = ? LIMIT 1",
+                    raw, digits);
+            if (!rows.isEmpty()) {
+                return str(rows.get(0).get("CUST_NO"));
+            }
+        } catch (Exception e) {
+            // 계좌마스터 조회 실패 시 다음 단계 진행
+        }
+
+        try {
+            List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                    "SELECT CUST_NO FROM TB_GD_M_RPT_ACNO WHERE ACC_NO = ? OR REPLACE(ACC_NO,'-','') = ? "
+                  + "ORDER BY RPT_YM DESC LIMIT 1", raw, digits);
+            if (!rows.isEmpty()) {
+                return str(rows.get(0).get("CUST_NO"));
+            }
+        } catch (Exception e) {
+            // 보고계좌 조회 실패 시 빈 값 반환
         }
         return "";
     }
@@ -2364,6 +2396,11 @@ public class ReDataApiController {
     private static String decryptSafe(String value) {
         if (value == null || value.isEmpty()) {
             return "";
+        }
+        // 암호문 형태(Base64, 4의 배수 길이)일 때만 복호화 — 평문은 그대로 반환
+        String v = value.trim();
+        if (v.length() % 4 != 0 || !v.matches("^[A-Za-z0-9+/]+={0,2}$")) {
+            return value;
         }
         try {
             String decrypted = egovframework.ionsoft.co.kr.cmm.util.EncryptUtil.decryptHmc(value);

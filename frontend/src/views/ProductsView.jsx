@@ -1,3 +1,11 @@
+/**
+ * @screen
+ * 화면 : 실사준비 > 금융상품
+ * 메뉴 : MENU_02_03
+ * 레거시 URL : /ready/prd/list.do
+ * 파일 : frontend/src/views/ProductsView.jsx
+ */
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 

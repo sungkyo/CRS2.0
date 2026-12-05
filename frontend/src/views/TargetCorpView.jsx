@@ -1,3 +1,11 @@
+/**
+ * @screen
+ * 화면 : 실사대상 > 법인 대상자 조회
+ * 메뉴 : MENU_03_02
+ * 레거시 URL : /target/corp/list.do
+ * 파일 : frontend/src/views/TargetCorpView.jsx
+ */
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 

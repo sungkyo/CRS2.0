@@ -1,3 +1,9 @@
+/**
+ * @screen
+ * 화면 : 공통 — 로그인 화면 (React)
+ * 파일 : frontend/src/views/LoginView.jsx
+ */
+
 import React, { useState, useRef, useEffect } from 'react';
 import axios from 'axios';
 import {

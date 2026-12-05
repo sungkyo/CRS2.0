@@ -1,3 +1,9 @@
+/**
+ * @screen
+ * 화면 : 공통 — EA 화면 미리보기
+ * 파일 : frontend/src/ea-preview.jsx
+ */
+
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import axios from 'axios';

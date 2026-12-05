@@ -1,3 +1,11 @@
+/**
+ * @screen
+ * 화면 : 시스템 > 배치 실행 로그
+ * 메뉴 : MENU_07_07
+ * 레거시 URL : /listBatch/list.do
+ * 파일 : frontend/src/views/BatchLogView.jsx
+ */
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Play, Search, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';

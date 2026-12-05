@@ -1,3 +1,9 @@
+/**
+ * @screen
+ * 화면 : 공통 — React 진입점 (엔트리)
+ * 파일 : frontend/src/main.jsx
+ */
+
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';

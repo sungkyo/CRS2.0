@@ -1,5 +1,7 @@
 package egovframework.ionsoft.co.kr.report.service.impl;
 
+
+import egovframework.ionsoft.co.kr.core.CustKnd;
 import java.util.ArrayList;
 
 import javax.annotation.Resource;
@@ -198,10 +200,10 @@ public class EngServiceImpl implements EngService {
 		 try {
 			rmap.castEncrypt("osa_adr");
 			
-			if("1".equals(rmap.get("cust_knd")==null?"":rmap.get("cust_knd")+"")) {
+			if(CustKnd.isPerson(rmap.get("cust_knd")==null?"":rmap.get("cust_knd")+"")) {
 				
 				engDao.updatePRV_OSA_ADR(rmap);
-			}else if("2".equals(rmap.get("cust_knd")==null?"":rmap.get("cust_knd")+"")){
+			}else if(CustKnd.isCorp(rmap.get("cust_knd")==null?"":rmap.get("cust_knd")+"")){
 				engDao.updateCRP_OSA_ADR(rmap);
 				
 			}

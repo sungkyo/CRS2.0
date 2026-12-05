@@ -767,14 +767,14 @@ SELECT DATE_FORMAT(NOW(), '%Y%m%d') YYYYMMDD
 						 WHEN C4.NAT_CD NOT IN ('410','000') THEN C4.NAT_CD
 						 ELSE C2.NAT_CD
 			END,C4.NAT_CD)),'KR') IN ('KR') THEN
-				CASE WHEN TX_TP IN ('2','3','4') OR AC_TP IN ('1') THEN '11' ELSE '12' END
+				CASE WHEN TX_TP IN ('2','3','4') OR AC_TP IN ('01', '1') THEN '11' ELSE '12' END
 	   		ELSE /* DOME_FRGNER_TP : 2:외국인,3:내국민대우,4제외국민  TX_TP: 1개인 2:일반법인,3:금융기관,4:면제기관 5:기타,6연금지급    */
-	   				CASE WHEN AC_TP IN ('2','3') AND C2.TX_TP IN ('2','3','4') THEN '02'   
+	   				CASE WHEN AC_TP IN ('02','2','03','3') AND C2.TX_TP IN ('2','3','4') THEN '02'   
 		   				 ELSE '01' END
 		END STR_CUST_KND
 	, CUST_ID
 	, C2.AC_NO||C2.AC_GDS  ACC_NO
-     , CASE WHEN C2.AC_TP = '2' OR C2.AC_TP = '4' THEN C2.AC_BR 
+     , CASE WHEN C2.AC_TP IN ('02','2','04','4') THEN C2.AC_BR 
             WHEN SUBSTR(C2.MANG_DPT,1,1) = '9' THEN C2.AC_BR 
             WHEN C2.MANG_DPT = '027' THEN '001' 
             WHEN (SELECT COUNT(1)
@@ -863,7 +863,7 @@ FROM BA001M00 C1
              AND  (
                        A1.NAT_CD NOT IN ('410', '000')   
                     OR A1.DOME_FRGNER_TP IN ('2','3','4')   
-                    OR A1.AC_TP IN ('3')   
+                    OR A1.AC_TP IN ('03','3')   
                   )
            )  B1
       WHERE ACC_NUM = 1

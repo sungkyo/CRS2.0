@@ -1,3 +1,9 @@
+/**
+ * @screen
+ * 화면 : 공통 — 페이지 타이틀/브레드크럼 컴포넌트
+ * 파일 : frontend/src/components/HeaderBar.jsx
+ */
+
 import React from 'react';
 
 export default function HeaderBar({ pageTitle, gnbName, lnbName }) {

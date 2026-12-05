@@ -1,3 +1,9 @@
+/**
+ * @screen
+ * 화면 : 공통 — 좌측 LNB 컴포넌트
+ * 파일 : frontend/src/components/Sidebar.jsx
+ */
+
 import React from 'react';
 
 export default function Sidebar({ title, lnbList, activeLnb, onLnbClick, isOpen }) {

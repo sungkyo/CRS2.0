@@ -1,3 +1,11 @@
+/**
+ * @screen
+ * 화면 : 고객 실사 > 개인 본인확인서
+ * 메뉴 : MENU_01_01
+ * 레거시 URL : /due/duepsnr/list.do
+ * 파일 : frontend/src/views/DuePsnrEditView.jsx
+ */
+
 import React, { useState, useRef } from 'react';
 import axios from 'axios';
 
@@ -289,6 +297,11 @@ export default function DuePsnrEditView() {
             <td style={TD} colSpan={3}><input style={{ ...CTRL, width: '92%' }} value={form.engAdrs} onChange={(e) => setField('engAdrs', e.target.value)} /></td>
           </tr>
           <tr>
+            <td colSpan={4} style={{ ...TD, textAlign: 'left', color: '#334155', background: '#f8fafc', lineHeight: '1.6' }}>
+              가. 다음중 해당란에 체크(√)해 주시기 바랍니다. (①과 ②는 중복 선택이 가능합니다.)
+            </td>
+          </tr>
+          <tr>
             <th style={TH}>미국 거주구분</th>
             <td style={TD}>
               <select style={{ ...CTRL, width: '120px' }} value={form.usLiveKnd} onChange={(e) => setField('usLiveKnd', e.target.value)}>
@@ -328,6 +341,27 @@ export default function DuePsnrEditView() {
           </tr>
         </tbody>
       </table>
+
+      {/* ■ 본인 확인 선언문 (레거시 문구) */}
+      <div style={{ border: '1px solid #cbd5e1', background: '#f8fafc', padding: '10px 14px', fontSize: '12px', color: '#334155', lineHeight: '1.8', marginBottom: '12px' }}>
+        <div>■ 본인은 본 확인서를 작성함에 있어 기재 내용에 오류 또는 허위가 없을을 확인하며, 기재 내용에 변경이 있을 경우 30일 이내에 귀사에 통지하겠습니다.</div>
+        <div>■ 본인은 상황 변경이 있는 경우 본 확인서 작성 요청일로부터 90일 이내에 변경된 내용에 대한 본 확인서를 제출하겠습니다.</div>
+        <div>■ 본인은 보고대상 금융계좌에 해당하는 경우 또는 본 서식에 요청된 정보가 제공되지 않을 경우 관련 법에 의해 개인정보 및 계좌(계약)관련 정보가 국세청에 보고되고 거주관할권 등에 제공될 수 있음을 충분히 설명듣고 이해하였습니다.</div>
+      </div>
+
+      {/* 작성 안내 (레거시 문구) */}
+      <div style={{ border: '1px solid #cbd5e1', background: '#fff', padding: '10px 14px', fontSize: '12px', color: '#475569', lineHeight: '1.8', marginBottom: '16px' }}>
+        <div style={{ fontWeight: '700', color: '#334155' }}>1. 고객 인적사항</div>
+        <div>고객님의 성명, 생년월일, 거주지 주소, 전화번호를 기입해 주시기 바랍니다.</div>
+
+        <div style={{ fontWeight: '700', color: '#334155', marginTop: '8px' }}>2. 해외 거주자 여부 확인</div>
+        <div>(1) 가.에서 ①, ② 중 하나에 표기한 고객님께서는 나.의 영문 성명, 현재 거주지 주소(영문), 조세목적상 거주지 국가명과 납세자번호를 작성해 주시기 바랍니다.</div>
+        <div>(2) 납세자번호를 제출하지 못할 경우에는 미제출 사유를 선택하시기 바라며, 미제출 사유가 '미취득'인 경우에는 그 사유를 작성하시기 바랍니다.</div>
+        <div>단, 조세목적상 거주지가 미국인 경우에는 반드시 납세자번호(SSN(Social Security Number) 또는 ITIN(Individual Tax Identification Number))를 작성하셔야 합니다.</div>
+
+        <div style={{ fontWeight: '700', color: '#334155', marginTop: '8px' }}>3. 본인 확인</div>
+        <div>반드시 본인이 작성일자 및 성명을 기재 후 서명 또는 인감을 날인해 주시기 바랍니다.</div>
+      </div>
 
       <div style={{ textAlign: 'center', marginBottom: '16px' }}>
         <button

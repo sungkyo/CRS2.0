@@ -1,3 +1,11 @@
+/**
+ * @screen
+ * 화면 : 실사대상 > 증빙서류
+ * 메뉴 : MENU_03_05
+ * 레거시 URL : /target/dcm/list.do
+ * 파일 : frontend/src/views/TargetDcmMngView.jsx
+ */
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 

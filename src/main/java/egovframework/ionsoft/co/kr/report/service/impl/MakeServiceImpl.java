@@ -1,5 +1,7 @@
 package egovframework.ionsoft.co.kr.report.service.impl;
 
+
+import egovframework.ionsoft.co.kr.core.CustKnd;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -206,7 +208,7 @@ public class MakeServiceImpl implements MakeService {
 						
 						accNoVO = AccNoMap.get(k).get(0);
 						
-						if("1".equals(accNoVO.getString("cust_knd")) || "3".equals(accNoVO.getString("cust_knd"))){	
+						if(CustKnd.isPerson(accNoVO.getString("cust_knd"))){	
 							System.out.println("###TEST1");
 							System.out.println("###TEST1");
 							System.out.println("###TEST1");
@@ -245,7 +247,7 @@ public class MakeServiceImpl implements MakeService {
 						}
 						osa_adr = ConvertEngUtill.toSort(osa_adr);
 						
-						if("1".equals(accNoVO.getString("cust_knd")) || "3".equals(accNoVO.getString("cust_knd"))){	
+						if(CustKnd.isPerson(accNoVO.getString("cust_knd"))){	
 							/*============================================개인 시작============================================*/
 							XMLUtils.getNode(orgNode, "*[local-name()='AccountHolder']/*[local-name()='Individual']/*[local-name()='ResCountryCode']").setTextContent(accNoVO.getString("cntry_cd"));
 							XMLUtils.getNode(orgNode, "*[local-name()='AccountHolder']/*[local-name()='Individual']/*[local-name()='TIN']").getAttributes().getNamedItem("issuedBy").setNodeValue(accNoVO.getString("cntry_cd"));
@@ -291,7 +293,7 @@ public class MakeServiceImpl implements MakeService {
 								}
 								osa_adr2 = ConvertEngUtill.toSort(osa_adr2);
 								
-								if("1".equals(commonVO.getString("o_cust_knd")) || "3".equals(commonVO.getString("o_cust_knd"))){
+								if(CustKnd.isPerson(commonVO.getString("o_cust_knd"))){
 									System.out.println("###TEST makeReportFatcaXml in step13-99-3");
 									XMLUtils.getNode(nOwnerNew, "*[local-name()='Individual']/*[local-name()='ResCountryCode']").setTextContent(commonVO.getString("o_tax_cntry_cd"));	
 									XMLUtils.getNode(nOwnerNew, "*[local-name()='Individual']/*[local-name()='TIN']").getAttributes().getNamedItem("issuedBy").setNodeValue(commonVO.getString("o_tax_cntry_cd"));
@@ -522,7 +524,7 @@ public class MakeServiceImpl implements MakeService {
 						
 						accNoVO = AccNoMap.get(k).get(0);
 						
-						if("1".equals(accNoVO.getString("cust_knd")) || "3".equals(accNoVO.getString("cust_knd"))){	
+						if(CustKnd.isPerson(accNoVO.getString("cust_knd"))){	
 							System.out.println("###TEST06");
 							System.out.println("###TEST06");
 							System.out.println("###TEST06");
@@ -553,7 +555,7 @@ public class MakeServiceImpl implements MakeService {
 						
 						
 						
-						if("1".equals(accNoVO.getString("cust_knd")) || "3".equals(accNoVO.getString("cust_knd"))){	
+						if(CustKnd.isPerson(accNoVO.getString("cust_knd"))){	
 							/*============================================개인 시작============================================*/
 							XMLUtils.getNode(orgNode, "*[local-name()='AccountHolder']/*[local-name()='Individual']/*[local-name()='ResCountryCode']").setTextContent(accNoVO.getString("cntry_cd"));
 							if(!"".equals(accNoVO.getString("tin_no"))){

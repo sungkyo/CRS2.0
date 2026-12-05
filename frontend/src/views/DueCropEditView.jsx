@@ -1,3 +1,11 @@
+/**
+ * @screen
+ * 화면 : 고객 실사 > 법인 본인확인서
+ * 메뉴 : MENU_01_02
+ * 레거시 URL : /due/duecrop/list.do
+ * 파일 : frontend/src/views/DueCropEditView.jsx
+ */
+
 import React, { useState, useRef } from 'react';
 import axios from 'axios';
 
@@ -251,6 +259,12 @@ export default function DueCropEditView() {
           </button>
         </div>
         <div style={{ fontSize: '12px', color: '#b45309' }}>{message}</div>
+      </div>
+
+      {/* 레거시 안내문 */}
+      <div style={{ border: '1px solid #cbd5e1', background: '#f8fafc', padding: '10px 14px', fontSize: '12px', color: '#334155', lineHeight: '1.8', marginBottom: '10px' }}>
+        <div>▶ 본 확인서는 상호주의에 따른 정기적인 금융정보의 교환을 위한 조세조약의 이행과 관련하여 「국제조세조정에 관한 법률」 제31조 및 같은 법 시행령 제47조에 의거한 「정기 금융정보 자동교환을 위한 조세조약 이행규정」에 의하여 작성이 요구되는 필수서식입니다.</div>
+        <div style={{ color: '#64748b', marginTop: '4px' }}>※ 한국이 아닌 경우 주소를 영어로 작성해 주시기 바랍니다.</div>
       </div>
 
       {/* 법인 본인확인서 */}
@@ -544,6 +558,18 @@ export default function DueCropEditView() {
             )}
           </tbody>
         </table>
+      </div>
+
+      {/* 레거시 확인사항 안내 */}
+      <div style={{ border: '1px solid #cbd5e1', background: '#fff', padding: '10px 14px', fontSize: '12px', color: '#475569', lineHeight: '1.8', marginBottom: '14px' }}>
+        <div style={{ fontWeight: '700', color: '#334155' }}>다. 확인사항</div>
+        <div>■ 아래 질문 ①~④ 질문에 순차적으로 답변해 주시기 바랍니다.</div>
+        <div>■ 용어 설명 및 상세한 작성방법은 [본인확인서(법인용)설명서]를 참조하시기 바랍니다.</div>
+        <div style={{ marginTop: '8px' }}>▶ 수동적 수입이란 이자, 배당, 임대료, 수동적 자산 매각이익 등에서 발생한 수입을 의미하며, 적극적인 영업활동에 의한 임대료는 제외한다.</div>
+        <div>▶ "수동적 비금융법인" 이란 직전 연도 총 수입의 50% 이상이 수동적 수입에 해당하고, 직전 연도의 보유 자산 중 50% 이상이 수동적 수입을 창출하거나 수동적 수입의 창출을 위하여 보유되는 법인을 의미합니다.</div>
+        <div style={{ marginTop: '8px' }}>▶ 금융지주회사 및 여신전문 금융회사(신용카드회사, 캐피탈 등)는 금융회사로 분류하지 않습니다.</div>
+        <div style={{ fontWeight: '700', color: '#334155', marginTop: '10px' }}>라. 본인확인</div>
+        <div>추가 확인 사항의 답변을 기재한 후 본인 확인란을 작성하셔서 당사에 제출해 주시기 바랍니다.</div>
       </div>
 
       <div style={{ textAlign: 'center' }}>

@@ -40,11 +40,11 @@ public class Constants implements Observer{
 	public static final String AUTHR_STF_BR = "STF_BR";
 	
 	/** 개인법인구분:개인 */
-	public static final String CUST_KND_PSNR = "1";
+	public static final String CUST_KND_PSNR = "01";
 	/** 개인법인구분:법인 */
-	public static final String CUST_KND_CORP = "2";
+	public static final String CUST_KND_CORP = "02";
 	/** 개인법인구분:개인사업자 */
-	public static final String CUST_KND_ETC = "3";
+	public static final String CUST_KND_ETC = "03";
 	
 	/** 처리상태 : 신규 */
 	public static final String CUST_STAT_NEW = "A";

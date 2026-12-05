@@ -543,16 +543,27 @@ public class DMap extends HashMap<String, Object> implements Serializable{
 		boolean result = false;
 		try {
 			String val = this.getString(key);
-			if (!val.equals("")){
-				val = EncryptUtil.decryptHmc(val);
-				this.put(key, val);
-				result = true;
+			// 암호문 형태(Base64, 4의 배수 길이)일 때만 복호화한다.
+			// 평문(전화번호, 이메일 등)을 복호화하면 오히려 깨지므로 그대로 둔다.
+			if (!val.equals("") && isCipherText(val)) {
+				String dec = EncryptUtil.decryptHmc(val);
+				if (dec != null && !dec.equals("")) {
+					this.put(key, dec);
+					result = true;
+				}
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
 			logger.error(e.getMessage());
 		}
 		return result;
+	}
+
+	/** Base64 형태의 암호문인지 판별 */
+	private boolean isCipherText(String v) {
+		if (v == null) return false;
+		String s = v.trim();
+		if (s.length() == 0 || s.length() % 4 != 0) return false;
+		return s.matches("^[A-Za-z0-9+/]+={0,2}$");
 	}
 	
 

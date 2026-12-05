@@ -1,3 +1,11 @@
+/**
+ * @screen
+ * 화면 : 보고 > 국세청 보고서 생성
+ * 메뉴 : MENU_05_01
+ * 레거시 URL : /report/make/list.do
+ * 파일 : frontend/src/views/MakeReportView.jsx
+ */
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 

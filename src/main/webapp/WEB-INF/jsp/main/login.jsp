@@ -54,7 +54,7 @@ function goLogin() {
 			<li>초기비밀번호는 OOO입니다.</li>
 		</ul>
 	</div>
-	<div class="login_copy">Copyright(C) HMC INVESTMENT SECURITIES Co.,Ltd</div>
+	<div class="login_copy">Copyright(C) IONSOFT. ALL RIGHTS RESERVED.</div>
 </form>
 </body>
 </html>

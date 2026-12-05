@@ -1,5 +1,7 @@
 package egovframework.ionsoft.co.kr.due.web;
 
+
+import egovframework.ionsoft.co.kr.core.CustKnd;
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.log4j.Logger;
@@ -72,7 +74,7 @@ public class DueInterfaceController {
 				rmap.put("s_due_state", "CUST_EMPTY");
 			}else{
 				
-				if(cust.getString("cust_knd").equals("1") || cust.getString("cust_knd").equals("3")){
+				if(CustKnd.isPerson(cust.getString("cust_knd"))){
 					//개인고객 
 					if(cust.getInt("cust_due_cnt", 0) > 0){
 						//본인확인서 존재
@@ -139,7 +141,7 @@ public class DueInterfaceController {
 				rmap.put("s_due_state", "CUST_EMPTY");
 			}else{
 				
-				if(cust.getString("cust_knd").equals("2") || cust.getString("cust_knd").equals("4")){
+				if(CustKnd.isCorp(cust.getString("cust_knd"))){
 					//법인고객
 					if(cust.getInt("reprs_due_cnt", 0) > 0){
 						//본인확인서 존재

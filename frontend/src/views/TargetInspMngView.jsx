@@ -1,3 +1,11 @@
+/**
+ * @screen
+ * 화면 : 실사대상 > 심사역 검증
+ * 메뉴 : MENU_03_07
+ * 레거시 URL : /target/insp/list.do
+ * 파일 : frontend/src/views/TargetInspMngView.jsx
+ */
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 

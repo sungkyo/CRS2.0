@@ -1,3 +1,11 @@
+/**
+ * @screen
+ * 화면 : 시스템 > 메뉴 권한
+ * 메뉴 : MENU_07_04
+ * 레거시 URL : /system/listMenuAuth/list.do
+ * 파일 : frontend/src/views/MenuMngView.jsx
+ */
+
 import React, { useState } from 'react';
 import { FolderTree, Plus, Save, Trash2, CheckCircle2, Shield } from 'lucide-react';
 

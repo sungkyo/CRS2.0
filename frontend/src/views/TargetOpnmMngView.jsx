@@ -1,3 +1,11 @@
+/**
+ * @screen
+ * 화면 : 실사대상 > 담당자 의견
+ * 메뉴 : MENU_03_06
+ * 레거시 URL : /target/opnm/list.do
+ * 파일 : frontend/src/views/TargetOpnmMngView.jsx
+ */
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 

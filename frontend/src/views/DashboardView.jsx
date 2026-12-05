@@ -1,3 +1,9 @@
+/**
+ * @screen
+ * 화면 : 공통 — 통합 대시보드
+ * 파일 : frontend/src/views/DashboardView.jsx
+ */
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Globe, Users, ShieldAlert, FileText, CheckCircle2, ArrowRight, Building2, TrendingUp, Calendar, RefreshCw } from 'lucide-react';

@@ -1,3 +1,9 @@
+/**
+ * @screen
+ * 화면 : 공통 — 상단 GNB 컴포넌트
+ * 파일 : frontend/src/components/Navbar.jsx
+ */
+
 import React from 'react';
 import { Shield, LogOut, User, Menu, X } from 'lucide-react';
 

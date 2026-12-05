@@ -1,3 +1,11 @@
+/**
+ * @screen
+ * 화면 : 실사준비 > 보고예외 기관
+ * 메뉴 : MENU_02_04
+ * 레거시 URL : /ready/xcp/list.do
+ * 파일 : frontend/src/views/ExceptionView.jsx
+ */
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 

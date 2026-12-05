@@ -1,3 +1,11 @@
+/**
+ * @screen
+ * 화면 : 실사대상 > 개인 대상자 조회
+ * 메뉴 : MENU_03_01
+ * 레거시 URL : /target/psnr/list.do
+ * 파일 : frontend/src/views/TargetPsnrView.jsx
+ */
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 

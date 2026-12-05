@@ -1,3 +1,11 @@
+/**
+ * @screen
+ * 화면 : 고객 실사 > 개인 본인확인서
+ * 메뉴 : MENU_01_01
+ * 레거시 URL : /due/duepsnr/list.do
+ * 파일 : frontend/src/views/DuePsnrView.jsx
+ */
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Search, Globe, X } from 'lucide-react';

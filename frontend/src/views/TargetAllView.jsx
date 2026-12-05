@@ -1,3 +1,11 @@
+/**
+ * @screen
+ * 화면 : 실사대상 > 실사대상조회
+ * 메뉴 : MENU_03_08
+ * 레거시 URL : /target/all/list.do
+ * 파일 : frontend/src/views/TargetAllView.jsx
+ */
+
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 

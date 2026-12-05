@@ -1,3 +1,12 @@
+/**
+ * @screen
+ * 화면 : 실사결과 > 실사결과 영문주소 조회
+ * 메뉴 : MENU_04_01
+ * 레거시 URL : /report/eng/list.do
+ * 공유 메뉴 : MENU_06_01(현황 > 영문 주소 변환 현황)
+ * 파일 : frontend/src/views/EngListView.jsx
+ */
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
@@ -209,8 +218,8 @@ export default function EngListView() {
     setLoading(true);
     try {
       const [psnrRes, corpRes] = await Promise.all([
-        axios.post('/report/eng/psnrList.do', toForm({ ...buildParams(), custKnd: '1' }), FORM),
-        axios.post('/report/eng/corpList.do', toForm({ ...buildParams(), custKnd: '2' }), FORM)
+        axios.post('/report/eng/psnrList.do', toForm({ ...buildParams(), custKnd: '01' }), FORM),
+        axios.post('/report/eng/corpList.do', toForm({ ...buildParams(), custKnd: '02' }), FORM)
       ]);
       setRows({
         psnr: psnrRes.data && psnrRes.data.list ? psnrRes.data.list : [],
@@ -237,6 +246,14 @@ export default function EngListView() {
         [tab]: list.includes(index) ? list.filter((i) => i !== index) : [...list, index]
       };
     });
+  };
+
+  // 헤더 체크박스: 전체 선택 / 전체 해제
+  const toggleAllCheck = (on) => {
+    setChecked((prev) => ({
+      ...prev,
+      [tab]: on ? currentRows.map((_, i) => i) : []
+    }));
   };
 
   // 영문주소 변환 / 정렬 변환
@@ -274,7 +291,7 @@ export default function EngListView() {
     const f = document.createElement('form');
     f.method = 'POST';
     f.action = tab === 'psnr' ? '/report/eng/psnrList_edata.do' : '/report/eng/corpList_edata.do';
-    const data = { ...buildParams(), rptYm: form.rptYm, custKnd: tab === 'psnr' ? '1' : '2' };
+    const data = { ...buildParams(), rptYm: form.rptYm, custKnd: tab === 'psnr' ? '01' : '02' };
     Object.keys(data).forEach((k) => {
       const input = document.createElement('input');
       input.type = 'hidden';
@@ -289,7 +306,7 @@ export default function EngListView() {
 
   // 고객번호/계좌번호 클릭 → 수정 팝업(React)
   const openUpdate = async (row) => {
-    const isCorp = pick(row, 'cust_knd') === '2' || tab === 'corp';
+    const isCorp = ['02','2'].includes(String(pick(row, 'cust_knd'))) || tab === 'corp';
     const base = {
       open: true,
       kind: isCorp ? 'corp' : 'psnr',
@@ -318,7 +335,7 @@ export default function EngListView() {
           rptTrtyDscd: base.rptTrtyDscd,
           cntryCd: base.cntryCd,
           custNo: base.custNo,
-          custKnd: isCorp ? '2' : '1'
+          custKnd: isCorp ? '02' : '01'
         }),
         FORM
       );
@@ -422,7 +439,8 @@ export default function EngListView() {
     }
   };
 
-  const numCell = (row, index) => pick(row, 'rn', 'RN') || index + 1;
+  // 순번: 서버 rn 값이 항상 1로 내려와 화면에서 순차 번호를 매긴다
+  const numCell = (row, index) => index + 1;
   const clickable = (text, row) => (
     <button
       type="button"
@@ -579,7 +597,14 @@ export default function EngListView() {
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
           <thead>
             <tr>
-              <th style={{ ...G_TH, width: '34px', position: 'sticky', top: 0, zIndex: 2 }}>&nbsp;</th>
+              <th style={{ ...G_TH, width: '40px', position: 'sticky', top: 0, zIndex: 2 }}>
+                <input
+                  type="checkbox"
+                  title="전체 선택"
+                  checked={currentRows.length > 0 && currentChecked.length === currentRows.length}
+                  onChange={(e) => toggleAllCheck(e.target.checked)}
+                />
+              </th>
               <th style={{ ...G_TH, width: '50px' }}>순번</th>
               <th style={{ ...G_TH, width: '110px' }}>고객번호</th>
               <th style={{ ...G_TH, width: '120px' }}>계좌번호</th>

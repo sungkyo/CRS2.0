@@ -1,3 +1,11 @@
+/**
+ * @screen
+ * 화면 : 시스템 > 공통코드
+ * 메뉴 : MENU_07_05
+ * 레거시 URL : /system/listCode/list.do
+ * 파일 : frontend/src/views/CommonCodeView.jsx
+ */
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Search, RefreshCw, FolderTree, ChevronRight } from 'lucide-react';
